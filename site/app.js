@@ -3,11 +3,24 @@ if (window.WR && Object.keys(WR).length) {
   const $ = (i) => document.getElementById(i),
     X = (k, o) => E(txt(k, o)),
     E = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'),
-    N = (n) => n.toLocaleString(LANGS[LANG][0]),
-    RAW = window.WR,
+    N = (n) => n.toLocaleString(LANGS[LANG][0]);
+  // Everything taken from data.js. While an update runs, setup.js puts new data in place and fires 'data'
+  let RAW, ys, POOL;
+  const take = () => {
+    RAW = window.WR;
     ys = Object.keys(RAW)
       .map(Number)
       .sort((a, b) => b - a);
+    POOL = [
+      ...new Map(
+        ys
+          .flatMap((y) => RAW[y].fin.concat(RAW[y].road))
+          .concat(window.SHELF)
+          .map((b) => [b.i, b]),
+      ).values(),
+    ];
+  };
+  take();
   const tip = (v, l) => `data-tip="${E(v)}" data-lab="${E(l)}"`;
   // Hosted, covers come straight from WeRead's servers, and through our own address when they have to be drawn into a picture
   const pic = (i, draw) => (window.COVER ? COVER(i, draw) : 'cover/' + i);
@@ -48,7 +61,7 @@ if (window.WR && Object.keys(WR).length) {
       hold: 1500,
       xl: 'm',
       xq: 0,
-      xp: 0,
+      xv: 1, // privately read books in pictures: as on the page, unless switched off when saving
     },
     S = { ...DEF, ...(window.SET || store.get('wr-set', {})) };
   const hid = (i) => !!(S.hid[i] ?? META.hide.includes(i)),
@@ -1182,15 +1195,7 @@ if (window.WR && Object.keys(WR).length) {
     shelf();
     scrollTo(0, y);
   };
-  const POOL = [
-      ...new Map(
-        ys
-          .flatMap((y) => RAW[y].fin.concat(RAW[y].road))
-          .concat(window.SHELF)
-          .map((b) => [b.i, b]),
-      ).values(),
-    ],
-    num = (f) => POOL.filter(f).length;
+  const num = (f) => POOL.filter(f).length;
   const sw = (k, t, sm) =>
       `<label class="li"><span>${X(t)}${sm ? `<small>${sm}</small>` : ''}</span><input type="checkbox" role="switch" data-o="${k}"></label>`,
     sl = (k, t, a) =>
@@ -1384,16 +1389,33 @@ if (window.WR && Object.keys(WR).length) {
     });
   // A canvas side is at most 32767 px, and iPhones also cap the total. Measure first: shrink down to `lo` if one picture then fits, otherwise split by section
   const fits = (w, k) => (phoneOS ? Math.min(16e3 / k, 16e6 / (w * k * k)) : 32e3 / k);
+  // Square pictures: narrowest and widest layout in px, and a list that may be cut short (never one whose title gives a number)
+  const SQ = {
+      map: [720, 720],
+      pass: [540, 1100],
+      time: [540, 900],
+      fin: [640, 6000],
+      pick: [560, 820, '.pick article'],
+      span: [620, 800, '.sp .sr:not(.yx)'],
+      au: [700, 760, '.ar'],
+      para: [640, 1100],
+      taste: [540, 1100],
+      road: [540, 1100],
+      day: [540, 640, '.ty'],
+      next: [540, 1100],
+    },
+    NINE = ['open', 'map', 'pass', 'cal', 'time', 'fin', 'pick', 'span', 'au', 'para', 'taste', 'day', 'next', 'road'];
   const snap = async (ids) => {
     await lib();
     const m = S.xl === 'm',
-      w = m ? 540 : 1280,
+      sq = S.xl === 's',
+      w = sq ? 720 : m ? 540 : 1280,
       hi = m ? 2 : 1.5,
       lo = m ? 1.5 : 1.1,
       shelfOn = !$('p-shelf').hidden,
       el = $(shelfOn ? 'p-shelf' : 'p-year'),
       y0 = scrollY,
-      cut = S.priv && !S.xp;
+      cut = S.priv && !S.xv;
     const back = () => {
       document.querySelectorAll('.html2canvas-container').forEach((f) => f.remove());
       if (cut) {
@@ -1414,7 +1436,34 @@ if (window.WR && Object.keys(WR).length) {
         return '';
       },
       want = (e, part) => !part || part.includes(e.id) || (e.classList.contains('only') && ids.length > 1 && part.includes(lead(e)));
-    const layout = (D, t, part, plan) => {
+    // A square holds one section. Start at phone width and widen until it fits; past `most`, drop rows from the end of a list
+    const square = (D, t, id, k) => {
+      const frame = D.defaultView.frameElement,
+        e = D.getElementById(id),
+        [least, most, rows] = SQ[id] || [540, 760];
+      D.documentElement.classList.add('sq');
+      if (id !== 'open') {
+        const y = D.createElement('span');
+        y.className = 'yr';
+        y.textContent = cur === 'all' ? txt('从到', { 从: ys.at(-1), 到: ys[0] }) : cur;
+        e.querySelector('.in').prepend(y);
+        t.style.setProperty('--y', cur === 'all' ? 24 : 12);
+      }
+      let W = least;
+      const fit = () => {
+        frame.width = W;
+        t.style.width = W + 'px';
+        t.style.setProperty('--u', W / 100 + 'px'); // headings and margins come out the same size in every square
+        return e.scrollHeight <= W;
+      };
+      while (!fit() && W < most) W += 20;
+      if (rows) for (let l = [...e.querySelectorAll(rows)]; !fit() && l.length > 1;) l.pop().remove();
+      while (!fit() && W < 6000) W = Math.ceil(W * 1.02);
+      e.style.height = t.style.height = W + 'px';
+      if (k) return;
+      throw Object.assign(Error('plan'), { side: W }); // the size is known only now, and html2canvas wants the scale up front
+    };
+    const layout = (D, t, part, plan, k) => {
       D.documentElement.classList.add('exp');
       if (!S.xq) D.documentElement.classList.add('nq');
       t.querySelectorAll('.pick article').forEach((a) => {
@@ -1422,6 +1471,7 @@ if (window.WR && Object.keys(WR).length) {
         h.textContent = ALL[picks[+a.dataset.pk].i].t;
         a.querySelector('select').replaceWith(h);
       });
+      if (sq) return square(D, t, part[0], k);
       if (!shelfOn) {
         const p = D.createElement('p');
         p.className = 'xf';
@@ -1468,7 +1518,7 @@ if (window.WR && Object.keys(WR).length) {
           e.matches('header.top,footer') ||
           (e.tagName === 'SECTION' && !shelfOn && !want(e, part)),
         onclone: async (D, t) => {
-          layout(D, t, part, plan);
+          layout(D, t, part, plan, k);
           if (!window.COVER) return;
           // hosted version: a canvas can only be saved if its pictures come from this site
           await Promise.all(
@@ -1494,6 +1544,15 @@ if (window.WR && Object.keys(WR).length) {
       if (!shelfOn) {
         Atlas.size(w);
         if (!ids.some((i) => $(i) && !$(i).hidden)) throw Error('none');
+      }
+      if (sq) {
+        const a = [];
+        for (const i of ids) {
+          const e = await one([i]).catch((e) => e);
+          if (!e.side) throw e;
+          a.push(await one([i], 1440.01 / e.side)); // rounded down to whole pixels
+        }
+        return a;
       }
       try {
         return [await one(ids, hi, true)];
@@ -1525,16 +1584,17 @@ if (window.WR && Object.keys(WR).length) {
     const sh = !$('p-shelf').hidden,
       one = id || sh,
       N = names();
-    xids = id ? [id] : sh ? null : N.map((n) => n[0]);
+    const nine =
+      !one &&
+      S.xl === 's' &&
+      NINE.filter((i) => N.some((n) => n[0] === i) && (i !== 'pick' || S.xq || picks.some((p) => p.k === 't'))).slice(0, 9);
+    xids = id ? [id] : sh ? null : nine || N.map((n) => n[0]);
     const pv = (sh ? SHELF : cur === 'all' ? ys.flatMap((y) => WR[y].fin) : WR[cur]?.fin || []).filter((b) => b.sec).length;
     xd.innerHTML = `<div class="hd"><h2 id="xt">${one ? X('保存') + (en() ? ': ' : '：') + E(id ? N.find((n) => n[0] === id)[1] : txt('书架')) : X('保存长图')}</h2><button data-x>${X('关闭')}</button></div><div class="xg"><div class="ops">${sl(
       'xl',
       '排版',
-      [
-        ['m', '手机'],
-        ['w', '电脑'],
-      ],
-    )}${sh ? '' : sw('xq', '放划线')}${pv ? sw('xp', '放私密书', S.priv ? X('放私密书说明', { 本数: pv }) : '') : ''}${one ? '' : `<details><summary>${X('放哪些')}</summary>${N.map((n) => `<label class="ck"><input type="checkbox" data-id="${n[0]}" checked>${E(n[1])}</label>`).join('')}</details>`}<div id="xs"${web && !dl ? ' hidden' : ''}></div><p id="xe" class="er" role="alert"></p></div><div class="ph" id="xp" tabindex="0" aria-label="${X('预览')}" aria-live="polite"></div></div>`;
+      [['m', '手机'], ['w', '电脑'], ...(sh ? [] : [['s', one ? '方图' : '九张方图']])],
+    )}${sh ? '' : sw('xq', '放划线')}${pv ? sw('xv', '放私密书', S.priv ? X('放私密书说明', { 本数: pv }) : '') : ''}${one ? '' : `<details><summary>${X('放哪些')}</summary>${N.map((n) => `<label class="ck"><input type="checkbox" data-id="${n[0]}"${xids.includes(n[0]) ? ' checked' : ''}>${E(n[1])}</label>`).join('')}</details>`}<div id="xs"${web && !dl ? ' hidden' : ''}></div><p id="xe" class="er" role="alert"></p></div><div class="ph" id="xp" tabindex="0" aria-label="${X('预览')}" aria-live="polite"></div></div>`;
     sync();
     if (!xd.open) xd.showModal();
     xd.scrollTop = 0;
@@ -1562,13 +1622,15 @@ if (window.WR && Object.keys(WR).length) {
         if (id !== job) return;
         shot = B.map((b, i) => [
           b,
-          `reading-${xids ? cur : 'shelf'}${xids?.length === 1 ? '-' + xids[0] : ''}${B.length > 1 ? '-' + (i + 1) : ''}.jpg`,
+          `reading-${xids ? cur : 'shelf'}${B.length > 1 ? '-' + (i + 1) : ''}${xids?.length === 1 || S.xl === 's' ? '-' + xids[i] : ''}.jpg`,
         ]);
         $('xp').replaceChildren(...L);
-        $('xs').innerHTML = shot
+        $('xp').classList.toggle('grid', S.xl === 's' && L.length > 1);
+        const pic = S.xl === 's' && B.length > 1;
+        $('xs').innerHTML = (pic ? [0] : shot)
           .map(
             (_, i) =>
-              `<button class="play" data-sv="${i}">${B.length > 1 ? X('存第几张', { 第几: i + 1, 张数: B.length }) : X('存成图片')}</button>`,
+              `<button class="play" data-sv="${pic ? 'all' : i}">${pic ? X('存几张', { 张数: B.length }) : B.length > 1 ? X('存第几张', { 第几: i + 1, 张数: B.length }) : X('存成图片')}</button>`,
           )
           .join('');
       } catch (e) {
@@ -1582,12 +1644,29 @@ if (window.WR && Object.keys(WR).length) {
   xd.addEventListener('change', (e) => {
     const t = e.target;
     if (t.dataset.o) put(t.dataset.o, t.type === 'checkbox' ? +t.checked : t.value);
-    else if (t.dataset.id) xids = [...xd.querySelectorAll('[data-id]:checked')].map((i) => i.dataset.id);
+    if (t.dataset.o === 'xl' && xids?.length !== 1) return openShot('');
+    if (t.dataset.id) xids = [...xd.querySelectorAll('[data-id]:checked')].map((i) => i.dataset.id);
     make();
   });
   xd.addEventListener('click', (e) => {
     const b = e.target.closest('[data-sv]');
-    if (b && shot) saveImg(...shot[+b.dataset.sv], $('xe'));
+    if (!b || !shot) return;
+    const all = b.dataset.sv === 'all';
+    (async () => {
+      const files = shot.map(([d, name]) => new File([d], name, { type: d.type }));
+      if (all && !web && matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files }))
+        // on a phone the share sheet puts them all into the photo album at once
+        try {
+          return await navigator.share({ files });
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+        }
+      for (const s of all ? shot : [shot[+b.dataset.sv]]) {
+        await saveImg(...s, $('xe'));
+        if ($('xe').textContent) break;
+        await new Promise((r) => setTimeout(r, 400)); // a browser drops downloads that come all at once
+      }
+    })();
   });
   xd.addEventListener('close', () => {
     if (xd.open) return;
@@ -1632,6 +1711,15 @@ if (window.WR && Object.keys(WR).length) {
   tools();
   shelf();
   addEventListener('hashchange', go);
+  document.addEventListener('data', () => {
+    root.classList.add('still');
+    take();
+    calc();
+    words();
+    again();
+    seek();
+    setTimeout(() => root.classList.remove('still'), 400);
+  });
   go();
   seek();
   const T = $('tip'),

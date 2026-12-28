@@ -51,7 +51,7 @@ thoughts, keeps them on your computer, and builds one page for every year you ha
 | **Map** | World map and China's provinces; 794 authors already placed, others looked up on Wikidata, your corrections win |
 | **Stamps** | Entry stamps for 140 countries, one shared stamp per continent for the rest |
 | **Languages** | English and Chinese, switchable on the page |
-| **Export** | Any section, a long image of the whole page, or a poster |
+| **Export** | Any section, a long image of the whole page, nine matching squares, or a poster |
 
 ## Quick Start
 
@@ -69,8 +69,10 @@ python3 weread.py --demo
 2. Open [WeRead's key page](https://weread.qq.com/r/weread-skills), sign in, and copy your API key.
 3. Paste it and press **Start**.
 
-One run fetches up to 60 items in about 5 minutes. If you have many books, press **Update** again a few hours
-later. It picks up where it stopped.
+The latest year comes first, so there is something to look at after about 20 seconds; the page fills in as the
+rest arrives. One round fetches up to 60 items in about 5 minutes. If you have many books, leave the page open:
+it goes on by itself every 2 hours (you can change that) and tells you how much is left. Close it, and you paste
+the key again next time; everything fetched so far is kept.
 
 No git? Use **Code → Download ZIP** on this page.
 
@@ -116,8 +118,8 @@ No git? Use **Code → Download ZIP** on this page.
 
 ## Privacy
 
-- **The key** is held in memory while an update runs. It is never written to disk and is sent only to WeRead's
-  own server, `i.weread.qq.com`.
+- **The key** is held in the open page's memory, so that later rounds can start by themselves, and is gone when
+  you close or refresh it. It is never written to disk and is sent only to WeRead's own server, `i.weread.qq.com`.
 - **Your data** stays in the `data/` folder, which git ignores.
 - **The local page** listens on your computer only and refuses requests from other websites.
 - **Outside requests:** covers come from the addresses WeRead gives, fonts from Google Fonts and jsDelivr, and
@@ -126,6 +128,8 @@ No git? Use **Code → Download ZIP** on this page.
 - **Hidden books** are hidden, not removed. To put the page online, run `python3 weread.py --share` first; it
   leaves hidden books out of the files. Highlights are text from the books themselves, so think before
   publishing them.
+- **Saved pictures** show the same books as the page, privately read ones included. A switch in the save panel
+  leaves those out; highlights are left out unless you switch them on.
 
 ## Hosted Version
 
@@ -186,7 +190,7 @@ translation gets titles wrong. Titles and author names are shown as WeRead store
 
 ```mermaid
 flowchart LR
-  A[WeRead API] -->|60 items a run, 5 s apart| B[weread.py]
+  A[WeRead API] -->|60 items a round, 5 s apart| B[weread.py]
   B --> C[(data/<br>raw replies)]
   C --> D[data.js]
   E[authors.txt<br>authors.csv] --> D

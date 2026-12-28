@@ -461,13 +461,19 @@ const Atlas = (() => {
     paint();
     home();
   };
-  // Before a picture is taken, draw the map and timeline at the picture's width (540 phone, 1280 desktop); no width = back to normal
+  // Before a picture is taken, draw the map and timeline at the picture's width (540 phone, 720 square, 1280 desktop); no width = back to normal
   const size = (w) => {
     const m = w < 600,
-      A = w ? (m ? [[497, 210], [497, 262], 479] : [[811, 447], [352, 256], 1159]) : [['', ''], ['', ''], ''],
+      A = !w
+        ? [['', ''], ['', ''], '']
+        : m
+          ? [[497, 210], [497, 262], 479]
+          : w < 800
+            ? [[656, 292], [321, 250], 656]
+            : [[811, 447], [352, 256], 1159],
       u = (v) => v && v + 'px';
     ['world', 'china'].forEach((i, k) => {
-      $(i).style.width = u(A[k][0]);
+      $(i).style.width = $(i).style.minWidth = u(A[k][0]); // min: a narrow phone would squeeze it
       $(i).style.height = u(A[k][1]);
     });
     $('dots').style.width = u(A[2]);

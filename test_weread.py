@@ -47,9 +47,15 @@ def fake(req, timeout=0):
     return io.BytesIO(json.dumps(r).encode())
 
 
-go = lambda: w.fetch('wrk-test-000000', lambda *a: None, fake, lambda s: None)
+seen = []
+go = lambda: (seen.clear(), w.fetch('wrk-test-000000', lambda **o: seen.append(o), fake, lambda s: None))[1]
 left = go()
 assert len(calls) == w.LIMIT and left > 0, (len(calls), left)
+# The latest year comes first and can be shown after four requests (five here: the notebooks take two pages)
+assert [c.get('mode') for c in calls[:5]] == [None, None, None, 'overall', 'annually'] and w.day(calls[4]['baseTime'])[:4] == str(YEAR), calls[:5]
+first = next(k for k, o in enumerate(seen) if o.get('new'))
+assert not [o for o in seen[:first] if o.get('msg', '').startswith('正在取 ')], 'the first drawing does not wait for any book'
+assert seen[-1]['steps'][0] == [1, 1] and all(a <= b for a, b in filter(None, seen[-1]['steps'])) and sum(b - a for a, b in filter(None, seen[-1]['steps'])) == left, seen[-1]
 part = [c for c in calls if c['api_name'] == '/book/readinfo']
 calls.clear()
 assert go() == 0, 'the second run should finish the job'

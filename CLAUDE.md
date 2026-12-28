@@ -1,0 +1,87 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+WeRead Atlas turns a WeChat Reading (微信读书) history into a bilingual year-in-review page. It runs in two ways from the same `site/` folder: on the reader's own computer through `weread.py`, and as a website through a Cloudflare Worker where visitors paste their own key.
+
+## Commands
+
+```bash
+python3 weread.py --demo            # open the page with made-up data (port 8765, no key needed)
+python3 weread.py --demo --build    # rebuild demo data and site/text.js, offline, no server
+python3 weread.py --build           # rebuild data/data.js from replies already fetched
+python3 weread.py --no-browser      # local page without opening a browser
+python3 test_weread.py              # all checks, offline
+npx wrangler dev                    # try the hosted version
+npx wrangler deploy                 # put it online
+```
+
+- Python 3.9+, standard library only (Pillow just for `--sheets` and `--share`). There is no linter, package manager or bundler; files in `site/` are served as they are.
+- `test_weread.py` is one script of plain asserts that runs top to bottom; single tests cannot be picked. It starts `web/test.mjs` itself, and **skips the hosted checks with only a printed line if `node` is missing**. Running `web/test.mjs` on `demo-data/` by hand fails, because the demo contains an `authors.csv` that the hosted version never has.
+- CI runs the tests and a demo build on Linux, Windows and macOS, with Python 3.9 and 3.14.
+- `site/*.js` is formatted with `prettier --print-width 140 --single-quote`, except `maps.js`, `text.js` and `lib/`.
+
+## Architecture
+
+**Raw replies are kept, everything else is derived.** `fetch()` saves WeRead's replies unchanged in `data/` (`shelf.json`, `notebooks.json`, `years.json`, `books/<id>.json`). `build()` turns them into `data/data.js`, which defines `window.WR` (one object per year, plus finished and in-progress books), `SHELF`, `YEARS` and `META`. Changing the page or the build never needs a new fetch.
+
+**Fetching goes in seven steps, latest year first:** shelf and the latest year's totals (4 requests, then the page can be drawn), that year's finishing dates, earlier years' totals, the latest year's thoughts and highlights, its unfinished books, then dates and thoughts of earlier years. `plan()` lists what is still missing after every request, so a round can stop anywhere and the next one goes on from there. `rev` in the status goes up when there is something new; `setup.js` then swaps the data and fires `data`, and `app.js` redraws without a reload, unless a dialog is open or a replay is running. `setup.js` also starts the next round by itself (`wr-gap` hours, `wr-run` remembers the last one, both in `localStorage`).
+
+**Two hosts, one page.** The logic exists twice and must stay in step:
+
+| | On the reader's computer | Hosted |
+|---|---|---|
+| Fetching | `fetch()` in `weread.py` | `update()` in `site/web.js`, through `web/worker.js` |
+| Building | `build()` in `weread.py` | `site/build.js` |
+| Author name key | `norm()` in `weread.py` | `norm()` in `site/build.js`; the page itself uses `Who.key` in `site/who.js` in both cases |
+| Replies kept in | `data/` | IndexedDB |
+| Settings kept in | `data/settings.json`, given to the page as `window.SET` | `localStorage` key `wr-set` |
+| Recognised by | `window.SET` | `window.API` |
+
+`test_weread.py` fails if the two builds give different output. Nothing compares the two fetch orders, so change `plan()` in both. A third case, the same files on a static host, has neither `window.SET` nor `window.API`: no key panel, no Wikidata lookup.
+
+`index.html` is shared. `weread.py` inserts `window.SET` and `setup.js` while serving; `page()` in `web/worker.js` replaces the data and app scripts with `build.js` and `web.js`. Both do it by matching the script tags as text, so check both when you change those tags.
+
+**Scripts are plain globals loaded in order**, not modules: maps, places, data, text, words, stamps, who, map, app. A name declared twice at the top level breaks the whole page; the tests only parse each file on its own, so open the page after such a change.
+
+**Book records use short keys.** `i` id, `t` title, `a`/`an`/`ak` author as shown / first author / key, `g` country, `p` province, `s` opened, `d` finished, `n` highlights, `r` thoughts, `m` minutes, `q` days read, `pg` progress, `hl`/`hd` highlight texts and dates, `th` thoughts. `ds` holds the days it was read, **counted from `s`**, not dates. `web`, `sec` and `au` mark web novels, privately read books and audiobooks. The full list is `entry()` in `weread.py`.
+
+**Hidden is not removed.** Marked and hidden books stay in `data.js`, and the page filters them. Only `--share` leaves them out.
+
+**Author origin is not in WeRead's API.** Order: set by hand in the page (`own`) > `data/authors.csv` > `site/authors.txt` > a tag such as `[美]` in front of the name > Wikidata (`wiki`). Only author names are ever sent to Wikidata.
+
+## Changing things
+
+- **Text:** edit `copy/zh.txt` and `copy/en.txt`, never `site/text.js`. Then run `python3 weread.py --demo --build`. The Chinese phrase on the left is the key used in code (`txt('…')`, `X('…')`, `data-text`). Both files need the same keys and the same `{placeholders}`, or the tests fail.
+- **A setting:** add it to `PAGE` in `weread.py` (allowed values, default first) and to `DEF` in `site/app.js`. `page_clean()` silently drops anything it does not know.
+- **An author:** one place per line in `site/authors.txt`.
+- **A country:** `site/places.js` for name, code, continent and English name; `DEF` in `site/stamps.js` for its own stamp. Without one it gets the stamp of its continent. Name tags are in `BRACKET`, in both `weread.py` and `site/build.js`.
+- **A new API call:** add it to `CALLS` in `web/worker.js` too; the worker refuses everything not listed. A new outside address also needs the Content-Security-Policy there and a line under Privacy in both READMEs.
+- **A section:** give it a save button like the others and check the saved picture. `.exp` in `style.css` is the look while a picture is drawn, `.sq` the one for squares. `SQ` in `app.js` holds how wide a square may get and which list may be cut short; never cut one whose title gives a number.
+- **README:** `README.md` and `README.zh-CN.md` change together. Screenshots come from demo data only.
+
+## Limits that are not obvious from the code
+
+- WeRead starts refusing after about 100 requests in a row. Keep 60 per round, 5 s apart, rounds 2 hours apart (3 after a refusal), and the full stop at the first 401, 403 or 499. Never test against the real API in a loop; `test_weread.py` has fake replies.
+- The key is only ever in memory (of the open page, and of `weread.py` during a round) and in the `Authorization` header; a refresh loses it on purpose. The tests look for it in every written file. Request logs on the worker stay off.
+- The local server answers only its own host and origin. Keep that check on every new route.
+- Totals for hours and days are WeRead's own and include web novels and audiobooks, whatever Settings hides. They cannot be split.
+
+## Design rules
+
+These were settled with the maintainer; ask before changing them.
+
+- Letting visitors paste their own key into the hosted page is a decision already made.
+- White and grey ground. Colour belongs to finished books: covers, stamps, lit-up countries by continent.
+- Charts use one muted hue in three steps, chosen from six. The reading calendar uses that hue for time and ink for days a book was finished. No rainbow. Show any new colour as a sample and get a yes before it goes into the page.
+- A book counts as finished at 90% and as being read from 15%, both adjustable. The map lights up when a book is finished.
+- Saved pictures match the page: same sections, same numbers, privately read books included unless switched off.
+- Say where the author comes from (“作者来自”), never that the reader visited a country.
+- Show, do not judge: numbers and dates, no comments on how much someone read. Short sentences, no explanations nobody needs, nothing that fits only one reader.
+- The bookshelf shows covers only. Covers must stay sharp: 250×360 in the sprite sheets.
+- During a replay each book stays for at least 1 second.
+- New sections are sketched and agreed on before they are built. Sections do not repeat each other.
+
+## Before pushing
+
+This repository is public and the maintainer's real reading data sits next to the code. `data/`, `demo-data/` and `copy/.editor` are git-ignored. Look through the diff for real book titles, book ids, thoughts, keys, email addresses and home-folder paths, in screenshots as well.

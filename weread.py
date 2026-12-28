@@ -8,7 +8,7 @@ Standard library only.
   python3 weread.py --sheets     same, and pack covers into sprite sheets (for static hosting; needs Pillow)
   python3 weread.py --share      same as --sheets, but books hidden in Settings are really left out of the files
 
-The key stays in memory and is never written to disk."""
+The key stays in memory, here and in the open page, and is never written to disk."""
 import sys, json, time, re, csv, math, ssl, pathlib, threading, webbrowser, collections
 import datetime as dt, urllib.request, urllib.error
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -70,7 +70,8 @@ def is_web(b):
 
 
 def fetch(key, say, opener=urllib.request.urlopen, sleep=time.sleep):
-    """Fetch what is missing or has changed. Returns how many items are still left."""
+    """Fetch what is missing or has changed, most wanted first. Returns how many items are still left.
+    say() is told what is going on; say(new=1) means there is something new to draw."""
     n = 0
 
     def call(api, **p):
@@ -99,7 +100,7 @@ def fetch(key, say, opener=urllib.request.urlopen, sleep=time.sleep):
                 return r
         raise Stop('错：没回复', 代码=r.get('errcode'))
 
-    say('正在取书架', 0, 0)
+    say(msg='正在取书架')
     shelf_raw = call('/shelf/sync')
     save(D / 'shelf.json', shelf_raw)
     books, cur = [], None
@@ -111,76 +112,102 @@ def fetch(key, say, opener=urllib.request.urlopen, sleep=time.sleep):
         cur = r['books'][-1]['sort']
     save(D / 'notebooks.json', {'books': books})
 
-    say('正在取统计', 0, 0)
+    # The latest year first, so there is something to look at after four requests
+    say(msg='正在取统计')
     now, years = today(), load(D / 'years.json', {})
     total = call('/readdata/detail', mode='overall')
-    for t, sec in sorted((total.get('readTimes') or {}).items(), key=lambda x: int(x[0])):
-        y = day(t)[:4]
-        if sec and ((years.get(y) or {}).get('fetched') or '') <= f'{y}-12-31':   # a finished year is fetched only once
-            years[y] = {**call('/readdata/detail', mode='annually', baseTime=int(t) + 86400 * 160), 'fetched': now}
-            save(D / 'years.json', years)
+    due = sorted(((day(t)[:4], int(t)) for t, sec in (total.get('readTimes') or {}).items() if sec), reverse=True)
+    due = [x for x in due if ((years.get(x[0]) or {}).get('fetched') or '') <= f'{x[0]}-12-31']      # a finished year is fetched only once
 
-    # What each book still lacks. Settings decide what counts as finished and as reading
-    fin_at, road_at = page_set()['fin'], page_set()['road']
+    def annual(y, t):
+        years[y] = {**call('/readdata/detail', mode='annually', baseTime=t + 86400 * 160), 'fetched': now}
+        save(D / 'years.json', years)
+        due.remove((y, t))
+
+    if due and due[0][0] >= max(years, default=''):
+        annual(*due[0])
+
+    # What is still missing, most wanted first. Settings decide what counts as finished and as reading
+    fin_at, road_at, noweb = page_set()['fin'], page_set()['road'], settings()['noweb']
     shelf = {b['bookId']: b for b in shelf_raw['books']}
     notes = {x['bookId']: x for x in books}
-    last = max(years) if years else now[:4]
-    done = {}
-    for y, r in years.items():
-        for i in (r.get('shareInfo') or {}).get('finishReadingBookIds') or []:
-            done[i] = y
-    one = {i: load(B / f'{i}.json', {}) for i in set(shelf) | set(done)}
-    for i, b in shelf.items():
-        if not b.get('finishReading') and (progress(i, shelf, notes, one[i]) or 0) >= fin_at:
-            done.setdefault(i, day(b.get('readUpdateTime'))[:4])
-    jobs = []
+    one = {}
 
-    def want(i, part, api, stamp, newest, **p):
-        if ((one[i].get(part) or {}).get('stamp')) != stamp:
-            order = ['info', 'detail', 'progress', 'thoughts', 'highlights'].index(part)
-            jobs.append((not newest, order, i, part, api, stamp, p))
+    def far(i):
+        return progress(i, shelf, notes, one[i]) or 0
 
-    for i, y in done.items():
-        nb, new = notes.get(i) or {}, y == last
-        if i not in shelf:
-            want(i, 'info', '/book/info', 0, new, bookId=i)
-        elif is_web(shelf[i]) and settings()['noweb']:
-            continue
-        want(i, 'detail', '/book/readinfo', 0, new, bookId=i)
-        if nb.get('reviewCount'):
-            want(i, 'thoughts', '/review/list/mine', nb['reviewCount'], new, bookid=i, count=100)   # shortcut: only the first 100 thoughts per book, add paging if someone writes more
-        if nb.get('noteCount'):
-            want(i, 'highlights', '/book/bookmarklist', nb['noteCount'], new, bookId=i)
-    for i, b in shelf.items():
-        u = b.get('readUpdateTime')
-        if not u or b.get('finishReading') or i in done or (is_web(b) and settings()['noweb']):
-            continue
-        new = day(u)[:4] == last
-        if (notes.get(i) or {}).get('readingProgress') is None:
-            want(i, 'progress', '/book/getprogress', u, new, bookId=i)
-        if new and (progress(i, shelf, notes, one[i]) or 0) >= road_at:
-            want(i, 'detail', '/book/readinfo', u, new, bookId=i)
-    jobs.sort(key=lambda j: j[:2])
-    failed = bad = 0      # one book that keeps failing must not block the rest; two in a row means WeRead is down
+    def plan():
+        last, done, jobs = max(years, default=now[:4]), {}, [(2, -int(d[0]), d[0], 'year', d, 0, {}) for d in due]
+        for y in sorted(years):
+            for i in (years[y].get('shareInfo') or {}).get('finishReadingBookIds') or []:
+                done[i] = y
+        for i in [*shelf, *done]:
+            if i not in one:
+                one[i] = load(B / f'{i}.json', {})
+        old = len(set(years) - {last} - {d[0] for d in due})
+        steps = [[1, 1], [0, 0], [old, old + len(due)], [0, 0], [0, 0], [0, 0], [0, 0]]
 
-    for k, (old, _, i, part, api, stamp, p) in enumerate(jobs):
-        title = (shelf.get(i) or {}).get('title') or ''
-        say('正在取 ' + part, k, len(jobs), title[:20])
+        def want(step, sub, i, part, api, stamp, **p):
+            steps[step][1] += 1
+            if ((one[i].get(part) or {}).get('stamp')) == stamp:
+                steps[step][0] += 1
+            else:
+                jobs.append((step, sub, i, part, api, stamp, p))
+
+        for i, b in shelf.items():
+            if not b.get('finishReading') and far(i) >= fin_at:
+                done.setdefault(i, day(b.get('readUpdateTime'))[:4])
+        for i, y in done.items():
+            nb, new = notes.get(i) or {}, y == last
+            most = -(0 if new else int(y) * 100000) - (nb.get('noteCount') or 0) - (nb.get('reviewCount') or 0)
+            if i not in shelf:
+                want(1 if new else 5, -9999, i, 'info', '/book/info', 0, bookId=i)
+            elif is_web(shelf[i]) and noweb:
+                continue
+            want(1 if new else 5, -int(y), i, 'detail', '/book/readinfo', 0, bookId=i)
+            if nb.get('reviewCount'):
+                want(3 if new else 6, most, i, 'thoughts', '/review/list/mine', nb['reviewCount'], bookid=i, count=100)   # shortcut: only the first 100 thoughts per book, add paging if someone writes more
+            if nb.get('noteCount'):
+                want(3 if new else 6, most, i, 'highlights', '/book/bookmarklist', nb['noteCount'], bookId=i)
+        for i, b in shelf.items():
+            u = b.get('readUpdateTime')
+            if not u or b.get('finishReading') or i in done or (is_web(b) and noweb):
+                continue
+            new = day(u)[:4] == last
+            if (notes.get(i) or {}).get('readingProgress') is None:
+                want(4 if new else 6, 1, i, 'progress', '/book/getprogress', u, bookId=i)
+            if new and far(i) >= road_at:
+                want(4, 0, i, 'detail', '/book/readinfo', u, bookId=i)
+        say(year=last, steps=[None if due and k > 3 else s for k, s in enumerate(steps)])      # older years decide what steps 5 to 7 hold
+        return sorted(jobs, key=lambda j: j[:2])
+
+    # One item that keeps failing must not block the rest; two in a row means WeRead is down
+    skip, bad, since, at = set(), False, 0, 0
+    while True:
+        job = next((j for j in plan() if j[2:4] not in skip), None)
+        if not job:
+            break
+        step, _, i, part, api, stamp, p = job
+        since += 1
+        if step != at or since > 11:
+            since, at = 0, step
+            say(new=1, step=step)
+        say(msg='正在取统计' if part == 'year' else '正在取 ' + part, title=((shelf.get(i) or {}).get('title') or '')[:20])
         try:
-            data = call(api, **p)
+            if part == 'year':
+                annual(*api)
+            else:
+                one[i][part] = {'stamp': stamp, 'data': call(api, **p)}
+                save(B / f'{i}.json', one[i])
+            bad = False
         except Stop as e:
             if str(e) == 'limit':
-                return len(jobs) - k + failed
+                break
             if str(e) != '错：没回复' or bad:
                 raise
-            failed, bad = failed + 1, 1
-            continue
-        bad = 0
-        one[i][part] = {'stamp': stamp, 'data': data}
-        save(B / f'{i}.json', one[i])
-        if part == 'progress' and not old and (progress(i, shelf, notes, one[i]) or 0) >= road_at:
-            want(i, 'detail', '/book/readinfo', stamp, True, bookId=i)     # just learned it is being read: fetch its details too
-    return failed
+            skip.add((i, part))
+            bad = True
+    return len(plan())
 
 
 # ---------- words on the page ----------
@@ -241,7 +268,7 @@ def settings():
 # What the Settings panel can change, first value = default. hid holds books hidden or put back by hand;
 # own and wiki hold authors' countries, filled in by hand or found on Wikidata (site/who.js)
 PAGE = {'web': (0, 1), 'audio': (0, 1), 'priv': (1, 0), 'auto': (1, 0), 'fin': (90, 80, 95, 101), 'road': (15, 5, 30), 'col': ('灰绿', '灰蓝', '灰粉', '灰紫', '灰褐', '灰黑'),
-        'lang': ('', *LANGS), 'look': ('', 'light', 'dark'), 'hop': ('none', 'dot', 'plane'), 'hold': (1500, 1000, 3000), 'xl': ('m', 'w'), 'xq': (0, 1), 'xp': (0, 1)}
+        'lang': ('', *LANGS), 'look': ('', 'light', 'dark'), 'hop': ('none', 'dot', 'plane'), 'hold': (1500, 1000, 3000), 'xl': ('m', 'w', 's'), 'xq': (0, 1), 'xv': (1, 0)}
 
 
 def page_clean(q):
@@ -510,13 +537,21 @@ ENGLISH.update({v.lower(): k for k, v in re.findall(r"^  ([\u4e00-\u9fff]+): '([
 
 # ---------- local web page ----------
 DEMO = False
-STATE = {'running': False, 'msg': '', 'title': '', 'done': 0, 'total': 0, 'left': None, 'error': ''}
+STATE = {'running': False, 'msg': '', 'title': '', 'year': '', 'step': 0, 'steps': [], 'left': None, 'error': '', 'at': 0, 'rev': 0}      # steps: [have, needed] each; rev goes up when data.js is new
 LOCK = threading.Lock()
 
 
 def job(key):
-    def say(msg, done, total, title=''):
-        STATE.update(msg=msg, done=done, total=total, title=title)
+    def draw():
+        if all((D / f).exists() for f in ('shelf.json', 'notebooks.json', 'years.json')):
+            COVERS.clear()
+            build()
+            STATE['rev'] += 1
+
+    def say(new=0, **o):
+        STATE.update(o)
+        if new:
+            draw()
     try:
         STATE['left'] = fetch(key, say)
     except Stop as e:
@@ -524,13 +559,10 @@ def job(key):
     except Exception as e:                       # never carry the key or a whole reply onto the page
         STATE['error'] = ['错：别的', {'类型': type(e).__name__}]
     try:
-        if all((D / f).exists() for f in ('shelf.json', 'notebooks.json', 'years.json')):
-            STATE.update(msg='正在生成网页', title='')
-            COVERS.clear()
-            build()
+        draw()
     except Exception as e:
         STATE['error'] = STATE['error'] or ['错：生成', {'类型': type(e).__name__}]
-    STATE['running'] = False
+    STATE.update(running=False, at=int(time.time() * 1000))
 
 
 class Web(BaseHTTPRequestHandler):
@@ -557,7 +589,7 @@ class Web(BaseHTTPRequestHandler):
             return self.reply(403)
         p = urllib.request.unquote(self.path.split('?')[0]).lstrip('/') or 'index.html'
         if p == 'api/status':
-            return self.reply(200, json.dumps({**STATE, 'ready': (D / 'data.js').exists(), 'edit': EDITOR.exists()}, ensure_ascii=False).encode())
+            return self.reply(200, json.dumps({**STATE, 'edit': EDITOR.exists()}, ensure_ascii=False).encode())
         if p == 'api/text':
             return self.reply(200, json.dumps({n: copy_rows(n) for n in LANGS}, ensure_ascii=False).encode()) if EDITOR.exists() else self.reply(404)
         if p == 'text.js':
@@ -594,7 +626,7 @@ class Web(BaseHTTPRequestHandler):
         with LOCK:
             if STATE['running']:
                 return self.fail(409, '错：正在更新')
-            STATE.update(running=True, msg='正在取书架', title='', done=0, total=0, left=None, error='')
+            STATE.update(running=True, msg='正在取书架', title='', step=0, left=None, error='')
         noweb = settings()['noweb'] if q.get('noweb') is None else bool(q['noweb'])
         save(D / 'settings.json', {**settings(), 'noweb': noweb})
         threading.Thread(target=job, args=(key,), daemon=True).start()
@@ -622,6 +654,7 @@ class Web(BaseHTTPRequestHandler):
 
 
 def serve():
+    ThreadingHTTPServer.request_queue_size = 64      # the default of 5 drops connections when several pages load at once
     for port in (8765, 8766, 8767, 0):
         try:
             s = ThreadingHTTPServer(('127.0.0.1', port), Web)

@@ -10,7 +10,7 @@
 书架 = Shelf
 全部年份 = All years
 设置 = Settings
-保存长图 = Save as image
+保存长图 = Save pictures
 
 [Opening]
 开场（可用 {年} {本数}） = {本数|book|books} finished
@@ -265,6 +265,9 @@
 排版 = Layout
 手机 = Phone
 电脑 = Desktop
+九张方图 = Nine squares
+方图 = Square
+存几张（可用 {张数}） = Save all {张数}
 预览 = Preview
 放划线 = Highlighted text
 放私密书 = Privately read books
@@ -298,29 +301,46 @@
 第二步 = Paste it below and press Start.
 显示 = Show
 不列网文 = Leave web novels out of the book lists
-填 Key 说明 = The key is used on this computer only and is not saved. One run fetches up to 60 items in about 5 minutes. With many books, run it again a few hours later to fetch the rest. Authors' names are sent to Wikidata to find their countries; you can turn this off in Settings.
-填 Key 说明网页版 = This site passes the key on to WeRead and does not save it. What it fetches is kept in this browser only. One run fetches up to 60 items in about 5 minutes; keep this page open. With many books, run it again a few hours later to fetch the rest. Authors' names are sent to Wikidata to find their countries; you can turn this off in Settings.
+填 Key 说明 = The key is used on this computer only and is gone once you close this page. One round fetches up to 60 items in about 5 minutes. Authors' names are sent to Wikidata to find their countries; you can turn this off in Settings.
+填 Key 说明网页版 = This site passes the key on to WeRead without saving it; it is gone once you close this page. What is fetched is kept in this browser only and is still there after a refresh. One round fetches up to 60 items in about 5 minutes. Authors' names are sent to Wikidata to find their countries; you can turn this off in Settings.
 清除数据 = Clear data
 清除数据确认 = This deletes the books, thoughts and settings kept in this browser. Nothing changes in WeRead.
 开始取 = Start
 先不更新 = Not now
 正在取书架 = Fetching shelf and notebooks
 正在取统计 = Fetching yearly statistics
+正在取（可用 {内容}） = Fetching: {内容}
 正在取 info = Fetching titles
 正在取 detail = Fetching reading dates
 正在取 progress = Fetching progress
 正在取 thoughts = Fetching thoughts
 正在取 highlights = Fetching highlights
-正在生成网页 = Building the page
-还剩（可用 {项数}） = Done for now, {项数|item|items} left. Update again in a few hours.
+步骤 1（可用 {年}） = Shelf and reading time for {年}
+步骤 2（可用 {年}） = Dates of books finished in {年}
+步骤 3 = Reading time and books of earlier years
+步骤 4（可用 {年}） = Thoughts and highlights from {年}
+步骤 5（可用 {年}） = Books being read in {年}
+步骤 6 = Dates of books finished in earlier years
+步骤 7 = Earlier thoughts, highlights and progress
+取好了 = Done
+取数顺序 = Fetched in this order; you can start looking once the first item is done.
+详情 = Details
+自动继续 = Next round
+每几小时（可用 {n}） = Every {n} hours
+不自动 = Only when I press Start
+Key 还在 = Already entered, just press Start
+都取齐了 = Everything has been fetched.
+自动继续时间（可用 {时间}） = The next round starts at {时间}; keep this page open.
+填 Key 接着取（可用 {时间}） = Last round: {时间}. Paste your key to go on.
+还剩（可用 {项数} {轮数}） = {项数|item|items} left, about {轮数|more round|more rounds}.
 
 [Errors]
 错：Key = The key is wrong or has expired. Copy it again from WeRead's key page.
 错：Key 样子 = That does not look like a key. It should start with wrk-.
-错：太频繁 = WeRead is refusing requests for now, usually because of too many in a row. Try again in a few hours.
-错：次数用完 = This run has used up its requests. Update again in a few hours.
+错：太频繁 = WeRead is refusing requests for now, usually because of too many in a row. Everything fetched so far is kept.
+错：次数用完 = This round has used up its requests.
 错：正在更新 = An update is already running.
-错：没回复（可用 {代码}） = WeRead did not answer properly twice in a row ({代码}). Please try again later.
+错：没回复（可用 {代码}） = WeRead did not answer properly twice in a row ({代码}). Everything fetched so far is kept.
 错：证书 = Python on this computer has no network certificates. On a Mac, open the Python folder in Applications and double-click Install Certificates, then try again.
 错：生成（可用 {类型}） = The data was fetched, but building the page failed: {类型}
 错：别的（可用 {类型}） = Something went wrong: {类型}

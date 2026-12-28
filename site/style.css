@@ -1685,6 +1685,48 @@ th {
 .er:empty {
   display: none;
 }
+/* How far fetching has got: a bar at the bottom of the window */
+.rb {
+  position: fixed;
+  z-index: 5;
+  inset: auto 0 max(14px, env(safe-area-inset-bottom)) 0;
+  width: fit-content;
+  max-width: calc(100vw - 28px);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 8px 8px 18px;
+  border: 1px solid var(--bar);
+  border-radius: 10px;
+  background: linear-gradient(var(--ink), var(--ink)) 0 100% / calc(var(--p, 0) * 100%) 3px no-repeat var(--paper);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.14);
+  font-size: 15px;
+  overflow: hidden;
+}
+.rb[hidden] {
+  display: none;
+}
+.rb span {
+  color: var(--mute);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rb span:empty {
+  display: none;
+}
+.rb button {
+  flex: none;
+}
+.rb button:last-child {
+  width: 44px;
+  padding: 0;
+  border: 0;
+  font-size: 20px;
+}
+.rbar {
+  padding-bottom: 90px;
+}
 #su {
   display: none;
 }
@@ -1879,6 +1921,15 @@ th {
 .ph canvas + canvas {
   margin-top: 12px;
 }
+.ph.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  align-content: start;
+}
+.ph.grid canvas {
+  margin: 0;
+}
 .ph .sub {
   padding: 20px;
   margin: 0;
@@ -1890,8 +1941,11 @@ th {
   animation: none !important;
   transition: none !important;
 }
-.exp :is(.dl, #unf, .zoom, .ctl, #rng, .now, details, .seg2, .pick .ft, .dn button:not(#dp), #dp svg, .tq > button, .tools, #cnt, .hint) {
+.exp :is(.dl, #unf, .zoom, .ctl, #rng, details, .seg2, .pick .ft, .dn button:not(#dp), #dp svg, .tq > button, .tools, #cnt, .hint) {
   display: none !important;
+}
+.exp:not(.sq) .now {
+  display: none;
 }
 .exp .open {
   min-height: 0;
@@ -1923,6 +1977,97 @@ th {
   color: var(--mute);
   text-align: center;
   background: var(--paper);
+}
+/* Square pictures: one section each, only its main part. --u is a hundredth of the side */
+.sq section {
+  display: grid;
+  align-content: center;
+  padding-block: calc(5 * var(--u)) !important;
+  overflow: hidden;
+}
+.sq .in {
+  width: 100%;
+  max-width: none;
+  position: relative;
+  padding-inline: calc(5.5 * var(--u));
+}
+.sq :is(h1, h2) {
+  font-size: calc(5.2 * var(--u));
+}
+.sq h2 {
+  padding-right: calc(var(--y) * var(--u)); /* room for the year */
+}
+.sq .yr {
+  position: absolute;
+  right: calc(5.5 * var(--u));
+  top: 0;
+  font: 600 calc(3.2 * var(--u)) / calc(7 * var(--u)) var(--serif);
+  color: var(--mute);
+}
+.sq .sub {
+  font-size: max(13px, calc(2.6 * var(--u)));
+}
+.sq :is(.only, .tl, .hh p, .gps, .gps ~ *, .aus ~ *, .months .t, .months small, .pick .sm) {
+  display: none;
+}
+.sq .open .in {
+  gap: calc(6 * var(--u));
+}
+.sq .open h1 {
+  font-size: calc(8 * var(--u));
+}
+.sq .cal i {
+  aspect-ratio: 0.7;
+  border-radius: 3px;
+}
+.sq .cal div {
+  gap: 3px;
+}
+.sq .cols {
+  height: 168px;
+}
+.sq .months {
+  gap: 16px 14px;
+}
+.sq .months h3 {
+  padding-bottom: 0;
+}
+.sq .sr {
+  grid-template-columns: 40px 190px minmax(0, 1fr);
+  padding: 5px 0;
+}
+.sq .aus {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 36px;
+}
+.sq .ar {
+  padding: 11px 0 10px;
+}
+.sq .ac {
+  gap: 6px;
+}
+.sq .ac button {
+  width: 42px;
+}
+.sq .now button.t {
+  text-decoration: none;
+}
+.sq .now .bk1 {
+  grid-template-columns: 132px minmax(0, 1fr);
+}
+.sq .pick {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+.sq .pick article {
+  grid-template: auto 1fr / 96px minmax(0, 1fr);
+  gap: 8px 20px;
+}
+.sq .pick .hd {
+  display: contents;
+}
+.sq .pick .cvw {
+  grid-row: 1/3;
 }
 .nq :is(blockquote, .tq q, .hq),
 .nq .pick article[data-now='h'] {
@@ -2044,10 +2189,48 @@ footer {
 .set .kv input {
   flex: 1;
 }
-.set progress {
-  width: 100%;
-  height: 10px;
-  accent-color: var(--ink);
+#kf {
+  display: grid;
+  gap: 16px;
+}
+.set [hidden] {
+  display: none;
+}
+.set #pm:empty {
+  display: none;
+}
+.set .stp {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.stp li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--mute);
+}
+.stp [aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.stp em {
+  font-style: normal;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.set .ag {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 400;
+}
+.bar3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .set .er {
   color: var(--date);
