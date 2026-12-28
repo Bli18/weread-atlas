@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>WeRead Atlas</title>
+<meta name="description" content="A year in review for WeChat Reading (微信读书): a map of authors, entry stamps, a reading calendar, highlights and a shelf of covers.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600&family=Noto+Serif+SC:wght@900&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.7.0/style.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top"><div class="in bar"><nav id="nav" data-aria="页面"><a href="#year" data-text="年度总结"></a><a href="#shelf" data-text="书架"></a></nav><div class="yrs" id="yrs" role="group" data-aria="年份"></div><select id="ysel" data-aria="年份"></select><div class="acts"><button id="bl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span data-text="保存长图"></span></button><button id="bs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><span data-text="设置"></span></button><button id="lg"></button></div></div></header>
+<main id="p-year">
+<section class="open" id="open"><div class="in"><div class="yy" id="yy" role="img"></div><h1 id="h1"></h1></div></section>
+<section class="hero" id="map"><div class="in">
+ <div class="hh"><h2 id="h2"></h2><p id="hs"></p></div>
+ <div class="charts">
+  <figure class="chart w"><svg id="world" role="img" data-aria="世界地图"></svg><div class="zoom"><button id="zi" data-aria="放大">＋</button><button id="zo" data-aria="缩小">－</button><button id="zr" data-text="全图"></button></div><div class="key" id="mkey"></div></figure>
+  <div class="side"><figure class="chart c"><svg id="china" role="img" data-aria="中国分省地图"></svg><figcaption id="cnote"></figcaption></figure><div class="now" id="now" aria-live="polite"></div></div>
+ </div>
+ <div class="tl"><div class="dots" id="dots"></div><input type="range" id="rng" data-aria="时间轴"><div class="ticks" id="ticks"></div></div>
+ <div class="ctl"><button class="play" id="play"></button><p class="state"><span id="state"></span> <small id="long"></small></p><button class="dl" data-dl="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span data-text="保存"></span></button></div>
+</div></section>
+<div id="body"></div>
+</main>
+<main id="p-shelf" hidden>
+<section><div class="in"><div class="hh"><h1 data-text="书架"></h1><p id="ss"></p></div>
+<div class="tools"><div class="seg" id="fs" role="group" data-aria="状态"></div><input id="q" type="search" data-aria="搜索框"><select id="fg" data-aria="国家"></select><select id="fc" data-aria="分类"></select><select id="fo" data-aria="排列"><option value="y" data-text="按读完年份"></option><option value="g" data-text="按作者国家"></option><option value="u" data-text="按最近阅读"></option><option value="n" data-text="按笔记多少"></option></select></div>
+<p id="cnt" class="sub" aria-live="polite"></p>
+<div id="books"></div></div></section>
+</main>
+<footer class="in" id="foot"></footer>
+<dialog id="sd" aria-labelledby="sdt"></dialog>
+<dialog id="xd" aria-labelledby="xt"></dialog>
+<dialog id="dlg" aria-labelledby="dt"><button class="x" id="dx" data-text="关闭"></button><div id="dc"></div></dialog>
+<div id="tip" hidden></div>
+<script src="lib/d3.min.js"></script><script src="lib/topojson.min.js"></script><script src="maps.js"></script><script src="places.js"></script>
+<script src="data.js"></script><script src="text.js"></script><script src="words.js"></script><script src="stamps.js"></script><script src="map.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+site/lib/* linguist-vendored
+site/maps.js linguist-generated
+site/text.js linguist-generated

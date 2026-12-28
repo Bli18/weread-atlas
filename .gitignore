@@ -1,0 +1,10 @@
+# Reading data stays on your computer
+/data/
+/demo-data/
+# Marker that turns on the in-page text editor, maintainer only
+/copy/.editor
+/dist/
+/.claude/
+/production/
+__pycache__/
+.DS_Store
