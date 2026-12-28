@@ -15,7 +15,7 @@ jobs:
           - { os: windows-latest, python: '3.9' }
           - { os: ubuntu-latest, python: '3.14' }
           - { os: windows-latest, python: '3.14' }
-          - { os: macos-latest, python: '3.14' }
+          - { os: macos-15-intel, python: '3.14' } # the queue for macos-latest can outlast the job
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
