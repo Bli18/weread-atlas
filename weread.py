@@ -88,7 +88,7 @@ def fetch(key, say, opener=urllib.request.urlopen, sleep=time.sleep):
             except urllib.error.HTTPError as e:
                 if e.code == 401:
                     raise Stop('错：Key')
-                if e.code == 403:
+                if e.code in (403, 499):      # 499 is WeRead's "too many requests"; pushing on ends in 403
                     raise Stop('错：太频繁')
                 r = {'errcode': e.code}
             except (OSError, ValueError) as e:
@@ -161,6 +161,7 @@ def fetch(key, say, opener=urllib.request.urlopen, sleep=time.sleep):
         if new and (progress(i, shelf, notes, one[i]) or 0) >= road_at:
             want(i, 'detail', '/book/readinfo', u, new, bookId=i)
     jobs.sort(key=lambda j: j[:2])
+    failed = bad = 0      # one book that keeps failing must not block the rest; two in a row means WeRead is down
 
     for k, (old, _, i, part, api, stamp, p) in enumerate(jobs):
         title = (shelf.get(i) or {}).get('title') or ''
@@ -169,13 +170,17 @@ def fetch(key, say, opener=urllib.request.urlopen, sleep=time.sleep):
             data = call(api, **p)
         except Stop as e:
             if str(e) == 'limit':
-                return len(jobs) - k
-            raise
+                return len(jobs) - k + failed
+            if str(e) != '错：没回复' or bad:
+                raise
+            failed, bad = failed + 1, 1
+            continue
+        bad = 0
         one[i][part] = {'stamp': stamp, 'data': data}
         save(B / f'{i}.json', one[i])
         if part == 'progress' and not old and (progress(i, shelf, notes, one[i]) or 0) >= road_at:
             want(i, 'detail', '/book/readinfo', stamp, True, bookId=i)     # just learned it is being read: fetch its details too
-    return 0
+    return failed
 
 
 # ---------- words on the page ----------
@@ -276,7 +281,7 @@ def rows(f):
 def authors():
     """Where authors come from. The reader's own table wins over the bundled list."""
     lib, own = {}, {}
-    f = ROOT / 'authors.txt'
+    f = O / 'authors.txt'
     if f.exists():
         for line in f.read_text(encoding='utf-8').splitlines():
             if '：' in line and not line.startswith('#'):
@@ -539,7 +544,7 @@ class Web(BaseHTTPRequestHandler):
             return self.reply(403)
         p = urllib.request.unquote(self.path.split('?')[0]).lstrip('/') or 'index.html'
         if p == 'api/status':
-            return self.reply(200, json.dumps({**STATE, 'edit': EDITOR.exists()}, ensure_ascii=False).encode())
+            return self.reply(200, json.dumps({**STATE, 'ready': (D / 'data.js').exists(), 'edit': EDITOR.exists()}, ensure_ascii=False).encode())
         if p == 'api/text':
             return self.reply(200, json.dumps({n: copy_rows(n) for n in LANGS}, ensure_ascii=False).encode()) if EDITOR.exists() else self.reply(404)
         if p == 'text.js':

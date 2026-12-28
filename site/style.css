@@ -1636,6 +1636,12 @@ th {
 .er:empty {
   display: none;
 }
+#su {
+  display: none;
+}
+#su button {
+  width: 100%;
+}
 #sx:empty {
   display: none;
 }
@@ -2117,8 +2123,12 @@ footer {
     flex-wrap: nowrap;
     gap: 10px;
   }
-  #lg {
+  #lg,
+  nav button {
     display: none; /* still in Settings */
+  }
+  #su {
+    display: block;
   }
   nav {
     flex: none;

@@ -290,6 +290,9 @@
 显示 = Show
 不列网文 = Leave web novels out of the book lists
 填 Key 说明 = The key is used on this computer only and is not saved. One run fetches up to 60 items in about 5 minutes. With many books, run it again a few hours later to fetch the rest.
+填 Key 说明网页版 = This site passes the key on to WeRead and does not save it. What it fetches is kept in this browser only. One run fetches up to 60 items in about 5 minutes; keep this page open. With many books, run it again a few hours later to fetch the rest.
+清除数据 = Clear data
+清除数据确认 = This deletes the books, thoughts and settings kept in this browser. Nothing changes in WeRead.
 开始取 = Start
 先不更新 = Not now
 正在取书架 = Fetching shelf and notebooks

@@ -25,6 +25,7 @@
 - [What Is on the Page](#what-is-on-the-page)
 - [Screenshots](#screenshots)
 - [Privacy](#privacy)
+- [Hosted Version](#hosted-version)
 - [WeRead's Terms](#wereads-terms)
 - [Settings and Corrections](#settings-and-corrections)
 - [How It Works](#how-it-works)
@@ -125,13 +126,24 @@ No git? Use **Code → Download ZIP** on this page.
   leaves hidden books out of the files. Highlights are text from the books themselves, so think before
   publishing them.
 
+## Hosted Version
+
+`web/worker.js` turns the same page into a website: visitors paste their own key and need nothing installed.
+WeRead does not let other websites call its API from a browser, so the worker passes each request on.
+
+- The key travels with each request and is not stored or logged by the code here.
+- Books, thoughts and highlights are fetched, worked out and kept in the visitor's browser. **Clear data** removes them.
+- The worker only accepts requests from its own page, for the eight read-only calls the page needs.
+
+Try it with `npx wrangler dev`; put it online with your own Cloudflare account and `npx wrangler deploy`.
+
 ## WeRead's Terms
 
 Your key falls under WeRead's
 [API agreement](https://weread.qq.com/policy?type=api_agreement) (in Chinese). Read it before you start. As of
 December 3, 2026, it says among other things:
 
-- The API is for personal, non-commercial use, not for running a service for others.
+- The API is for personal, non-commercial use.
 - Do not share your key with anyone.
 - Do not pass the data on to others or use it commercially, and do not republish book text beyond fair use.
 - Do not use the data to train AI models.
@@ -179,7 +191,8 @@ flowchart LR
 | `weread.py` | Fetching, building the page data, local web server |
 | `site/` | The page: `app.js` sections, `map.js` map and timeline, `stamps.js` stamps |
 | `copy/` | Every word on the page, one file per language |
-| `authors.txt` | Where 794 authors come from |
+| `web/`, `wrangler.toml` | Hosted version: the worker and its checks |
+| `site/authors.txt` | Where 794 authors come from |
 | `demo.py` | Made-up data for the demo, tests and screenshots |
 | `test_weread.py` | Offline checks |
 
@@ -230,7 +243,7 @@ became plain numbers.
 
 - **Wording and translations:** edit `copy/en.txt` or `copy/zh.txt`, run `python3 weread.py --demo --build`, and
   send a pull request.
-- **Authors:** add names to `authors.txt`, one place per line.
+- **Authors:** add names to `site/authors.txt`, one place per line.
 - **Bugs:** say which system and browser you use. Never paste your API key.
 
 ## License

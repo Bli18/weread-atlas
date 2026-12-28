@@ -1,5 +1,5 @@
-// The panel for pasting a key and updating. weread.py only adds it when the page runs on the reader's own computer.
-// The key goes to that local program and nowhere else, and is not stored.
+// The panel for pasting a key and updating. On the reader's own computer weread.py adds it and answers api/*;
+// in the hosted version web.js loads it and answers in its place (window.API). The key is never stored.
 {
   const X = (k, o) => txt(k, o).replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';');
   const D = document,
@@ -7,7 +7,12 @@
     btn = D.createElement('button'),
     has = window.WR && Object.keys(WR).length;
   const q = (i) => d.querySelector('#' + i),
-    api = (u, o) => fetch(u, o).then(async (r) => ({ ok: r.ok, ...(await r.json().catch(() => ({}))) })),
+    web = window.API,
+    api = async (u, o) => {
+      if (web) return web[u.slice(4)]?.(o && JSON.parse(o.body)) || {};
+      const r = await fetch(u, o);
+      return { ok: r.ok, ...(await r.json().catch(() => ({}))) };
+    },
     post = (u, o) =>
       api(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }).catch(() => ({
         error: ['错：连不上'],
@@ -45,7 +50,7 @@
       try {
         sessionStorage.setItem('wr-msg', JSON.stringify(m));
       } catch {}
-    if ((await fetch('data.js').then((r) => r.text())).length > 50) location.reload();
+    if (s.ready) location.reload();
     else q('er').textContent = say(s.error);
   };
   const draw = () => {
@@ -53,9 +58,9 @@
 <ol><li>${X('第一步').replace('{链接}', `<a href="https://weread.qq.com/r/weread-skills" target="_blank" rel="noopener">${X('链接文字')}</a>`)}</li><li>${X('第二步')}</li></ol>
 <label for="k">API Key<span class="kv"><input id="k" type="password" autocomplete="current-password" spellcheck="false" required><button type="button" id="ks" aria-pressed="false">${X('显示')}</button></span></label>
 ${has ? '' : `<label class="ck"><input id="nw" type="checkbox" checked>${X('不列网文')}</label>`}
-<p class="sub" style="margin:0">${X('填 Key 说明')}</p>
+<p class="sub" style="margin:0">${X(web ? '填 Key 说明网页版' : '填 Key 说明')}</p>
 <button class="go">${X('开始取')}</button><div id="pg" aria-live="polite" hidden><progress id="pb"></progress><p id="pm"></p></div><p class="er" id="er" role="alert"></p>
-<button type="button" id="kc">${has ? X('先不更新') : en() ? '中文' : 'English'}</button></form>`;
+<button type="button" id="kc">${has ? X('先不更新') : en() ? '中文' : 'English'}</button>${web && has ? `<button type="button" id="kx">${X('清除数据')}</button>` : ''}</form>`;
     btn.textContent = txt('更新标题');
     if (note) {
       q('er').textContent = say(note);
@@ -76,6 +81,12 @@ ${has ? '' : `<label class="ck"><input id="nw" type="checkbox" checked>${X('不�
       post('api/set', { ...window.SET, lang: LANG });
       draw();
     };
+    if (q('kx'))
+      q('kx').onclick = async () => {
+        if (!confirm(txt('清除数据确认'))) return;
+        await web.clear();
+        location.reload();
+      };
     d.querySelector('form').onsubmit = async (e) => {
       e.preventDefault();
       q('er').textContent = '';
@@ -100,6 +111,11 @@ ${has ? '' : `<label class="ck"><input id="nw" type="checkbox" checked>${X('不�
   if (has) {
     btn.onclick = () => d.showModal();
     D.getElementById('nav').append(btn);
+    // no room in the header on a phone, so the button is also in Settings there
+    const inSettings = () =>
+      D.getElementById('su')?.append(Object.assign(D.createElement('button'), { textContent: txt('更新标题'), onclick: btn.onclick }));
+    inSettings();
+    D.addEventListener('words', inSettings);
   } else {
     D.documentElement.lang = LANGS[LANG][0];
     D.title = txt('网页标题');

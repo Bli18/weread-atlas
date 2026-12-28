@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Offline checks: python3 test_weread.py. Runs fetching, resuming, error handling and the local page against made-up WeRead replies."""
-import io, json, re, tempfile, pathlib, shutil, threading, time, urllib.request, urllib.error
+import io, json, re, subprocess, tempfile, pathlib, shutil, threading, time, urllib.request, urllib.error
 import demo, weread as w
 
 T = pathlib.Path(tempfile.mkdtemp())
@@ -59,14 +59,31 @@ assert len(calls) == 4, ('with no changes only the shelf, notebooks and overview
 web = {b['bookId'] for b in BOOKS if w.is_web(b)}
 assert not [f for f in w.B.glob('*.json') if f.stem in web], 'web novels are not fetched'
 
-for code, word in ((401, '错：Key'), (403, '错：太频繁')):
+for code, word in ((401, '错：Key'), (403, '错：太频繁'), (499, '错：太频繁')):
     calls.clear(); fail.update({1: code})
     try:
         go(); raise AssertionError('should have stopped')
     except w.Stop as e:
         assert e.msg[0] == word and len(calls) == 1, (str(e), len(calls))
-calls.clear(); fail.clear(); fail.update({1: 499})      # one failure is retried
+calls.clear(); fail.clear(); fail.update({1: 500})      # one failure is retried
 go(); fail.clear()
+# One book that keeps failing is skipped and stays on the list; two in a row stop the run
+again = sorted(w.B.glob('*.json'))[:3]
+for f in again:
+    f.unlink()
+calls.clear(); fail.update({5: 500, 6: 500})
+assert go() == 1 and len(calls) > 7, len(calls)
+calls.clear(); fail.clear()
+assert go() == 0
+for f in again:
+    f.unlink()
+calls.clear(); fail.update({n: 500 for n in range(5, 9)})
+try:
+    go(); raise AssertionError('should have stopped')
+except w.Stop as e:
+    assert e.msg[0] == '错：没回复' and len(calls) == 8, (str(e), len(calls))
+fail.clear()
+assert go() == 0
 
 W, shelf = w.build()
 fin = W[YEAR]['fin']                                  # web novels stay in the file, marked, for the page to filter
@@ -156,7 +173,7 @@ if w.COPY.exists():
     for d in (zh, en):
         assert not [k for k, (ph, v) in d.items() if w.bad_braces(v, ph)], 'unknown placeholder'
     assert not [k for k in zh if zh[k][0] != en[k][0]], 'placeholders differ'
-    src = ''.join((SITE / f).read_text(encoding='utf-8') for f in ('app.js', 'map.js', 'setup.js', 'stamps.js', 'words.js', 'index.html'))
+    src = ''.join((SITE / f).read_text(encoding='utf-8') for f in ('app.js', 'map.js', 'setup.js', 'stamps.js', 'words.js', 'web.js', 'index.html'))
     used = set(re.findall(r"\b(?:X|txt|of|unit)\(\s*'([^'$]+)'", src)) | set(re.findall(r'data-(?:text|aria)="([^"]+)"', src)) | set(re.findall(r"'(错：[^']+|正在[^' ]+)'", (w.ROOT / 'weread.py').read_text(encoding='utf-8')))
     assert not used - zh.keys(), used - zh.keys()
     old = (SITE / 'text.js').read_text(encoding='utf-8')
@@ -169,5 +186,13 @@ demo.make(w.D)
 W, shelf = w.build()
 assert len(W) >= 3 and all(w_['fin'] for w_ in W.values()) and not [e['t'] for y in W.values() for e in y['fin'] if not e['g'] or not e['d']]
 assert all(w.cover(b['i']) for b in shelf)
+
+# The hosted version: its forwarder, and the browser's copy of build() must give exactly the same result
+if shutil.which('node'):
+    (w.D / 'authors.csv').unlink()                    # the reader's own table exists only on their computer
+    w.build()
+    subprocess.run(['node', str(w.ROOT / 'web' / 'test.mjs'), str(w.D)], check=True)
+else:
+    print('node not found: hosted version not checked')
 shutil.rmtree(T)
 print('all checks passed')

@@ -1,0 +1,15 @@
+# The hosted version on Cloudflare Workers. Try it: npx wrangler dev. Put it online: npx wrangler deploy
+name = "weread-atlas"
+main = "web/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "site"
+binding = "ASSETS"
+run_worker_first = ["/", "/index.html", "/api/*", "/cover"]
+
+# Keys pass through, so request logs stay off
+[observability]
+enabled = false

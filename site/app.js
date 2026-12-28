@@ -9,13 +9,15 @@ if (window.WR && Object.keys(WR).length) {
       .map(Number)
       .sort((a, b) => b - a);
   const tip = (v, l) => `data-tip="${E(v)}" data-lab="${E(l)}"`;
+  // Hosted, covers come straight from WeRead's servers, and through our own address when they have to be drawn into a picture
+  const pic = (i, draw) => (window.COVER ? COVER(i, draw) : 'cover/' + i);
   const no = (t) => `<span class="cv no">${E(t)}</span>`,
     cv = (b) =>
       META.sprite
         ? b.k < 0
           ? no(b.t)
           : `<span class="cv" style="background-image:url(covers-${Math.floor(b.k / 54) + 1}.jpg);background-position:${(((b.k % 54) % 9) / 8) * 100}% ${(Math.floor((b.k % 54) / 9) / 5) * 100}%"></span>`
-        : `<span class="cv"><img src="cover/${b.i}" alt="" loading="lazy" data-t="${E(b.t)}"></span>`;
+        : `<span class="cv"><img src="${E(pic(b.i))}" alt="" loading="lazy" data-t="${E(b.t)}"></span>`;
   document.addEventListener(
     'error',
     (e) => {
@@ -223,7 +225,7 @@ if (window.WR && Object.keys(WR).length) {
       const m = b.k < 0 ? null : await img(`covers-${Math.floor(b.k / 54) + 1}.jpg`);
       return m && [m, ((b.k % 54) % 9) * 250, Math.floor((b.k % 54) / 9) * 360, 250, 360];
     }
-    const m = await img('cover/' + b.i);
+    const m = await img(pic(b.i, true));
     return m && [m, 0, 0, m.naturalWidth, m.naturalHeight];
   };
   // Poster: always light, saved as a 1080×1620 picture
@@ -1117,7 +1119,7 @@ if (window.WR && Object.keys(WR).length) {
     sl = (k, t, a) =>
       `<label class="li">${X(t)}<select data-o="${k}">${a.map(([v, n]) => `<option value="${v}">${X(n)}</option>`).join('')}</select></label>`;
   const panel = () => {
-    sd.innerHTML = `<div class="pn"><div class="hd"><h2 id="sdt">${X('设置')}</h2><button data-x>${X('关闭')}</button></div>
+    sd.innerHTML = `<div class="pn"><div class="hd"><h2 id="sdt">${X('设置')}</h2><button data-x>${X('关闭')}</button></div><div id="su"></div>
 <fieldset><legend>${X('语言')}</legend><span class="sg">${Object.entries(LANGS)
       .map(([v, n]) => `<button data-lg="${v}" lang="${n[0]}">${n[1]}</button>`)
       .join('')}</span></fieldset>
@@ -1294,6 +1296,47 @@ if (window.WR && Object.keys(WR).length) {
         return '';
       },
       want = (e, part) => !part || part.includes(e.id) || (e.classList.contains('only') && ids.length > 1 && part.includes(lead(e)));
+    const layout = (D, t, part, plan) => {
+      D.documentElement.classList.add('exp');
+      if (!S.xq) D.documentElement.classList.add('nq');
+      t.querySelectorAll('.pick article').forEach((a) => {
+        const h = D.createElement('h3');
+        h.textContent = ALL[picks[+a.dataset.pk].i].t;
+        a.querySelector('select').replaceWith(h);
+      });
+      if (!shelfOn) {
+        const p = D.createElement('p');
+        p.className = 'xf';
+        p.textContent = txt('图片落款', { 年: cur === 'all' ? txt('从到', { 从: ys.at(-1), 到: ys[0] }) : cur });
+        t.append(p);
+      }
+      if (!plan) return;
+      const H = (e) => e.getBoundingClientRect().height,
+        all = H(t);
+      if (all <= fits(w, hi)) return;
+      const e = Error('plan');
+      if (all <= fits(w, lo) || !part || part.length < 2) {
+        let q = hi;
+        while (q > 0.3 && all > fits(w, q)) q -= 0.02;
+        e.plan = [[part, q]];
+      } else {
+        e.plan = [];
+        let sum = 1e9;
+        t.querySelectorAll('section[id]').forEach((x) => {
+          if (!part.includes(x.id)) return;
+          const h = H(x);
+          if (sum + h + 200 > fits(w, hi)) {
+            let q = hi;
+            while (q > 0.3 && h + 200 > fits(w, q)) q -= 0.02;
+            e.plan.push([[], q]);
+            sum = 0;
+          }
+          e.plan.at(-1)[0].push(x.id);
+          sum += h;
+        });
+      }
+      throw e;
+    };
     const one = (part, k, plan) =>
       html2canvas(el, {
         windowWidth: w,
@@ -1306,46 +1349,18 @@ if (window.WR && Object.keys(WR).length) {
           e.tagName === 'SCRIPT' ||
           e.matches('header.top,footer') ||
           (e.tagName === 'SECTION' && !shelfOn && !want(e, part)),
-        onclone: (D, t) => {
-          D.documentElement.classList.add('exp');
-          if (!S.xq) D.documentElement.classList.add('nq');
-          t.querySelectorAll('.pick article').forEach((a) => {
-            const h = D.createElement('h3');
-            h.textContent = ALL[picks[+a.dataset.pk].i].t;
-            a.querySelector('select').replaceWith(h);
-          });
-          if (!shelfOn) {
-            const p = D.createElement('p');
-            p.className = 'xf';
-            p.textContent = txt('图片落款', { 年: cur === 'all' ? txt('从到', { 从: ys.at(-1), 到: ys[0] }) : cur });
-            t.append(p);
-          }
-          if (!plan) return;
-          const H = (e) => e.getBoundingClientRect().height,
-            all = H(t);
-          if (all <= fits(w, hi)) return;
-          const e = Error('plan');
-          if (all <= fits(w, lo) || !part || part.length < 2) {
-            let q = hi;
-            while (q > 0.3 && all > fits(w, q)) q -= 0.02;
-            e.plan = [[part, q]];
-          } else {
-            e.plan = [];
-            let sum = 1e9;
-            t.querySelectorAll('section[id]').forEach((x) => {
-              if (!part.includes(x.id)) return;
-              const h = H(x);
-              if (sum + h + 200 > fits(w, hi)) {
-                let q = hi;
-                while (q > 0.3 && h + 200 > fits(w, q)) q -= 0.02;
-                e.plan.push([[], q]);
-                sum = 0;
-              }
-              e.plan.at(-1)[0].push(x.id);
-              sum += h;
-            });
-          }
-          throw e;
+        onclone: async (D, t) => {
+          layout(D, t, part, plan);
+          if (!window.COVER) return;
+          // hosted version: a canvas can only be saved if its pictures come from this site
+          await Promise.all(
+            [...t.querySelectorAll('img')].map((i) => {
+              if (!i.src.startsWith('http') || i.src.startsWith(location.origin)) return;
+              i.loading = 'eager';
+              i.src = new URL('cover?url=' + encodeURIComponent(i.src), location);
+              return i.decode().catch(() => {});
+            }),
+          );
         },
       });
     Atlas.stop();

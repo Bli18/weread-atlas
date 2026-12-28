@@ -1,0 +1,88 @@
+// Checks for the hosted version. test_weread.py runs this with a folder of demo data: node web/test.mjs <folder>
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import worker, { page } from './worker.js';
+
+const read = (f) => fs.readFileSync(f, 'utf8'),
+  site = new URL('../site/', import.meta.url),
+  dir = process.argv[2];
+
+// Same page data as weread.py
+const run = (...src) => {
+  const c = vm.createContext({});
+  vm.runInContext('globalThis.window = globalThis', c);
+  for (const s of src) vm.runInContext(s, c);
+  return c;
+};
+const json = (f) => JSON.parse(read(`${dir}/${f}`));
+const one = Object.fromEntries(fs.readdirSync(`${dir}/books`).map((f) => [f.slice(0, -5), json('books/' + f)]));
+const c = run(read(new URL('places.js', site)), read(new URL('build.js', site)));
+c.raw = { shelf: json('shelf.json'), notebooks: json('notebooks.json').books, years: json('years.json'), one };
+c.authors = read(new URL('authors.txt', site));
+const mine = JSON.parse(
+  vm.runInContext('JSON.stringify(Build.build(raw, Build.library(authors), Object.values(PLACES).map((v) => v.slice(3))))', c),
+);
+const theirs = run(read(`${dir}/data.js`));
+for (const k of ['WR', 'SHELF', 'YEARS', 'META']) assert.deepEqual(mine[k], JSON.parse(JSON.stringify(theirs[k])), k);
+assert(Object.values(mine.WR).every((y) => y.fin.length));
+
+// The page loses the local data file and gains the hosted start-up
+const html = page(read(new URL('index.html', site)));
+assert(
+  !/data\.js|"app\.js"|onload=/.test(html) && html.includes('<script src="build.js"></script><script src="web.js"></script>\n</body>'),
+);
+
+// The forwarder
+const sent = [];
+globalThis.fetch = async (u, o) => (
+  sent.push([u, o]),
+  new Response('{"ok":1}', { status: 200, headers: { 'Content-Type': 'image/jpeg', 'Set-Cookie': 'x=1' } })
+);
+const S = 'https://atlas.example',
+  KEY = 'Bearer wrk-test-000000';
+const ask = (body, h = {}, method = 'POST') =>
+  worker.fetch(
+    new Request(S + '/api/weread', {
+      method,
+      headers: { Origin: S, Authorization: KEY, ...h },
+      body: method === 'POST' ? body : undefined,
+    }),
+    {},
+  );
+const call = (o) => JSON.stringify(o);
+assert.equal((await ask(call({ api_name: '/shelf/sync' }), { Origin: 'https://evil.example' })).status, 400);
+assert.equal((await ask(call({ api_name: '/shelf/sync' }), { Authorization: 'Bearer a b' })).status, 400);
+for (const bad of ['{', 'null', '[]', call({ api_name: '/book/delete' }), call({ api_name: 'constructor' })])
+  assert.equal((await ask(bad)).status, 400, bad);
+assert.equal((await ask('x'.repeat(2000))).status, 413);
+assert.equal((await ask('', {}, 'GET')).status, 405);
+assert.equal(sent.length, 0, 'nothing refused reaches WeRead');
+const r = await ask(call({ api_name: '/book/info', bookId: '1', evil: 'x', skill_version: '9' }));
+assert.equal(r.status, 200);
+assert.equal(r.headers.get('Cache-Control'), 'no-store');
+assert.equal(r.headers.get('Set-Cookie'), null);
+assert.equal(sent[0][0], 'https://i.weread.qq.com/api/agent/gateway');
+assert.deepEqual(JSON.parse(sent[0][1].body), { api_name: '/book/info', skill_version: '1.0.7', bookId: '1' });
+assert.deepEqual(sent[0][1].headers, { Authorization: KEY, 'Content-Type': 'application/json' });
+const pic = async (u) => (await worker.fetch(new Request(`${S}/cover?url=${encodeURIComponent(u)}`), {})).status;
+const JPEG = new Uint8Array([255, 216, 255, 224, 0]);
+globalThis.fetch = async (u, o) => (sent.push([u, o]), new Response(JPEG));
+assert.equal(await pic('https://cdn.weread.qq.com/a.jpg'), 200);
+for (const u of [
+  'http://cdn.weread.qq.com/a',
+  'https://evil.example/a',
+  'https://cdn.weread.qq.com.evil.example/',
+  'https://cdn.weread.qq.com:8443/',
+  'https://x-1.file.myqcloud.com/',
+  'x',
+])
+  assert.equal(await pic(u), 400, u);
+assert.equal(sent.length, 2);
+globalThis.fetch = async (u) =>
+  u.includes('res.weread') ? new Response(null, { status: 302, headers: { Location: u.split('#')[1] } }) : new Response(JPEG);
+assert.equal(await pic('https://res.weread.qq.com/a#https://wrco-1.sh.gfp.tencent-cloud.com/b'), 200);
+assert.equal(await pic('https://res.weread.qq.com/a#https://evil.example/b'), 404);
+globalThis.fetch = async () => new Response('<svg onload=alert(1)>', { headers: { 'Content-Type': 'image/svg+xml' } });
+assert.equal(await pic('https://cdn.weread.qq.com/a.svg'), 404);
+console.log('hosted version ok');
