@@ -48,7 +48,7 @@ thoughts, keeps them on your computer, and builds one page for every year you ha
 |---|---|
 | **Runs on** | macOS, Windows, Linux · Python 3.9 or later · nothing to install |
 | **Code** | One Python file for fetching and serving, plain JavaScript and CSS for the page, no build step |
-| **Map** | World map and China's provinces, 794 authors already placed, your own corrections win |
+| **Map** | World map and China's provinces; 794 authors already placed, others looked up on Wikidata, your corrections win |
 | **Stamps** | Entry stamps for 140 countries, one shared stamp per continent for the rest |
 | **Languages** | English and Chinese, switchable on the page |
 | **Export** | Any section, a long image of the whole page, or a poster |
@@ -97,7 +97,7 @@ No git? Use **Code → Download ZIP** on this page.
 <td width="50%"><img src="docs/screenshots/stamps.webp" alt="Entry stamps for 24 countries"><br><sub>Stamps, colored by continent</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/calendar.webp" alt="Reading calendar"><br><sub>Calendar: darker is longer, color marks a finished book</sub></td>
+<td><img src="docs/screenshots/calendar.webp" alt="Reading calendar"><br><sub>Calendar: darker is longer, black marks a day a book was finished</sub></td>
 <td><img src="docs/screenshots/opened-to-finished.webp" alt="Timelines from opened to finished"><br><sub>From opened to finished</sub></td>
 </tr>
 <tr>
@@ -121,7 +121,8 @@ No git? Use **Code → Download ZIP** on this page.
 - **Your data** stays in the `data/` folder, which git ignores.
 - **The local page** listens on your computer only and refuses requests from other websites.
 - **Outside requests:** covers come from the addresses WeRead gives, fonts from Google Fonts and jsDelivr, and
-  the image exporter from jsDelivr.
+  the image exporter from jsDelivr. Names of authors without a known country are sent to Wikidata, and nothing else;
+  you can turn this off in Settings.
 - **Hidden books** are hidden, not removed. To put the page online, run `python3 weread.py --share` first; it
   leaves hidden books out of the files. Highlights are text from the books themselves, so think before
   publishing them.
@@ -133,6 +134,7 @@ WeRead does not let other websites call its API from a browser, so the worker pa
 
 - The key travels with each request and is not stored or logged by the code here.
 - Books, thoughts and highlights are fetched, worked out and kept in the visitor's browser. **Clear data** removes them.
+- Authors without a known country are looked up on Wikidata by name, straight from the visitor's browser.
 - The worker only accepts requests from its own page, for the eight read-only calls the page needs.
 
 Try it with `npx wrangler dev`; put it online with your own Cloudflare account and `npx wrangler deploy`.
@@ -153,10 +155,17 @@ The MIT license covers the code here. It gives you no rights to WeRead's API or 
 ## Settings and Corrections
 
 The **Settings** panel covers language, web novels, audiobooks, privately read books, single books to hide, what
-counts as finished (90% by default), chart color, light or dark, and replay speed.
+counts as finished (90% by default), where authors come from, chart color, light or dark, and replay speed.
 
-**An author in the wrong country, or missing?** Open `data/authors.csv` after your first update. Authors the
-program could not place are listed there. Country and province names work in English or Chinese. Then run:
+**Where do countries come from?** WeRead does not give them. They come from the list in `site/authors.txt`, from
+tags such as `[美]` in front of a name, and from Wikidata for the rest. Tested on the 794 listed authors, Wikidata
+placed 611, and 593 of those matched the list. Hometowns are less certain: it goes by place of birth.
+
+**An author in the wrong country, or missing?** Click a book and choose **Edit author's country**, or search for the
+author in Settings.
+
+To fill in many at once, open `data/authors.csv` after your first update. Authors without a country in the list or
+tags are there. Country and province names work in English or Chinese. Then run:
 
 ```bash
 python3 weread.py --build
@@ -192,7 +201,7 @@ flowchart LR
 | `site/` | The page: `app.js` sections, `map.js` map and timeline, `stamps.js` stamps |
 | `copy/` | Every word on the page, one file per language |
 | `web/`, `wrangler.toml` | Hosted version: the worker and its checks |
-| `site/authors.txt` | Where 794 authors come from |
+| `site/authors.txt`, `site/who.js` | Where 794 authors come from, and the Wikidata lookup for the rest |
 | `demo.py` | Made-up data for the demo, tests and screenshots |
 | `test_weread.py` | Offline checks |
 

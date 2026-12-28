@@ -23,7 +23,7 @@ const HEADERS = {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
     'font-src https://fonts.gstatic.com https://cdn.jsdelivr.net data:',
     `img-src 'self' data: blob: ${COVERS}`,
-    "connect-src 'self'",
+    "connect-src 'self' https://query.wikidata.org", // authors' countries, see site/who.js
     "frame-src 'self'",
     "frame-ancestors 'self'",
     "base-uri 'self'",

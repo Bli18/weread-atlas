@@ -17,6 +17,7 @@
   --na: light-dark(#93398e, #eca8e7);
   --oc: light-dark(#1291a5, #32b3ae);
   --date: light-dark(#b3261e, #ff8a7a);
+  --done: var(--ink); /* reading calendar: a day a book was finished */
   --serif: 'Noto Serif SC', 'Songti SC', serif;
 }
 :root[data-theme='light'] {
@@ -858,7 +859,7 @@ figcaption {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .cal i.f {
-  background: var(--c);
+  background: var(--done);
 }
 .key2 {
   display: flex;
@@ -1336,6 +1337,53 @@ th {
   min-width: 6.6em;
   text-align: center;
 }
+#dp {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.dc {
+  position: absolute;
+  inset: auto;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.16);
+}
+.dc > div {
+  display: grid;
+  gap: 4px;
+}
+.dc .ms {
+  grid-template-columns: repeat(6, 1fr);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.dc .ds {
+  grid-template-columns: repeat(7, 1fr);
+}
+.dc button {
+  min-height: 40px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.dc .has {
+  background: color-mix(in srgb, var(--g2) 24%, var(--paper));
+}
+.dc .td {
+  border-color: var(--ink);
+}
+.dc button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
 #d0 {
   margin-left: 8px;
   font-size: 14px;
@@ -1560,6 +1608,7 @@ th {
   min-height: 40px;
 }
 .acts svg,
+#dp svg,
 .dl svg {
   width: 18px;
   height: 18px;
@@ -1711,6 +1760,22 @@ th {
   flex: none;
   min-height: 40px;
 }
+.li input[type='text'] {
+  flex: 0 0 52%;
+  min-width: 0;
+}
+.wh {
+  margin-top: 8px;
+}
+.wh summary {
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 40px;
+  color: var(--mute);
+}
+.wh input {
+  width: min(280px, 100%);
+}
 .cs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1825,7 +1890,7 @@ th {
   animation: none !important;
   transition: none !important;
 }
-.exp :is(.dl, #unf, .zoom, .ctl, #rng, .now, details, .seg2, .pick .ft, .dn button, .tq > button, .tools, #cnt, .hint) {
+.exp :is(.dl, #unf, .zoom, .ctl, #rng, .now, details, .seg2, .pick .ft, .dn button:not(#dp), #dp svg, .tq > button, .tools, #cnt, .hint) {
   display: none !important;
 }
 .exp .open {
@@ -1843,6 +1908,11 @@ th {
 }
 .exp .gant {
   overflow: visible;
+}
+.exp #dp {
+  border: 0;
+  padding: 0;
+  background: none;
 }
 .exp .dn b {
   min-width: 0;

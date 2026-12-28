@@ -82,8 +82,7 @@
 [Calendar]
 日历标题 = Reading calendar
 日历说明（可用 {平均} {日期} {时长}） = {平均} minutes a day on average. Longest day: {日期}, {时长}.
-日历读完 = A book was finished, by author's continent
-大洲作者（可用 {洲}） = {洲}
+日历读完 = A book was finished
 不到 30 分钟 = Under 30 min
 30 到 60 分钟 = 30 to 60 min
 1 到 2 小时 = 1 to 2 h
@@ -128,6 +127,7 @@
 
 [On this day]
 那年标题 = On this day
+选日子 = Choose a date
 那年没有 = Nothing recorded on this day in earlier years.
 那年时长（可用 {时长}） = {时长}
 还有想法（可用 {条数}） = {条数|more thought|more thoughts}
@@ -225,6 +225,14 @@
 隐藏 = Hide
 放回来 = Put back
 还没有 = None
+作者来自哪里 = Where authors come from
+自动查 = Look up automatically
+自动查说明 = Sends only authors' names to Wikidata
+没标国家的作者 = Authors without a country
+搜作者 = Search authors
+国家或省份 = Country or Chinese province
+没这个地方 = Choose one from the list
+改作者国家 = Edit author's country
 怎么算 = What counts
 在读标准 = In progress
 进度到 80% = 80% read
@@ -270,6 +278,7 @@
 
 [Units]
 几本（可用 {n}） = {n|book|books}
+几位（可用 {n}） = {n|author|authors}
 几国（可用 {n}） = {n|country|countries}
 几天（可用 {n}） = {n|day|days}
 几年（可用 {n}） = {n|year|years}
@@ -289,8 +298,8 @@
 第二步 = Paste it below and press Start.
 显示 = Show
 不列网文 = Leave web novels out of the book lists
-填 Key 说明 = The key is used on this computer only and is not saved. One run fetches up to 60 items in about 5 minutes. With many books, run it again a few hours later to fetch the rest.
-填 Key 说明网页版 = This site passes the key on to WeRead and does not save it. What it fetches is kept in this browser only. One run fetches up to 60 items in about 5 minutes; keep this page open. With many books, run it again a few hours later to fetch the rest.
+填 Key 说明 = The key is used on this computer only and is not saved. One run fetches up to 60 items in about 5 minutes. With many books, run it again a few hours later to fetch the rest. Authors' names are sent to Wikidata to find their countries; you can turn this off in Settings.
+填 Key 说明网页版 = This site passes the key on to WeRead and does not save it. What it fetches is kept in this browser only. One run fetches up to 60 items in about 5 minutes; keep this page open. With many books, run it again a few hours later to fetch the rest. Authors' names are sent to Wikidata to find their countries; you can turn this off in Settings.
 清除数据 = Clear data
 清除数据确认 = This deletes the books, thoughts and settings kept in this browser. Nothing changes in WeRead.
 开始取 = Start

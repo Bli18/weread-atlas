@@ -103,7 +103,9 @@ assert w.authors()[0]['没人认识的作者'] == ('中国', '浙江'), w.author
 (w.D / 'authors.csv').write_text(csv, encoding='utf-8-sig')
 
 # Settings: bad values fall back to defaults; a shared build really leaves hidden books out
-P = w.page_clean({'fin': 95, 'road': True, 'col': '<b>', 'lang': 'fr', 'hid': {'7': 1, '../x': 1, '8': 'y'}, 'evil': 1})
+P = w.page_clean({'fin': 95, 'road': True, 'col': '<b>', 'lang': 'fr', 'hid': {'7': 1, '../x': 1, '8': 'y'}, 'evil': 1, 'auto': 0,
+                  'own': {'甲': ['中国', '浙江'], '乙': ['x'], '丙': [1, 2]}, 'wiki': {'丁': 0, '戊': 'x'}})
+assert P['auto'] == 0 and P['own'] == {'甲': ['中国', '浙江']} and P['wiki'] == {'丁': 0}
 assert (P['fin'], P['road'], P['col'], P['lang'], P['hid']) == (95, 15, '灰绿', '', {'7': 1, '8': 1}) and 'evil' not in P and w.page_clean([]) == w.page_clean(None)
 w.save(w.D / 'settings.json', {'noweb': True, 'page': {'priv': 0, 'hid': {'0': 1}}})
 W, shelf = w.build(share=True)
@@ -173,7 +175,7 @@ if w.COPY.exists():
     for d in (zh, en):
         assert not [k for k, (ph, v) in d.items() if w.bad_braces(v, ph)], 'unknown placeholder'
     assert not [k for k in zh if zh[k][0] != en[k][0]], 'placeholders differ'
-    src = ''.join((SITE / f).read_text(encoding='utf-8') for f in ('app.js', 'map.js', 'setup.js', 'stamps.js', 'words.js', 'web.js', 'index.html'))
+    src = ''.join((SITE / f).read_text(encoding='utf-8') for f in ('app.js', 'who.js', 'map.js', 'setup.js', 'stamps.js', 'words.js', 'web.js', 'index.html'))
     used = set(re.findall(r"\b(?:X|txt|of|unit)\(\s*'([^'$]+)'", src)) | set(re.findall(r'data-(?:text|aria)="([^"]+)"', src)) | set(re.findall(r"'(错：[^']+|正在[^' ]+)'", (w.ROOT / 'weread.py').read_text(encoding='utf-8')))
     assert not used - zh.keys(), used - zh.keys()
     old = (SITE / 'text.js').read_text(encoding='utf-8')

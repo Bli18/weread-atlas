@@ -36,6 +36,9 @@ if (window.WR && Object.keys(WR).length) {
       audio: 0,
       priv: 1,
       hid: {},
+      auto: 1, // look authors up on Wikidata; wiki keeps the answers, own what was filled in by hand
+      wiki: {},
+      own: {},
       fin: 90,
       road: 15,
       col: '灰绿',
@@ -50,6 +53,13 @@ if (window.WR && Object.keys(WR).length) {
     S = { ...DEF, ...(window.SET || store.get('wr-set', {})) };
   const hid = (i) => !!(S.hid[i] ?? META.hide.includes(i)),
     vis = (b) => (S.web || !b.web) && (S.priv || !b.sec) && !hid(b.i);
+  // Country and province: by hand first, then what came with the book, then Wikidata for what is still blank
+  const from = (b) => {
+    const k = Who.key(b.a),
+      w = S.auto && S.wiki[k],
+      [g, p] = S.own[k] || (w && (!b.g || (b.g === w[0] && !b.p)) ? w : [b.g, b.p]);
+    return { ...b, g, p };
+  };
   // data.js holds every book; filter by Settings, then work out what was finished and what is being read each year
   let WR, ALL, SHELF, YEARS, IDX;
   const calc = () => {
@@ -59,10 +69,11 @@ if (window.WR && Object.keys(WR).length) {
     const when = {};
     [...ys].reverse().forEach((y) => {
       const W = RAW[y],
-        r = W.road.filter(vis),
+        r = W.road.filter(vis).map(from),
         un = r.filter((b) => !(b.pg >= S.fin)),
         fin = W.fin
           .filter(vis)
+          .map(from)
           .concat(r.filter((b) => b.pg >= S.fin).map((b) => ({ ...b, near: 1, pg: null })))
           .sort((a, b) => (a.d || '9').localeCompare(b.d || '9'));
       WR[y] = {
@@ -80,7 +91,7 @@ if (window.WR && Object.keys(WR).length) {
       fin.forEach((b) => (when[b.i] = y));
     });
     SHELF = window.SHELF.filter((b) => vis(b) && (S.audio || !b.au)).map((b) => ({
-      ...b,
+      ...from(b),
       y: when[b.i] || 0,
       st: b.au ? 4 : when[b.i] || b.pg >= S.fin ? 3 : b.pg >= S.road ? 2 : b.u ? 1 : 0,
     }));
@@ -97,6 +108,34 @@ if (window.WR && Object.keys(WR).length) {
           .map((x) => txt(x))
           .join(', ')
       : comma(b.g, b.p);
+  // The box for an author's country. Its list (#wl) is in Settings; names work in either language, provinces also on their own
+  const askWhere = (b) =>
+    `<input type="text" list="wl" data-w="${E(b.a)}" data-i="${E(b.i)}" value="${E(place(b))}" placeholder="${X('国家或省份')}" aria-label="${E(b.a)} ${X('国家或省份')}">`;
+  const flat = (s) => s.toLowerCase().replace(/[\s,，]/g, ''),
+    SPOTS = [
+      ...Object.keys(PLACE_EN)
+        .filter((n) => PROV.features.some((f) => f.properties.n === n))
+        .map((p) => ({ g: '中国', p })),
+      ...Object.values(PLACES)
+        .filter((v) => !/^(TW|HK|MO)/.test(v))
+        .map((v) => ({ g: v.slice(3), p: '' })),
+    ],
+    spot = (s) => SPOTS.find((x) => [x.p || x.g, PLACE_EN[x.p || x.g], x.g + x.p, place(x)].some((n) => flat(n) === flat(s)));
+  document.addEventListener('change', (e) => {
+    const t = e.target,
+      s = t.dataset.w != null && t.value.trim(),
+      x = s && spot(s);
+    if (s === false) return;
+    t.setCustomValidity(s && !x ? txt('没这个地方') : '');
+    if (!t.reportValidity()) return;
+    const own = { ...S.own };
+    x ? (own[Who.key(t.dataset.w)] = [x.g, x.p]) : delete own[Who.key(t.dataset.w)];
+    put('own', own);
+    if (dlg.contains(t)) {
+      dlg.close();
+      open(t.dataset.i);
+    } else t.value = place(from(POOL.find((b) => b.i === t.dataset.i)));
+  });
   const dlg = $('dlg'),
     thought = (t) =>
       `<article>${t.q ? `<blockquote><span>${E(t.q)}</span></blockquote>` : ''}<p class="say">${E(t.c)}</p><small>${full(t.d)}</small></article>`;
@@ -113,7 +152,7 @@ if (window.WR && Object.keys(WR).length) {
       b.n && ['笔记', comma(of('几条划线', b.n), b.r && of('几条想法', b.r))],
     ].filter(Boolean);
     $('dc').innerHTML =
-      `<div class="bd">${cv(b)}<div><h2 id="dt">${E(b.t)}</h2><p>${E(b.a)}</p><div class="facts">${F.map((f) => `<span>${X(f[0])}<b>${E(f[1])}</b></span>`).join('')}</div>${b.near ? `<p style="margin-top:12px">${X('算读完', { 进度: S.fin })}</p>` : ''}${b.l ? `<p style="margin-top:12px"><a href="${E(b.l)}" target="_blank" rel="noopener">${X('打开微信读书')}</a></p>` : ''}<button class="hide" data-h="${b.i}">${X('隐藏这本')}</button></div></div>${
+      `<div class="bd">${cv(b)}<div><h2 id="dt">${E(b.t)}</h2><p>${E(b.a)}</p><div class="facts">${F.map((f) => `<span>${X(f[0])}<b>${E(f[1])}</b></span>`).join('')}</div>${b.near ? `<p style="margin-top:12px">${X('算读完', { 进度: S.fin })}</p>` : ''}${b.l ? `<p style="margin-top:12px"><a href="${E(b.l)}" target="_blank" rel="noopener">${X('打开微信读书')}</a></p>` : ''}<button class="hide" data-h="${b.i}">${X('隐藏这本')}</button>${b.a && !b.au ? `<details class="wh"><summary>${X('改作者国家')}</summary>${askWhere(b)}</details>` : ''}</div></div>${
         b.th?.length
           ? `<div class="th"><h3>${X('想法条数', { 条数: b.th.length })}</h3>${b.th
               .slice()
@@ -443,15 +482,7 @@ if (window.WR && Object.keys(WR).length) {
       fd = {};
     fin.forEach((b) => b.d && (fd[b.d] ??= []).push(b));
     if (has) {
-      const mx = W.days.reduce((a, b) => (b[1] > a[1] ? b : a)),
-        cs = [
-          ...new Set(
-            fin
-              .filter((b) => b.d)
-              .map((b) => Stamps.continent(b.g))
-              .filter(Boolean),
-          ),
-        ];
+      const mx = W.days.reduce((a, b) => (b[1] > a[1] ? b : a));
       out.push(
         sec(
           'cal',
@@ -466,12 +497,12 @@ if (window.WR && Object.keys(WR).length) {
                 .map((d) =>
                   d[0] > W.asOf || !d[1]
                     ? '<i class="off"></i>'
-                    : `<i${fd[d[0]] ? ' class="f"' : ''} style="--p:${P[lv(d[1])]};${fd[d[0]] ? ink(fd[d[0]][0]) : ''}" ${tip(hm(d[1]), comma(md(d[0]), fd[d[0]] && txt('读完') + ' ' + fd[d[0]].map((b) => quoted(b.t)).join(' ')))}></i>`,
+                    : `<i${fd[d[0]] ? ' class="f"' : ''} style="--p:${P[lv(d[1])]}" ${tip(hm(d[1]), comma(md(d[0]), fd[d[0]] && txt('读完') + ' ' + fd[d[0]].map((b) => quoted(b.t)).join(' ')))}></i>`,
                 )
                 .join('')}</div>`,
           ).join(
             '',
-          )}</div><div class="key2">${['不到 30 分钟', '30 到 60 分钟', '1 到 2 小时', '2 小时以上'].map((t, i) => `<span><b style="background:color-mix(in srgb,var(--g2) ${P[i]},var(--paper))"></b>${X(t)}</span>`).join('')}</div>${cs.length ? `<div class="key2"><span>${X('日历读完')}</span>${cs.map((c) => `<span><b style="--c:var(--${Stamps.INK[c]})"></b>${X('大洲作者', { 洲: txt(c) })}</span>`).join('')}</div>` : ''}`,
+          )}</div><div class="key2">${['不到 30 分钟', '30 到 60 分钟', '1 到 2 小时', '2 小时以上'].map((t, i) => `<span><b style="background:color-mix(in srgb,var(--g2) ${P[i]},var(--paper))"></b>${X(t)}</span>`).join('')}<span><b style="background:var(--done)"></b>${X('日历读完')}</span></div>`,
         ),
       );
     }
@@ -826,18 +857,53 @@ if (window.WR && Object.keys(WR).length) {
       'pale',
       X('那年标题'),
       '',
-      `<div class="dn"><button data-dn="-1" aria-label="${X('前一天')}">←</button><b id="dd" aria-live="polite"></b><button data-dn="1" aria-label="${X('后一天')}">→</button><button data-dn="0" id="d0">${X('回到今天')}</button></div><div id="ty"></div>`,
+      `<div class="dn"><button data-dn="-1" aria-label="${X('前一天')}">←</button><button id="dp" popovertarget="days" aria-label="${X('选日子')}"><b id="dd" aria-live="polite"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3.5V7m8-3.5V7"/></svg></button><button data-dn="1" aria-label="${X('后一天')}">→</button><button data-dn="0" id="d0">${X('回到今天')}</button></div><div class="dc" id="days" popover></div><div id="ty"></div>`,
     );
+  const dkey = (m, d) => `${m + 1}`.padStart(2, '0') + '-' + `${d}`.padStart(2, '0'),
+    past = (k) => Object.keys(IDX[k] || {}).filter((y) => +y < new Date().getFullYear());
+  // Date picker: a month, then a day. Shaded days have books from past years. 2024 is only there for its February 29
+  const drawDates = (m) => {
+    const now = new Date();
+    $('days').innerHTML =
+      `<div class="ms">${Array.from({ length: 12 }, (_, i) => `<button data-dm="${i}" aria-pressed="${i === m}">${month(i + 1)}</button>`).join('')}</div><div class="ds">${Array.from(
+        { length: new Date(2024, m + 1, 0).getDate() },
+        (_, i) => {
+          const k = dkey(m, i + 1),
+            n = new Set(past(k).flatMap((y) => Object.keys(IDX[k][y].b))).size,
+            t = md('0000-' + k),
+            on = m === day.getMonth() && i + 1 === day.getDate(),
+            td = m === now.getMonth() && i + 1 === now.getDate();
+          return `<button data-dd="${i + 1}" data-m="${m}" class="${n ? 'has' : ''}${td ? ' td' : ''}" aria-pressed="${on}" aria-label="${E(comma(t, n && of('几本', n)))}"${n ? ' ' + tip(of('几本', n), t) : ''}>${i + 1}</button>`;
+        },
+      ).join('')}</div>`;
+  };
+  // "beforetoggle" does not bubble, hence the capture
+  document.addEventListener(
+    'beforetoggle',
+    (e) => {
+      if (e.target.id !== 'days' || e.newState !== 'open') return;
+      const r = $('dp').getBoundingClientRect(),
+        w = Math.min(328, innerWidth - 32);
+      drawDates(day.getMonth());
+      e.target.style.cssText = `width:${w}px;left:${Math.max(16, Math.min(r.left, innerWidth - w - 16))}px;top:${r.bottom + scrollY + 8}px`;
+    },
+    true,
+  );
+  document.addEventListener(
+    'toggle',
+    (e) => {
+      if (e.target.id !== 'days' || e.newState !== 'open') return;
+      const over = e.target.getBoundingClientRect().bottom + 12 - innerHeight;
+      if (over > 0) scrollBy({ top: over, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    },
+    true,
+  );
   const drawDay = () => {
     if (!IDX) index();
-    const p = (n) => String(n).padStart(2, '0'),
-      k = p(day.getMonth() + 1) + '-' + p(day.getDate()),
+    const k = dkey(day.getMonth(), day.getDate()),
       n0 = new Date(),
       v = IDX[k] || {},
-      Y = Object.keys(v)
-        .filter((y) => +y < n0.getFullYear())
-        .sort()
-        .reverse(),
+      Y = past(k).sort().reverse(),
       mx = Math.max(120, ...Y.map((y) => v[y].m));
     $('dd').textContent = md('0000-' + k);
     $('d0').hidden = day.getMonth() === n0.getMonth() && day.getDate() === n0.getDate();
@@ -861,7 +927,18 @@ if (window.WR && Object.keys(WR).length) {
   };
   document.addEventListener('click', (e) => {
     const n = e.target.closest('[data-dn]'),
-      m = e.target.closest('[data-more]');
+      m = e.target.closest('[data-more]'),
+      dm = e.target.closest('[data-dm]'),
+      dd = e.target.closest('[data-dd]');
+    if (dm) {
+      drawDates(+dm.dataset.dm);
+      $('days').querySelector(`[data-dm="${dm.dataset.dm}"]`).focus();
+    }
+    if (dd) {
+      day = new Date(2024, +dd.dataset.m, +dd.dataset.dd);
+      $('days').hidePopover();
+      drawDay();
+    }
     if (n) {
       if (n.dataset.dn === '0') day = new Date();
       else day.setDate(day.getDate() + +n.dataset.dn);
@@ -1138,6 +1215,8 @@ if (window.WR && Object.keys(WR).length) {
         num((b) => b.sec && !b.web && !b.au && !META.hide.includes(b.i)),
       ),
     )}<div class="li"><span>${X('隐藏的书')}<small id="hn"></small></span></div><input type="search" id="hq" aria-label="${X('隐藏搜索')}" placeholder="${X('隐藏搜索')}"><div class="hl" id="hl"></div></fieldset>
+<fieldset><legend>${X('作者来自哪里')}</legend>${online ? sw('auto', '自动查', X('自动查说明')) : ''}<div class="li"><span>${X('没标国家的作者')}<small id="wn"></small></span></div><input type="search" id="wq" aria-label="${X('搜作者')}" placeholder="${X('搜作者')}"><div class="hl" id="wa"></div>
+<datalist id="wl">${SPOTS.map((x) => `<option value="${E(place(x))}">`).join('')}</datalist></fieldset>
 <fieldset><legend>${X('怎么算')}</legend>${sl('fin', '读完', [
       [80, '进度到 80%'],
       [90, '进度到 90%'],
@@ -1166,8 +1245,9 @@ if (window.WR && Object.keys(WR).length) {
     ])}</fieldset>
 <p class="er" id="se" role="alert"></p><button id="s0">${X('恢复默认')}</button><div id="sx"></div></div>`;
     $('hq').addEventListener('input', sync);
+    $('wq').addEventListener('input', byAuthor);
     $('s0').onclick = () => {
-      Object.assign(S, DEF, { hid: S.hid, lang: S.lang });
+      Object.assign(S, DEF, { hid: S.hid, own: S.own, lang: S.lang });
       put('*');
     };
   };
@@ -1188,6 +1268,43 @@ if (window.WR && Object.keys(WR).length) {
             `<div class="li"><span class="bn">${cv(b)}<span>${E(b.t)}</span></span><button data-h="${b.i}">${X(hid(b.i) ? '放回来' : '隐藏')}</button></div>`,
         )
         .join('') || (q ? `<p class="sub">${X('没找到')}</p>` : '');
+    byAuthor();
+  };
+  // Authors in Settings: those without a country, or what was searched for. Not redrawn while one of them is being filled in
+  const byAuthor = () => {
+    const q = $('wq').value.trim().toLowerCase(),
+      all = [...new Map(POOL.filter((b) => vis(b) && !b.au && b.a).map((b) => [Who.key(b.a), from(b)])).values()],
+      no = all.filter((b) => !b.g);
+    $('wn').textContent = no.length ? of('几位', no.length) : txt('还没有');
+    if ($('wa').contains(document.activeElement)) return;
+    $('wa').innerHTML =
+      (q ? all.filter((b) => b.a.toLowerCase().includes(q)) : no)
+        .slice(0, 30)
+        .map((b) => `<div class="li"><span>${E(b.a)}</span>${askWhere(b)}</div>`)
+        .join('') || (q ? `<p class="sub">${X('没找到')}</p>` : '');
+  };
+  // Look up the authors still blank, books read most recently first. A failed lookup is tried again next time
+  const online = window.API || window.SET;
+  let seeking = false;
+  const seek = async () => {
+    if (!online || !S.auto || seeking) return;
+    seeking = true;
+    const todo = [...new Map(POOL.filter((b) => vis(b) && !b.au && b.a).map((b) => [Who.key(b.a), b]))].filter(
+        ([k, b]) => k && !S.own[k] && !(k in S.wiki) && (!b.g || (b.g === '中国' && !b.p)),
+      ),
+      got = {};
+    try {
+      while (todo.length) {
+        const part = todo.splice(0, 60),
+          r = await Who.find(part.map(([, b]) => b.a));
+        part.forEach(([k]) => (got[k] = r[k] || 0)); // shortcut: a name nobody knows is not asked again until Settings are reset
+      }
+    } catch (e) {
+      console.warn(e);
+    }
+    while (Atlas.busy()) await new Promise((r) => setTimeout(r, 1000)); // redrawing would stop the replay
+    seeking = false;
+    if (Object.keys(got).length) put('wiki', { ...S.wiki, ...got });
   };
   let saving = Promise.resolve();
   const put = (k, v) => {
@@ -1204,7 +1321,8 @@ if (window.WR && Object.keys(WR).length) {
     look();
     if (k === 'lang') words();
     if (k === 'hop' || k === 'hold' || k === '*') Atlas.set(S.hop, S.hold);
-    if (['web', 'audio', 'priv', 'hid', 'fin', 'road', 'lang', '*'].includes(k)) again();
+    if (['web', 'audio', 'priv', 'hid', 'fin', 'road', 'lang', 'auto', 'own', 'wiki', '*'].includes(k)) again();
+    if (k === 'auto' || k === '*') seek();
     sync();
   };
   sd.addEventListener('change', (e) => {
@@ -1515,6 +1633,7 @@ if (window.WR && Object.keys(WR).length) {
   shelf();
   addEventListener('hashchange', go);
   go();
+  seek();
   const T = $('tip'),
     st = (e, x, y) => {
       T.replaceChildren();

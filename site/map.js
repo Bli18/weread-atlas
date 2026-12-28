@@ -483,6 +483,7 @@ const Atlas = (() => {
   return {
     load,
     stop,
+    busy: () => playing,
     size,
     set: (m, h) => {
       mode = m;

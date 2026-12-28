@@ -8,6 +8,9 @@ const read = (f) => fs.readFileSync(f, 'utf8'),
   site = new URL('../site/', import.meta.url),
   dir = process.argv[2];
 
+// Every script parses
+for (const f of fs.readdirSync(site)) if (f.endsWith('.js')) new vm.Script(read(new URL(f, site)), { filename: f });
+
 // Same page data as weread.py
 const run = (...src) => {
   const c = vm.createContext({});
@@ -26,6 +29,31 @@ const mine = JSON.parse(
 const theirs = run(read(`${dir}/data.js`));
 for (const k of ['WR', 'SHELF', 'YEARS', 'META']) assert.deepEqual(mine[k], JSON.parse(JSON.stringify(theirs[k])), k);
 assert(Object.values(mine.WR).every((y) => y.fin.length));
+
+// Authors looked up on Wikidata: which person of that name, and where they are from
+const W = run(read(new URL('places.js', site)), read(new URL('who.js', site)));
+const row = (n, k, w, c, b, r = '', a = '') =>
+  Object.fromEntries(Object.entries({ n, k, w, c, b, r, a }).map(([i, v]) => [i, { value: String(v) }]));
+W.rows = [
+  row('林白', 89, true, 'US', 'US'), // Charles Lindbergh has the same Chinese name as the novelist
+  row('林白', 7, true, 'CN', 'CN', 'CN-GX'),
+  row('J·K·罗琳', 150, true, 'GB', 'GB'),
+  row('J·K·罗琳', 3, false, 'FR', 'FR'),
+  row('杜甫', 90, true, '', 'CN', 'CN-HA', 'CN-HB'),
+  row('白先勇', 20, true, 'TW US', 'CN', 'CN-GX'),
+  row('杨牧', 9, true, 'TW', 'TW'),
+  row('卡尔维诺', 99, true, 'IT', 'CU'),
+  row('某人', 1, true, '', ''),
+];
+assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(Who.read(rows))', W)), {
+  林白: ['中国', '广西'],
+  'J·K·罗琳': ['英国', ''],
+  杜甫: ['中国', '河南'],
+  白先勇: ['中国', '广西'],
+  杨牧: ['中国', '台湾'],
+  卡尔维诺: ['意大利', ''],
+});
+assert.equal(vm.runInContext("Who.key('J.K. 罗琳, 某人')", W), 'J·K·罗琳');
 
 // The page loses the local data file and gains the hosted start-up
 const html = page(read(new URL('index.html', site)));

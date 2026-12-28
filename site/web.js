@@ -207,7 +207,7 @@
       console.error(e);
       state.error = ['错：生成', { 类型: e.name }];
     }
-    for (const f of ['stamps', 'map', 'app', 'setup']) {
+    for (const f of ['stamps', 'who', 'map', 'app', 'setup']) {
       const s = document.createElement('script');
       s.src = f + '.js';
       s.async = false;

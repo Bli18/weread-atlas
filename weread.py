@@ -238,8 +238,9 @@ def settings():
     return {'noweb': True, **(load(D / 'settings.json') or {})}
 
 
-# What the Settings panel can change, first value = default. hid holds books hidden or put back by hand
-PAGE = {'web': (0, 1), 'audio': (0, 1), 'priv': (1, 0), 'fin': (90, 80, 95, 101), 'road': (15, 5, 30), 'col': ('灰绿', '灰蓝', '灰粉', '灰紫', '灰褐', '灰黑'),
+# What the Settings panel can change, first value = default. hid holds books hidden or put back by hand;
+# own and wiki hold authors' countries, filled in by hand or found on Wikidata (site/who.js)
+PAGE = {'web': (0, 1), 'audio': (0, 1), 'priv': (1, 0), 'auto': (1, 0), 'fin': (90, 80, 95, 101), 'road': (15, 5, 30), 'col': ('灰绿', '灰蓝', '灰粉', '灰紫', '灰褐', '灰黑'),
         'lang': ('', *LANGS), 'look': ('', 'light', 'dark'), 'hop': ('none', 'dot', 'plane'), 'hold': (1500, 1000, 3000), 'xl': ('m', 'w'), 'xq': (0, 1), 'xp': (0, 1)}
 
 
@@ -247,7 +248,9 @@ def page_clean(q):
     """Keep known settings with allowed values; everything else falls back to the default."""
     q = q if isinstance(q, dict) else {}
     hid = q.get('hid') if isinstance(q.get('hid'), dict) else {}
-    return {**{k: next((x for x in v if type(q.get(k)) is type(x) and q[k] == x), v[0]) for k, v in PAGE.items()},
+    spot = lambda v: isinstance(v, list) and len(v) == 2 and all(isinstance(x, str) and len(x) < 20 for x in v)
+    who = lambda k: {a: v for a, v in list(q[k].items())[:9000] if len(a) < 90 and (v == 0 or spot(v))} if isinstance(q.get(k), dict) else {}
+    return {**{k: next((x for x in v if type(q.get(k)) is type(x) and q[k] == x), v[0]) for k, v in PAGE.items()}, 'own': who('own'), 'wiki': who('wiki'),
             'hid': {i: int(bool(v)) for i, v in list(hid.items())[:3000] if re.fullmatch(r'[\w-]{1,64}', i)}}
 
 
@@ -258,6 +261,7 @@ def page_set():
 
 BRACKET = {'美': '美国', '英': '英国', '日': '日本', '法': '法国', '德': '德国', '韩': '韩国', '俄': '俄罗斯', '意': '意大利', '加': '加拿大',
            '澳': '澳大利亚', '西': '西班牙', '葡': '葡萄牙', '荷': '荷兰', '比': '比利时', '奥': '奥地利', '以': '以色列', '印': '印度',
+           '哥': '哥伦比亚', '智': '智利', '芬': '芬兰', '土': '土耳其', '挪': '挪威', '丹': '丹麦', '匈': '匈牙利', '捷': '捷克', '波': '波兰', '墨': '墨西哥', '秘': '秘鲁', '希': '希腊', '埃': '埃及', '爱': '爱尔兰', '苏': '俄罗斯', '苏联': '俄罗斯',
            '哥伦': '哥伦比亚', '爱尔': '爱尔兰', **{k: '中国' for k in '中 清 明 宋 唐 元 晋 汉 隋 秦 周 春秋 战国 三国 魏 西汉 东汉 西晋 东晋 南朝 北朝 南北朝 五代 北宋 南宋 民国 近代 当代'.split()}}
 
 
@@ -317,6 +321,15 @@ def build(sprite=False, share=False):
         return not share or not ((m.get('web') and not ps['web']) or (m.get('sec') and not ps['priv']) or (m.get('au') and not ps['audio']) or ps['hid'].get(i, t in skipped))
 
     def place(b):
+        g, p = known_place(b)
+        if not sprite:
+            return g, p
+        # On this computer the page adds what was filled in or looked up there; files meant for elsewhere carry it
+        k = norm(b.get('author'))
+        w = ps['auto'] and ps['wiki'].get(k)
+        return tuple(ps['own'].get(k) or (w if w and (not g or (g == w[0] and not p)) else (g, p)))
+
+    def known_place(b):
         a = (b.get('author') or '').strip()
         for hit in (own.get(a), own.get('书名：' + b['title'])):
             if hit and hit[0]:
@@ -589,7 +602,7 @@ class Web(BaseHTTPRequestHandler):
 
     def save_set(self):
         try:
-            q = json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 200_000)))
+            q = json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 2_000_000)))
         except ValueError:
             return self.reply(400)
         q = page_clean(q)
