@@ -25,6 +25,7 @@
 - [What Is on the Page](#what-is-on-the-page)
 - [Screenshots](#screenshots)
 - [Privacy](#privacy)
+- [WeRead's Terms](#wereads-terms)
 - [Settings and Corrections](#settings-and-corrections)
 - [How It Works](#how-it-works)
 - [Design Approach](#design-approach)
@@ -124,6 +125,19 @@ No git? Use **Code → Download ZIP** on this page.
   leaves hidden books out of the files. Highlights are text from the books themselves, so think before
   publishing them.
 
+## WeRead's Terms
+
+Your key falls under WeRead's
+[API agreement](https://weread.qq.com/policy?type=api_agreement) (in Chinese). Read it before you start. As of
+December 3, 2026, it says among other things:
+
+- The API is for personal, non-commercial use, not for running a service for others.
+- Do not share your key with anyone.
+- Do not pass the data on to others or use it commercially, and do not republish book text beyond fair use.
+- Do not use the data to train AI models.
+
+The MIT license covers the code here. It gives you no rights to WeRead's API or to the text of the books.
+
 ## Settings and Corrections
 
 The **Settings** panel covers language, web novels, audiobooks, privately read books, single books to hide, what
@@ -211,7 +225,6 @@ became plain numbers.
 - ✅ All sections, both languages, light and dark, phone layout, image export.
 - 🔧 **Not tried yet:** a full update with a real key on Windows or Linux. If something breaks there, please
   [open an issue](https://github.com/Bli18/weread-atlas/issues).
-- 💡 **Under consideration:** a hosted version, so people can use it without running anything.
 
 ## Contributing
 
