@@ -51,13 +51,17 @@ npx wrangler deploy                 # put it online
 
 **Hidden is not removed.** Marked and hidden books stay in `data.js`, and the page filters them. Only `--share` leaves them out.
 
-**Author origin is not in WeRead's API.** Order: set by hand in the page (`own`) > `data/authors.csv` > `site/authors.txt` > a tag such as `[美]` in front of the name > Wikidata (`wiki`). Only author names are ever sent to Wikidata.
+**Views of a section.** `part(id, views)` in `app.js` draws the switch of the finished books, the hours and the timelines, and remembers the choice in `wr-view`. A view that cannot be drawn is not offered, for example lengths while more than a third of the books have none. Saved pictures show the view on screen.
+
+**Author origin is not in WeRead's API.** Order: set by hand in the page (`own`) > `data/authors.csv` > `site/authors.txt` > a tag such as `[美]` in front of the name > Wikidata (`wiki`).
+
+**Neither are English names.** Order: by hand (`nm`) > `data/names.txt` > `site/names.txt` > Wikidata (`nw`) > the Chinese name. `nm` and `nw` are keyed by book id, or `@` and the author's key. A title counts only together with its author, because different books share titles. The builds add `te` and `ae`; `english()` in `app.js` swaps them in on the English page and keeps the originals in `zt` and `za`, so anything that looks at the language or the key of a name must use those. Authors' names go to Wikidata to find countries; titles and names go there only while the page is in English, and never those of privately read books.
 
 ## Changing things
 
 - **Text:** edit `copy/zh.txt` and `copy/en.txt`, never `site/text.js`. Then run `python3 weread.py --demo --build`. The Chinese phrase on the left is the key used in code (`txt('…')`, `X('…')`, `data-text`). Both files need the same keys and the same `{placeholders}`, or the tests fail.
 - **A setting:** add it to `PAGE` in `weread.py` (allowed values, default first) and to `DEF` in `site/app.js`. `page_clean()` silently drops anything it does not know.
-- **An author:** one place per line in `site/authors.txt`.
+- **An author:** one place per line in `site/authors.txt`; English names of authors and their books in `site/names.txt`.
 - **A country:** `site/places.js` for name, code, continent and English name; `DEF` in `site/stamps.js` for its own stamp. Without one it gets the stamp of its continent. Name tags are in `BRACKET`, in both `weread.py` and `site/build.js`.
 - **A new API call:** add it to `CALLS` in `web/worker.js` too; the worker refuses everything not listed. A new outside address also needs the Content-Security-Policy there and a line under Privacy in both READMEs.
 - **A section:** give it a save button like the others and check the saved picture. `.exp` in `style.css` is the look while a picture is drawn, `.sq` the one for squares. `SQ` in `app.js` holds how wide a square may get and which list may be cut short; never cut one whose title gives a number.
@@ -69,7 +73,7 @@ npx wrangler deploy                 # put it online
 - The key is only in memory (of the open page, and of `weread.py` during a round) and in the `Authorization` header, so a refresh loses it. The one exception is the reader ticking “记住 Key”, off by default: then it is in `localStorage` as `wr-key` until unticked, refused with 401 or cleared. It must never reach an exported file, and the tests look for it in every file `weread.py` writes. Request logs on the worker stay off.
 - The local server answers only its own host and origin. Keep that check on every new route.
 - Totals for hours and days are WeRead's own and include web novels and audiobooks, whatever Settings hides. They cannot be split. The characters read in a year (`finishReadingWordCount`, `w` in `YEARS`) include web novels too and leave out books the reader imported (ids starting with `CB_`). The page shows that total only until every finished book has its own length (`z`), then adds those up.
-- `/book/info` is documented with a `wordCount` but does not return one. `/book/chapterinfo` does, per chapter; without imported books the sums come within 0.3% of WeRead's yearly totals. Only the sum is kept (`words`). In English books it counts letters, so they are never mixed with Chinese ones: no place in the total or among the longest books, their own rows in the pace chart.
+- `/book/info` is documented with a `wordCount` but does not return one. `/book/chapterinfo` does, per chapter; without imported books the sums come within 0.3% of WeRead's yearly totals. Only the sum is kept (`words`). In English books it counts letters, so they are never mixed with Chinese ones: no place in the total or in the stacks by length and pace, but a list of their own below.
 
 ## Design rules
 
@@ -82,13 +86,13 @@ These were settled with the maintainer; ask before changing them.
 - Saved pictures match the page: same sections, same numbers, privately read books included unless switched off.
 - Say where the author comes from (“作者来自”), never that the reader visited a country.
 - Show, do not judge: numbers and dates, no comments on how much someone read. Short sentences, no explanations nobody needs, nothing that fits only one reader.
-- Finished books: covers all the same size in a plain grid, one bookmark for every 25 highlights and thoughts, eight at most. Empty cells of the opening and the poster are blank covers in the chart hue.
+- Finished books: covers all the same size, stacked on a line, the view chosen by the reader; nothing drawn on top of a cover. Empty cells of the opening and the poster are blank covers in the chart hue.
 - The date picker for “on this day” has no weekdays, because it stands for the same date in every year.
 - Pace: comics are left out (WeRead's category, or under 100 characters a minute, since some are filed elsewhere), and so are books read for less than 30 minutes.
 - The bookshelf shows covers only. Covers must stay sharp: 250×360 in the sprite sheets.
 - Every window has a close button that stays in sight while scrolling (`dialog .hd`, `.x`), and closes with Esc and a click outside. Two exceptions: the first visit, when there is no page behind it, and the text editor, where a stray click would lose edits. Check on a phone, where a window can fill the screen.
 - During a replay each book stays for at least 1 second.
-- New sections are sketched and agreed on before they are built. Sections do not repeat each other.
+- New sections are sketched and agreed on before they are built. Sections do not repeat each other. The order: opening, where authors come from (map, stamps, authors), when (totals, calendar, hours), what (finished books, highlights, timelines, in progress), on this day, poster. White and grey grounds alternate.
 
 ## Before pushing
 

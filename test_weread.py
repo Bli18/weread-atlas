@@ -123,6 +123,19 @@ ids = {e['i'] for y in W for k in ('fin', 'road') for e in W[y][k]} | {b['i'] fo
 assert len(ids) == 58 and not ids & (web | {'0', '5'}), len(ids)
 (w.D / 'settings.json').unlink()
 
+# English names: a title counts only with its author, a volume number stays, the reader's own list wins
+(w.O / 'names.txt').write_text('# note\n甲 = Author A | 书名 = A Title\n乙 = Author B\n', encoding='utf-8')
+who, what = w.english()
+assert who == {'甲': 'Author A', '乙': 'Author B'} and what == {('Author A', '书名'): 'A Title'}
+(w.D / 'names.txt').write_text('甲 = Own A | 书名 = Own Title\n', encoding='utf-8')
+who, what = w.english()
+assert who['甲'] == 'Own A' and what[who['甲'], '书名'] == 'Own Title'
+(w.D / 'names.txt').unlink()
+shutil.copy(SITE / 'names.txt', w.O / 'names.txt')
+bundled = w.english()
+assert len(bundled[0]) > 700 and not [v for d in bundled for v in d.values() if re.search('[\u4e00-\u9fff]', v)]
+assert w.page_clean({'nm': {'1': 'x', '2': 0, '3': 5, '4': 'y' * 121}})['nm'] == {'1': 'x', '2': 0}
+
 # Local page: other sites and other hosts are refused
 s = w.ThreadingHTTPServer(('127.0.0.1', 0), w.Web)
 threading.Thread(target=s.serve_forever, daemon=True).start()

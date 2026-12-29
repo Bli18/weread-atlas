@@ -82,16 +82,15 @@ No git? Use **Code → Download ZIP** on this page.
 - **Map** — finishing a book lights up the author's country, or home province for Chinese authors. Zoom, click
   a country for its books, drag the timeline, or replay the whole year.
 - **Stamps** — one entry stamp per country, dated the day you finished your first book from there.
-- **Calendar and hours** — every day of the year, hours by month and by year.
-- **On this day** — what you read and wrote on the same date in earlier years.
-- **Characters read** — the length of the books you finished, year by year, with the longest ones and how many
-  characters you read a minute.
-- **Finished books** — every cover the same size; the more bookmarks on top, the more highlights and thoughts.
-- **Highlights and thoughts** — pick which ones to show.
-- **From opened to finished** — a timeline for books that took more than a year.
 - **Authors** — whom you came back to, across the years.
-- **Also** — books read in parallel, books in progress, countries not lit up yet, a poster, and a shelf you can
-  search and filter.
+- **Calendar, hours and characters** — every day of the year; hours and characters read, by month and by year.
+- **Finished books** — covers stacked by month, time spent, length, characters a minute, notes, days from opened to
+  finished, or category. One click changes the view.
+- **Highlights and thoughts** — pick which ones to show.
+- **From opened to finished** — a timeline for books that took more than a year, or the whole year day by day.
+- **On this day** — what you read and wrote on the same date in earlier years.
+- **Also** — books in progress, countries not lit up yet, a poster, and a shelf you can search and filter.
+- **English titles** — on the English page, books and authors go by their English names where they are known.
 
 ## Screenshots
 
@@ -105,7 +104,7 @@ No git? Use **Code → Download ZIP** on this page.
 <td><img src="docs/screenshots/opened-to-finished.webp" alt="Timelines from opened to finished"><br><sub>From opened to finished</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/finished.webp" alt="Covers of finished books"><br><sub>Finished books, one bookmark for every 25 notes</sub></td>
+<td><img src="docs/screenshots/finished.webp" alt="Covers of finished books"><br><sub>Finished books, here by hours spent</sub></td>
 <td><img src="docs/screenshots/highlights.webp" alt="Highlights and thoughts"><br><sub>Highlights and thoughts you pick</sub></td>
 </tr>
 <tr>
@@ -126,8 +125,9 @@ No git? Use **Code → Download ZIP** on this page.
 - **Your data** stays in the `data/` folder, which git ignores.
 - **The local page** listens on your computer only and refuses requests from other websites.
 - **Outside requests:** covers come from the addresses WeRead gives, fonts from Google Fonts and jsDelivr, and
-  the image exporter from jsDelivr. Names of authors without a known country are sent to Wikidata, and nothing else;
-  you can turn this off in Settings.
+  the image exporter from jsDelivr. Names of authors without a known country are sent to Wikidata. While the page
+  is in English, so are titles and authors without a known English name, except those of privately read books. Nothing
+  else is sent, and Settings has a switch for each.
 - **Hidden books** are hidden, not removed. To put the page online, run `python3 weread.py --share` first; it
   leaves hidden books out of the files. Highlights are text from the books themselves, so think before
   publishing them.
@@ -144,7 +144,7 @@ WeRead does not let other websites call its API from a browser, so the worker pa
 - Books, thoughts and highlights are fetched, worked out and kept in the visitor's browser. **Clear data** removes them.
 - **Export page**, under **Save pictures**, turns what the browser holds into one HTML file that opens without this
   site. `python3 weread.py --import` moves such a file into the local version.
-- Authors without a known country are looked up on Wikidata by name, straight from the visitor's browser.
+- What the lists do not know about authors and titles is looked up on Wikidata, straight from the visitor's browser.
 - The worker only accepts requests from its own page, for the eight read-only calls the page needs.
 
 Try it with `npx wrangler dev`; put it online with your own Cloudflare account and `npx wrangler deploy`.
@@ -190,8 +190,11 @@ python3 weread.py --build
 | `python3 weread.py --share` | Same as `--sheets`, with hidden books left out |
 | `python3 weread.py --import FILE` | Add the data in a page exported from the hosted version |
 
-**Why are book titles not translated?** WeRead does not say what a book's original title is, and machine
-translation gets titles wrong. Titles and author names are shown as WeRead stores them.
+**Where do English titles come from?** WeRead does not give them either. `site/names.txt` lists 799 authors and 275
+well-known books; the rest is looked up on Wikidata by title and author. Tested on 84 demo books with the list taken
+away, Wikidata knew 47 titles and 68 of 77 authors; a few titles were only pinyin or another translation. What nobody
+knows stays in Chinese, and covers do too. To correct one, click the book and choose **Edit English names**, or write
+your own `data/names.txt` in the same format.
 
 ## How It Works
 
@@ -200,7 +203,7 @@ flowchart LR
   A[WeRead API] -->|60 items a round, 5 s apart| B[weread.py]
   B --> C[(data/<br>raw replies)]
   C --> D[data.js]
-  E[authors.txt<br>authors.csv] --> D
+  E[authors.txt, authors.csv<br>names.txt] --> D
   F[copy/zh.txt<br>copy/en.txt] --> G[text.js]
   D --> H[Page in your browser]
   G --> H
@@ -212,7 +215,8 @@ flowchart LR
 | `site/` | The page: `app.js` sections, `map.js` map and timeline, `stamps.js` stamps |
 | `copy/` | Every word on the page, one file per language |
 | `web/`, `wrangler.toml` | Hosted version: the worker and its checks |
-| `site/authors.txt`, `site/who.js` | Where 794 authors come from, and the Wikidata lookup for the rest |
+| `site/authors.txt`, `site/names.txt` | Where 794 authors come from; English names of authors and books |
+| `site/who.js` | The Wikidata lookup for the rest |
 | `demo.py` | Made-up data for the demo, tests and screenshots |
 | `test_weread.py` | Offline checks |
 

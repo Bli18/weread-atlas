@@ -838,64 +838,6 @@ figcaption {
   font-size: 14px;
   color: var(--mute);
 }
-.wn {
-  font-size: clamp(46px, 6vw, 76px);
-  line-height: 1.1;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-.pace {
-  margin-top: 20px;
-  border-bottom: 1px solid var(--line);
-}
-.pace > div {
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  align-items: center;
-  min-height: 52px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
-}
-.pace b {
-  font-weight: 400;
-  font-size: 15px;
-  color: var(--mute);
-  font-variant-numeric: tabular-nums;
-}
-.pace p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-@media (max-width: 767px) {
-  .pace > div {
-    grid-template-columns: 76px minmax(0, 1fr);
-  }
-  .pace button {
-    --cw: 50px;
-  }
-}
-.pace button {
-  width: var(--cw, 56px);
-  border: 0;
-  padding: 0;
-  background: none;
-  min-height: 0;
-}
-.wn small {
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: 0;
-  margin-left: 6px;
-}
-.wd {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  gap: 0 64px;
-  align-items: center;
-  margin-top: 20px;
-}
 .cal {
   display: grid;
   gap: 3px;
@@ -997,32 +939,172 @@ th {
   font-weight: 400;
 }
 
-/* Finished books */
-.fy {
-  margin-top: 44px;
-  font-size: 24px;
+/* Switch between views of one section */
+.sw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  margin-top: 14px;
 }
-.fy + .fins {
-  margin-top: 26px;
-}
-.fy small {
-  margin-left: 10px;
-  font:
-    14px 'Noto Sans SC',
-    sans-serif;
+.sw button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+  min-height: 44px;
   color: var(--mute);
+}
+.sw button::first-letter {
+  text-transform: uppercase;
+}
+.sw button:hover {
+  color: var(--ink);
+}
+.sw button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+
+.sw + .two {
+  margin-top: 20px;
+}
+
+/* Finished books: covers stacked on a line, one stack a month, a length and so on */
+.heap {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  column-gap: 6px;
+  margin-top: 30px;
+}
+.bin {
+  display: grid;
+  grid-row: 1/3;
+  grid-template-rows: subgrid;
+}
+.bin p {
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding-bottom: 6px;
+}
+.bin b {
+  grid-row: 2;
+  border-top: 1px solid var(--bar);
+  padding-top: 8px;
+  text-align: center;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.bin small {
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+}
+.heap button {
+  width: var(--cw, 54px);
+  border: 0;
+  padding: 0;
+  background: none;
+  min-height: 0;
+}
+.heap .cv.no {
+  font-size: 9px;
+  padding: 3px;
+  overflow-wrap: anywhere;
+}
+.heap + .sub {
+  margin-top: 22px;
+}
+#fin h3 {
+  margin-top: 34px;
+}
+.tops {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 0 40px;
+  margin-top: 22px;
+}
+h3 + .tops {
+  margin-top: 8px;
+}
+.tops > * {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  font-size: 15px;
+}
+.tops span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tops em {
+  flex: none;
+  font-style: normal;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.tops button:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 767px) {
+  .sw {
+    gap: 0 16px;
+  }
+  .sw button {
+    font-size: 15px;
+  }
+  html:not(.sq) .heap {
+    display: block;
+    --cw: 46px !important;
+  }
+  html:not(.sq) .bin {
+    grid-template: auto / 84px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  html:not(.sq) .bin.nil {
+    display: none;
+  }
+  html:not(.sq) .bin b {
+    grid-row: 1;
+    border: 0;
+    padding: 0;
+    text-align: left;
+  }
+  html:not(.sq) .bin p {
+    grid-column: 2;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    padding: 0;
+  }
 }
 .wall {
   display: flex;
   flex-wrap: wrap;
   gap: 18px 14px;
   align-items: flex-end;
-}
-.fins {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 34px 18px;
-  margin-top: 40px;
 }
 .wall button {
   border: 0;
@@ -1036,18 +1118,6 @@ th {
   min-height: 0;
   display: block;
 }
-.fl {
-  position: absolute;
-  inset: auto 8px 100%;
-  display: flex;
-  gap: 3px;
-}
-.fl i {
-  width: 8px;
-  height: 11px;
-  border-radius: 2px 2px 0 0;
-  background: var(--g1);
-}
 .wall .t {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1056,6 +1126,23 @@ th {
   margin-top: 7px;
   min-height: 2.8em;
 }
+.bd .zh {
+  font-size: 14px;
+  color: var(--mute);
+}
+.wh label {
+  display: block;
+  font-size: 14px;
+  color: var(--mute);
+  margin-bottom: 8px;
+}
+.wh label input {
+  display: block;
+  color: var(--ink);
+}
+#next summary {
+  cursor: pointer;
+}
 #dlg .hide {
   margin-top: 14px;
   font-size: 14px;
@@ -1063,7 +1150,7 @@ th {
 }
 .wall button:hover .cv,
 .mini button:hover .cv,
-.pace button:hover .cv,
+.heap button:hover .cv,
 .covers button:hover .cv {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
@@ -1234,6 +1321,9 @@ th {
 .gr:hover {
   background: var(--pale);
 }
+.pale .gr:hover {
+  background: var(--paper);
+}
 .ln {
   position: relative;
   height: 18px;
@@ -1260,7 +1350,7 @@ th {
   height: 14px;
   margin-left: -7px;
   border-radius: 50%;
-  background: var(--c);
+  background: var(--done);
   border: 2px solid var(--paper);
 }
 .gh {
@@ -1362,8 +1452,11 @@ th {
   height: 14px;
   margin-left: -7px;
   border-radius: 50%;
-  background: var(--pale);
+  background: var(--paper);
   border: 3px solid var(--g1);
+}
+.pale .tk b {
+  background: var(--pale);
 }
 .yx .tk {
   height: 24px;
@@ -1373,27 +1466,6 @@ th {
   font-size: 13px;
   color: var(--mute);
   padding-left: 6px;
-}
-.gps {
-  display: grid;
-  gap: 32px 36px;
-  margin-top: 40px;
-}
-.gps > div {
-  border-top: 1px solid var(--bar);
-  padding-top: 12px;
-}
-.gps small {
-  font:
-    14px 'Noto Sans SC',
-    sans-serif;
-  color: var(--mute);
-  margin-left: 8px;
-}
-.gps .wall {
-  --w: 62px;
-  gap: 10px;
-  margin-top: 14px;
 }
 
 /* On this day */
@@ -2110,11 +2182,32 @@ th {
   animation: none !important;
   transition: none !important;
 }
-.exp :is(.dl, #unf, .zoom, .ctl, #rng, details, .seg2, .pick .ft, .dn button:not(#dp), #dp svg, .tq > button, .tools, #cnt, .hint) {
+.exp
+  :is(
+    .dl,
+    #unf,
+    .zoom,
+    .ctl,
+    #rng,
+    details:not(#next[open]),
+    .sw button[aria-pressed='false'],
+    :is(#time, #span) .sw,
+    .seg2,
+    .pick .ft,
+    .dn button:not(#dp),
+    #dp svg,
+    .tq > button,
+    .tools,
+    #cnt,
+    .hint
+  ) {
   display: none !important;
 }
 .exp:not(.sq) .now {
   display: none;
+}
+.exp #next summary {
+  display: block; /* without its triangle, which a picture turns into a number */
 }
 .exp .open {
   min-height: 0;
@@ -2176,7 +2269,7 @@ th {
 .sq .sub {
   font-size: max(13px, calc(2.6 * var(--u)));
 }
-.sq :is(.only, .tl, .hh p, .gps, .gps ~ *, .aus ~ *, .fins .t, .fins small, .pick .sm) {
+.sq :is(.only, .tl, .hh p, .heap ~ *, .aus ~ *, details, .pick .sm) {
   display: none;
 }
 .sq .open .in {
@@ -2192,15 +2285,11 @@ th {
 .sq .cal div {
   gap: 3px;
 }
+.sq .heap {
+  --cw: 44px !important;
+}
 .sq .cols {
   height: 168px;
-}
-.sq .fins {
-  gap: 24px 14px;
-  margin-top: 24px;
-}
-.sq .fy {
-  margin-top: 14px;
 }
 .sq .sr {
   grid-template-columns: 40px 190px minmax(0, 1fr);
@@ -2318,8 +2407,6 @@ dialog .hd button {
 }
 .th .wall {
   --w: 84px;
-  row-gap: 32px;
-  padding-top: 14px;
 }
 footer {
   padding-block: 28px 56px;
@@ -2483,9 +2570,6 @@ footer {
   .one .rows {
     gap: 12px 64px;
   }
-  .gps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   .xg {
     grid-template-columns: minmax(0, 1fr) 400px;
   }
@@ -2612,10 +2696,6 @@ footer {
   }
   .stamps.pv {
     --w: 98px;
-  }
-  .fins {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 30px 14px;
   }
   .covers {
     grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));

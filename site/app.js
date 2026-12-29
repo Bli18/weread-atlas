@@ -43,7 +43,6 @@ if (window.WR && Object.keys(WR).length) {
     },
     true,
   );
-  const ink = (b) => `--c:${Stamps.ink(b.g)}`;
   // Settings: data/settings.json (window.SET) on the reader's own computer, localStorage when hosted
   const DEF = {
       web: 0,
@@ -53,6 +52,9 @@ if (window.WR && Object.keys(WR).length) {
       auto: 1, // look authors up on Wikidata; wiki keeps the answers, own what was filled in by hand
       wiki: {},
       own: {},
+      tr: 1, // the same for English names: nw and nm, by book id, or '@' and the author's key
+      nw: {},
+      nm: {},
       fin: 90,
       road: 15,
       col: '灰绿',
@@ -73,8 +75,18 @@ if (window.WR && Object.keys(WR).length) {
     const k = Who.key(b.a),
       w = S.auto && S.wiki[k],
       [g, p] = S.own[k] || (w && (!b.g || (b.g === w[0] && !b.p)) ? w : [b.g, b.p]);
-    return { ...b, g, p };
+    return english({ ...b, g, p });
   };
+  // On the English page a book goes by its English title and author, where known; zt and za keep the originals.
+  // shortcut: of several authors only the first is translated
+  const english = (b) => {
+    if (!en()) return b;
+    const k = '@' + Who.key(b.a),
+      t = S.nm[b.i] || b.te || (S.tr && S.nw[b.i]) || b.t,
+      ae = b.a && (S.nm[k] || b.ae || (S.tr && S.nw[k]));
+    return { ...b, t, a: ae ? b.a.replace(Who.first(b.a), () => ae) : b.a, an: ae || b.an, zt: b.t, za: b.a };
+  };
+  const hay = (b) => [b.t, b.a, b.zt, b.za].join(' ').toLowerCase();
   // data.js holds every book; filter by Settings, then work out what was finished and what is being read each year
   let WR, ALL, SHELF, YEARS, IDX;
   const calc = () => {
@@ -125,7 +137,7 @@ if (window.WR && Object.keys(WR).length) {
       : comma(b.g, b.p);
   // The box for an author's country. Its list (#wl) is in Settings; names work in either language, provinces also on their own
   const askWhere = (b) =>
-    `<input type="text" list="wl" data-w="${E(b.a)}" data-i="${E(b.i)}" value="${E(place(b))}" placeholder="${X('国家或省份')}" aria-label="${E(b.a)} ${X('国家或省份')}">`;
+    `<input type="text" list="wl" data-w="${E(b.za ?? b.a)}" data-i="${E(b.i)}" value="${E(place(b))}" placeholder="${X('国家或省份')}" aria-label="${E(b.a)} ${X('国家或省份')}">`;
   const flat = (s) => s.toLowerCase().replace(/[\s,，]/g, ''),
     SPOTS = [
       ...Object.keys(PLACE_EN)
@@ -136,6 +148,20 @@ if (window.WR && Object.keys(WR).length) {
         .map((v) => ({ g: v.slice(3), p: '' })),
     ],
     spot = (s) => SPOTS.find((x) => [x.p || x.g, PLACE_EN[x.p || x.g], x.g + x.p, place(x)].some((n) => flat(n) === flat(s)));
+  // English names filled in by hand: data-nm holds the book's id, or '@' and the author's key. Empty goes back to what is known
+  const askName = (k, v, l) => `<label>${X(l)}<input type="text" maxlength="120" data-nm="${E(k)}" value="${E(v)}"></label>`;
+  document.addEventListener('change', (e) => {
+    const t = e.target,
+      k = t.dataset.nm;
+    if (!k) return;
+    const nm = { ...S.nm },
+      v = t.value.trim(),
+      i = t.closest('details').dataset.i;
+    v ? (nm[k] = v) : delete nm[k];
+    put('nm', nm);
+    dlg.close();
+    open(i);
+  });
   document.addEventListener('change', (e) => {
     const t = e.target,
       s = t.dataset.w != null && t.value.trim(),
@@ -169,7 +195,7 @@ if (window.WR && Object.keys(WR).length) {
       b.n && ['笔记', comma(of('几条划线', b.n), b.r && of('几条想法', b.r))],
     ].filter(Boolean);
     $('dc').innerHTML =
-      `<div class="bd">${cv(b)}<div><h2 id="dt">${E(b.t)}</h2><p>${E(b.a)}</p><div class="facts">${F.map((f) => `<span>${X(f[0])}<b>${E(f[1])}</b></span>`).join('')}</div>${b.near ? `<p style="margin-top:12px">${X('算读完', { 进度: S.fin })}</p>` : ''}${b.l ? `<p style="margin-top:12px"><a href="${E(b.l)}" target="_blank" rel="noopener">${X('打开微信读书')}</a></p>` : ''}<button class="hide" data-h="${b.i}">${X('隐藏这本')}</button>${b.a && !b.au ? `<details class="wh"><summary>${X('改作者国家')}</summary>${askWhere(b)}</details>` : ''}</div></div>${
+      `<div class="bd">${cv(b)}<div><h2 id="dt">${E(b.t)}</h2><p>${E(b.a)}</p>${b.zt && (b.zt !== b.t || b.za !== b.a) ? `<p class="zh" lang="zh-CN">${E(`${b.zt}　${b.za}`)}</p>` : ''}<div class="facts">${F.map((f) => `<span>${X(f[0])}<b>${E(f[1])}</b></span>`).join('')}</div>${b.near ? `<p style="margin-top:12px">${X('算读完', { 进度: S.fin })}</p>` : ''}${b.l ? `<p style="margin-top:12px"><a href="${E(b.l)}" target="_blank" rel="noopener">${X('打开微信读书')}</a></p>` : ''}<button class="hide" data-h="${b.i}">${X('隐藏这本')}</button>${b.a && !b.au ? `<details class="wh"><summary>${X('改作者国家')}</summary>${askWhere(b)}</details>` : ''}${en() && !b.au ? `<details class="wh" data-i="${E(b.i)}"><summary>${X('改英文名')}</summary>${askName(b.i, b.t, '书名')}${b.a ? askName('@' + Who.key(b.za), b.an ?? Who.first(b.a), '作者') : ''}</details>` : ''}</div></div>${
         b.th?.length
           ? `<div class="th"><h3>${X('想法条数', { 条数: b.th.length })}</h3>${b.th
               .slice()
@@ -185,7 +211,7 @@ if (window.WR && Object.keys(WR).length) {
   };
   const group = (k, n, l) => {
     $('dc').innerHTML =
-      `<div class="bd" style="grid-template-columns:150px minmax(0,1fr)">${Stamps.svg(n, l.length, l.find((b) => b.d)?.d, k === 'p')}<div><h2 id="dt">${X(n)}</h2><p>${X('弹窗本数', { 本数: l.length })}</p></div></div><div class="th"><div class="wall">${tiles(l, 1)}</div></div>`;
+      `<div class="bd" style="grid-template-columns:150px minmax(0,1fr)">${Stamps.svg(n, l.length, l.find((b) => b.d)?.d, k === 'p')}<div><h2 id="dt">${X(n)}</h2><p>${X('弹窗本数', { 本数: l.length })}</p></div></div><div class="th"><div class="wall">${tiles(l)}</div></div>`;
     dlg.showModal();
     dlg.scrollTop = 0;
   };
@@ -209,7 +235,7 @@ if (window.WR && Object.keys(WR).length) {
   const cols = (a) => {
     const x = Math.max(...a.map((r) => r.v), 1),
       o = a.map((r) => r.v).sort((p, q) => p - q);
-    return `<div class="cols">${a.map((r) => `<div tabindex="0" ${tip(r.t ?? of('几小时', r.v), r.l)}><em>${r.s ?? (r.v >= 1 ? Math.round(r.v) : '')}</em><b style="height:${(r.v / x) * 88}%;background:var(--g${r.g ?? Math.floor((o.indexOf(r.v) * 3) / o.length)})"></b></div>`).join('')}</div><div class="ax">${a.map((r) => `<span>${r.x}<small>${!r.f ? '' : en() && a.length > 6 ? r.f : of('几本', r.f)}</small></span>`).join('')}</div>`;
+    return `<div class="cols">${a.map((r) => `<div tabindex="0" ${tip(r.t ?? of('几小时', r.v), r.l)}><em>${r.s ?? (r.v >= 1 ? Math.round(r.v) : '')}</em><b style="height:${(r.v / x) * 88}%;background:var(--g${Math.floor((o.indexOf(r.v) * 3) / o.length)})"></b></div>`).join('')}</div><div class="ax">${a.map((r) => `<span>${r.x}<small>${!r.f ? '' : en() && a.length > 6 ? r.f : of('几本', r.f)}</small></span>`).join('')}</div>`;
   };
   const bar = (a, c) => {
     const x = Math.max(...a.map((r) => r.v), 1);
@@ -222,12 +248,11 @@ if (window.WR && Object.keys(WR).length) {
     `<section id="${id}" class="chap${body ? '' : ' only'}"><div class="in"><h2>${X(k)}</h2>${body}</div></section>`;
   const tot = (W) => W.fin.length + (W.unknown || 0);
   const lvl = (b) => b.r * 2 + b.n;
-  // Covers are all the same size; one bookmark on top for every 25 highlights and thoughts, eight at most
-  const tiles = (l, yr) =>
+  const tiles = (l) =>
     l
       .map(
         (b) =>
-          `<button data-b="${b.i}"><span class="fl" aria-hidden="true">${'<i></i>'.repeat(Math.min(8, Math.ceil((b.n + b.r) / 25)))}</span>${cv(b)}<span class="t">${E(b.t)}</span><small>${b.d ? (yr ? b.d.replace(/-/g, '.') : md(b.d)) : X('没有日期')}<br>${b.n + b.r ? of('几条', b.n + b.r) : '&nbsp;'}</small></button>`,
+          `<button data-b="${b.i}">${cv(b)}<span class="t">${E(b.t)}</span><small>${b.d ? b.d.replace(/-/g, '.') : X('没有日期')}</small></button>`,
       )
       .join('');
   // Opening: each digit of the year is a 3×5 grid, one book per cell in the order finished; if there are too many books, keep those with the most notes
@@ -478,8 +503,7 @@ if (window.WR && Object.keys(WR).length) {
     const y = W.year,
       pv = WR[y - 1],
       fin = W.fin,
-      out = [],
-      fm = Array.from({ length: 12 }, (_, m) => fin.filter((b) => +b.d.slice(5, 7) === m + 1).length);
+      out = [];
     const has = W.days.reduce((s, d) => s + d[1], 0) / 60 >= W.hours * 0.9;
     out.push(
       chap(
@@ -527,12 +551,79 @@ if (window.WR && Object.keys(WR).length) {
         ),
       );
     }
-    const Y = YEARS.filter((r) => r.h >= 1);
-    out.push(
-      `<section id="time"><div class="in two"><div><h2>${X('每月标题')}</h2><p class="sub">${X('每月说明')}</p>${cols(W.months.map((v, m) => ({ v, l: month(m + 1), x: en() ? month(m + 1) : m + 1, f: fm[m] })))}</div><div><h2>${X('历年标题')}</h2><p class="sub">${X('历年说明')}</p>${cols(Y.map((r) => ({ v: r.h, l: r.y, x: r.y, f: r.f })))}</div></div><div class="in"><details><summary>${X('看表格')}</summary><div class="two"><table><tr>${['月份', '小时', '读完'].map((h) => `<th>${X(h)}</th>`).join('')}</tr>${W.months.map((v, m) => `<tr><td>${month(m + 1)}</td><td>${v}</td><td>${fm[m]}</td></tr>`).join('')}</table><table><tr>${['年份', '小时', '读完', '天数'].map((h) => `<th>${X(h)}</th>`).join('')}</tr>${YEARS.map((r) => `<tr><td>${r.y}</td><td>${r.h}</td><td>${r.f}</td><td>${r.d}</td></tr>`).join('')}</table></div></details></div></section>`,
-    );
-    $('body').innerHTML = pass(fin) + next(W) + out.join('') + (y === ys[0] ? daySec() : '') + books(W, fin).join('');
+    draw([pass(fin, W), authorSec(y, fin), ...out, timeSec(W), ...books(W, fin), y === ys[0] && daySec(), fin.length && posterSec(y)]);
     after(W);
+  };
+  // Below the highlights the ground alternates, whichever of those sections there are
+  const draw = (a) => {
+    $('body').innerHTML = a.filter(Boolean).join('');
+    let e = $('pick') || $('fin');
+    for (let on = !$('pick'); (e = e?.nextElementSibling); on = !on) e.classList.toggle('pale', on);
+    fit();
+  };
+  // Sections with a switch. V is what the reader chose last; a choice this year does not have falls back to the first
+  const V = store.get('wr-view', {}),
+    PART = {},
+    part = (id, views) => {
+      const keys = Object.keys(views).filter((k) => views[k]);
+      PART[id] = () => {
+        const on = keys.includes(V[id]) ? V[id] : keys[0];
+        return `${keys.length > 1 ? `<div class="sw" role="group" aria-label="${X('怎么看')}">${keys.map((k) => `<button data-v="${k}" aria-pressed="${k === on}">${X(k)}</button>`).join('')}</div>` : ''}${views[on]()}`;
+      };
+      return keys.length ? `<div class="vw">${PART[id]()}</div>` : '';
+    };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-v]');
+    if (!b) return;
+    const id = b.closest('section').id,
+      w = b.closest('.vw');
+    V[id] = b.dataset.v;
+    store.set('wr-view', V);
+    w.innerHTML = PART[id]();
+    fit();
+    w.querySelector('[data-v][aria-pressed="true"]').focus({ preventScroll: true });
+  });
+  // Hours and characters, by month and by year
+  const timeSec = (W) => {
+    const y = W.year,
+      many = y === 'all',
+      byM = (f) => Array.from({ length: 12 }, (_, m) => W.fin.filter((b) => +b.d.slice(5, 7) === m + 1).reduce((s, b) => s + f(b), 0)),
+      fm = many ? [] : byM(() => 1),
+      mon = (a, o) => cols(a.map((v, m) => ({ v, l: month(m + 1), x: en() ? month(m + 1) : m + 1, f: fm[m], ...o?.(v) }))),
+      Y = YEARS.filter((r) => r.h >= 1),
+      half = (h, sub, c) => `<div>${many ? '' : `<h3>${X(h)}</h3>`}<p class="sub">${sub}</p>${c}</div>`,
+      two = (...a) => `<div class="${many ? '' : 'two'}">${a.filter(Boolean).join('')}</div>`;
+    // WeRead's own yearly totals include web novels and leave out books the reader imported.
+    // Once every finished book has its length, add those up instead
+    const z = (b) => (latin(b) ? 0 : b.z),
+      own = ys.every((k) => WR[k].fin.every((b) => b.z != null)),
+      L = YEARS.map((r) => ({ ...r, w: own ? WR[r.y].fin.reduce((s, b) => s + z(b), 0) : r.w })).filter((r) => r.w),
+      zm = !many && W.fin.some((b) => b.z) && W.fin.every((b) => b.z != null) && byM(z),
+      big = (n, d) => {
+        const x = n / (en() ? 1e6 : 1e4);
+        return N(+x.toFixed(x < 10 ? d : x < 100 ? d - 1 : 0));
+      },
+      say = (v) => ({ s: v ? big(v, en() ? 2 : 1) : '', t: `${big(v, 2)} ${txt('万字')}` });
+    const body = part('time', {
+      小时: () =>
+        two(
+          !many && half('每月标题', X('每月说明'), mon(W.months)),
+          half('历年标题', X('历年说明'), cols(Y.map((r) => ({ v: r.h, l: r.y, x: r.y, f: r.f })))),
+        ) +
+        `<details><summary>${X('看表格')}</summary><div class="two">${many ? '' : `<table><tr>${['月份', '小时', '读完'].map((h) => `<th>${X(h)}</th>`).join('')}</tr>${W.months.map((v, m) => `<tr><td>${month(m + 1)}</td><td>${v}</td><td>${fm[m]}</td></tr>`).join('')}</table>`}<table><tr>${['年份', '小时', '读完', '天数'].map((h) => `<th>${X(h)}</th>`).join('')}</tr>${YEARS.map((r) => `<tr><td>${r.y}</td><td>${r.h}</td><td>${r.f}</td><td>${r.d}</td></tr>`).join('')}</table></div></details>`,
+      多少字:
+        L.length > 0 &&
+        (() =>
+          two(
+            zm && half('每月字数', lines(X('每月字数说明'), !own && X('字数去网文')), mon(zm, say)),
+            half(
+              '历年字数',
+              X(!own ? '字数说明' : S.web ? '不含英文书' : '字数去网文'),
+              cols(L.map((r) => ({ v: r.w, l: r.y, x: r.y, ...say(r.w) }))),
+            ),
+          )),
+    });
+    return `<section id="time"><div class="in"><h2>${X(many ? '历年' : '每月和历年')}</h2>${body}</div></section>`;
   };
   // Stamps: one entry stamp per country. Provinces are the breakdown of the China stamp and stay folded under it
   let FIN = [];
@@ -543,11 +634,12 @@ if (window.WR && Object.keys(WR).length) {
     });
     return [...m];
   };
-  const pass = (fin) => {
+  const pass = (fin, W) => {
     FIN = fin;
     const G = by1(fin, 'g'),
       Q = by1(fin, 'p');
-    if (!G.length) return '';
+    const nx = next(W);
+    if (!G.length) return nx && sec('next', 'pale', nx[0], nx[1], nx[2]);
     const btn =
       (k) =>
       ([n, l], i) =>
@@ -565,7 +657,7 @@ if (window.WR && Object.keys(WR).length) {
       'pass',
       X('印章标题'),
       X('印章说明'),
-      `<div class="stamps">${G.map(cell).join('')}</div><details id="album"><summary>${X('印章册', { 国家数: Stamps.own.length })}</summary><div id="abody"></div></details>`,
+      `<div class="stamps">${G.map(cell).join('')}</div><details id="album"><summary>${X('印章册', { 国家数: Stamps.own.length })}</summary><div id="abody"></div></details>${nx ? `<details id="next"><summary>${nx[0]}</summary><p class="sub">${nx[1]}</p>${nx[2]}</details>` : ''}`,
     );
   };
   const notch = () => {
@@ -612,7 +704,7 @@ if (window.WR && Object.keys(WR).length) {
   );
   // Length and pace. WeRead counts the letters of an English book, so those are kept apart.
   // shortcut: comics are known by WeRead's category or by under 100 characters a minute; a flag set by hand if that ever misses one
-  const latin = (b) => /[a-z]/i.test(b.t) && !/[\u3040-\u9fff]/.test(b.t),
+  const latin = (b) => /[a-z]/i.test(b.zt ?? b.t) && !/[\u3040-\u9fff]/.test(b.zt ?? b.t),
     comic = (b) => b.c === '漫画' || (b.m && b.z / b.m < 100),
     // Nobody reads 2000 characters a minute: those books were mostly read where WeRead did not count the time
     pace = (b) => (b.z && b.m >= 30 && b.z / b.m < 2000 && !comic(b) ? Math.round(b.z / b.m) : 0),
@@ -621,91 +713,148 @@ if (window.WR && Object.keys(WR).length) {
         '万 ',
         '万',
       );
-  // WeRead's own yearly totals include web novels and leave out books the reader imported.
-  // Once every finished book has its length, add those up instead
-  const wordSec = (y) => {
-    const own = ys.every((k) => WR[k].fin.every((b) => b.z != null)),
-      L = YEARS.map((r) => (own ? { ...r, w: WR[r.y].fin.reduce((s, b) => s + (latin(b) ? 0 : b.z), 0) } : r)),
-      n = L.reduce((s, r) => s + (y === 'all' || r.y === y ? r.w : 0), 0),
-      big = (n, d) => {
-        const x = n / (en() ? 1e6 : 1e4);
-        return N(+x.toFixed(x < 10 ? d : x < 100 ? d - 1 : 0));
-      };
-    if (!n) return '';
-    return sec(
-      'words',
-      'pale',
-      X('字数标题'),
-      X(!own ? '字数说明' : S.web ? '最厚说明' : '字数去网文'),
-      `<div class="wd"><b class="wn">${big(n, 2)}<small>${X('万字')}</small></b>${L.length > 1 ? `<div>${cols(L.map((r) => ({ v: r.w, l: r.y, x: r.y, s: big(r.w, 1), t: `${big(r.w, 2)} ${txt('万字')}`, g: y === 'all' ? null : r.y === y ? 2 : 0 })))}</div>` : ''}</div>`,
+  // Finished books, one cover each, stacked by month, hours, length and so on.
+  // of = the books a view can place, l = the labels, at = which one a book belongs to, v and s = its value as a number and in words
+  const heaps = (W, fin) => {
+    const many = W.year === 'all',
+      tight = (s) => s.replace(/([\u4e00-\u9fff]) (?=[\u4e00-\u9fff])/g, '$1'),
+      at = (e, v) => (e.findIndex((x) => v < x) + e.length + 1) % (e.length + 1),
+      // Labels for the steps between the edges e: f writes a value with its unit, g without
+      steps = (e, f, g) =>
+        [txt('不到', { n: f(e[0]) }), ...e.slice(1).map((v, i) => `${g(e[i])}–${f(v)}`), txt('以上', { n: f(e.at(-1)) })].map(tight),
+      zh = fin.filter((b) => !latin(b)),
+      eng = fin.filter((b) => latin(b) && b.z),
+      top = (l, v, s) =>
+        `<div class="tops">${[...l]
+          .sort((a, b) => v(b) - v(a))
+          .slice(0, 6)
+          .map((b) => `<button data-b="${b.i}"><span>${E(b.t)}</span><em>${s(b)}</em></button>`)
+          .join('')}</div>`,
+      also = (v, s) => (l) => (l.length ? `<h3>${X('英文书')}</h3>${top(l, v, s)}` : '');
+    const Y = many ? ys.filter((y) => fin.some((b) => b.y === y)).reverse() : [],
+      hrs = [60, 120, 240, 360, 480],
+      len = [5e4, 1e5, 2e5, 3e5, 4e5],
+      num = [1, 25, 50, 100],
+      gap = [8, 31, 365],
+      wan = (n) => (en() ? n / 1e3 : n / 1e4),
+      fast = zh.filter(pace),
+      step = (b) => Math.min(10, Math.floor(pace(b) / 100)), // one for every 100 characters a minute; everything from 1000 up shares the last
+      lo = Math.min(...fast.map(step)),
+      hi = Math.max(...fast.map(step)),
+      sum = (k) => fast.reduce((s, b) => s + b[k], 0),
+      long = (b) => dno(b.d) - dno(b.s),
+      kinds = Object.entries(Object.groupBy(fin, (b) => b.c))
+        .sort((a, b) => b[1].length - a[1].length)
+        .map((e) => e[0]),
+      kept = kinds.filter((k) => k !== '其他').slice(0, kinds.length > 9 ? 8 : 9),
+      other = fin.some((b) => !kept.includes(b.c));
+    const R = {
+      年份: many && { l: Y, at: (b) => Y.indexOf(b.y) },
+      月份: !many && {
+        l: [...Array.from({ length: 12 }, (_, m) => month(m + 1)), ...(fin.some((b) => !b.d) ? [txt('没有日期')] : [])],
+        at: (b) => (b.d ? b.d.slice(5, 7) - 1 : 12),
+      },
+      花的时间: {
+        of: fin.filter((b) => b.m),
+        no: fin.filter((b) => !b.m),
+        l: steps(
+          hrs,
+          (m) => of('几小时', m / 60),
+          (m) => m / 60,
+        ),
+        at: (b) => at(hrs, b.m),
+        v: (b) => b.m,
+        s: (b) => of('几小时', (b.m / 60).toFixed(1)),
+      },
+      字数: {
+        of: zh.filter((b) => b.z),
+        no: zh.filter((b) => b.z == null),
+        l: steps(len, (n) => wan(n) + (en() ? 'k' : ' 万'), wan),
+        at: (b) => at(len, b.z),
+        v: (b) => b.z,
+        s: (b) => chars(b, b.z),
+        also: also(
+          (b) => b.z,
+          (b) => chars(b, b.z),
+        )(eng),
+      },
+      速度标题: {
+        of: fast,
+        no: zh.filter((b) => b.z == null),
+        l: fast.length
+          ? Array.from({ length: hi - lo + 1 }, (_, i) =>
+              i + lo > 9 ? txt('以上', { n: N(1000) }) : `${(i + lo) * 100}–${(i + lo + 1) * 100}`,
+            )
+          : [],
+        at: (b) => step(b) - lo,
+        v: pace,
+        s: (b) => chars(b, pace(b)),
+        say: fast.length && X('速度说明', { 字数: N(Math.round(sum('z') / sum('m'))) }),
+        also: also(pace, (b) => chars(b, pace(b)))(eng.filter(pace)),
+      },
+      划线标题: {
+        l: [txt('没有'), ...num.slice(1).map((v, i) => `${num[i]}–${of('几条', v - 1)}`), tight(txt('以上', { n: of('几条', 100) }))],
+        at: (b) => at(num, b.n + b.r),
+        v: (b) => b.n + b.r,
+        s: (b) => of('几条', b.n + b.r),
+      },
+      翻开标题: {
+        of: fin.filter((b) => b.s && b.d >= b.s),
+        no: fin.filter((b) => !(b.s && b.d >= b.s)),
+        l: ['七天', '三十天', '一年', '一年以上'].map((k) => txt(k)),
+        at: (b) => at(gap, long(b)),
+        v: long,
+        s: (b) => (long(b) < 31 ? of('几天', long(b) + 1) : ago(long(b))),
+      },
+      分类: {
+        l: [...kept.map((k) => txt(k)), ...(other ? [txt('其他')] : [])],
+        at: (b) => (kept.includes(b.c) ? kept.indexOf(b.c) : kept.length),
+        also: W.cats?.length
+          ? `<h3>${X('分类标题')}</h3><div class="tops">${W.cats
+              .slice(0, 9)
+              .map((c) => `<div><span>${E(comma(txt(c[0]), of('几本', c[2])))}</span><em>${of('几小时', c[1])}</em></div>`)
+              .join('')}</div>`
+          : '',
+      },
+    };
+    const show = (q) => () => {
+      const g = q.l.map(() => []);
+      [...(q.of || fin)].sort((a, b) => (q.v ? q.v(b) - q.v(a) : 0)).forEach((b) => g[q.at(b)].push(b));
+      const say = lines(q.say, q.no?.length && X('缺数据', { 本数: q.no.length }));
+      return `<div class="heap">${g
+        .map(
+          (l, i) =>
+            `<div class="bin${l.length ? '' : ' nil'}"><b>${E(q.l[i])}<small>${l.length ? of('几本', l.length) : '&nbsp;'}</small></b><p>${l.map((b) => `<button data-b="${b.i}" aria-label="${E(b.t)}" ${tip(b.t, q.s ? q.s(b) : b.d ? full(b.d) : txt('没有日期'))}>${cv(b)}</button>`).join('')}</p></div>`,
+        )
+        .join('')}</div>${say ? `<p class="sub">${say}</p>` : ''}${q.v ? top(q.of || fin, q.v, q.s) : ''}${q.also || ''}`;
+    };
+    // A view needs three books, and is left out while more than a third still lack what it shows
+    return part(
+      'fin',
+      Object.fromEntries(
+        Object.entries(R)
+          .filter(([, q]) => q && (!q.v || (q.of || fin).length > 2) && !(q.no?.length > fin.length / 3))
+          .map(([k, q]) => [k, show(q)]),
+      ),
     );
   };
-  const paceSecs = (fin) => {
-    if (fin.filter((b) => b.z == null).length > fin.length / 10) return []; // still being fetched
-    const long = fin
-        .filter((b) => b.z && !comic(b) && !latin(b))
-        .sort((a, b) => b.z - a.z)
-        .slice(0, 6),
-      R = fin.filter(pace).sort((a, b) => pace(a) - pace(b)),
-      zh = R.filter((b) => !latin(b)),
-      sum = (k) => zh.reduce((s, b) => s + b[k], 0);
-    // One row for every 100 characters a minute, empty ones too; everything from 1000 up shares the last
-    const steps = (l) => {
-      const at = (b) => Math.min(10, Math.floor(pace(b) / 100)),
-        lo = at(l[0]);
-      return `<div class="pace">${Array.from({ length: at(l.at(-1)) - lo + 1 }, (_, i) => lo + i)
-        .map(
-          (i) =>
-            `<div><b>${i > 9 ? X('以上', { n: N(1000) }) : `${i * 100}–${i * 100 + 100}`}</b><p>${l
-              .filter((b) => at(b) === i)
-              .map((b) => `<button data-b="${b.i}" aria-label="${E(b.t)}" ${tip(chars(b, pace(b)), b.t)}>${cv(b)}</button>`)
-              .join('')}</p></div>`,
-        )
-        .join('')}</div>`;
-    };
-    return [
-      long.length > 2 &&
-        sec(
-          'thick',
-          '',
-          X('最厚标题'),
-          fin.some(latin) && X('最厚说明'),
-          `<div class="one">${bar(
-            long.map((b) => ({ b, i: b.i, n: b.t, v: b.z, s: chars(b, b.z) })),
-            1,
-          )}</div>`,
-        ),
-      zh.length > 2 &&
-        sec(
-          'speed',
-          'pale',
-          X('速度标题'),
-          X('速度说明', { 字数: N(Math.round(sum('z') / sum('m'))) }),
-          steps(zh) + (R.length > zh.length ? `<h3 class="fy">${X('英文书')}</h3>${steps(R.filter(latin))}` : ''),
-        ),
-    ].filter(Boolean);
+  // Covers as large as fit, so that the tallest stack stays within the window. If small covers are not enough, fuller stacks get wider
+  const fit = () => {
+    const h = document.querySelector('.heap');
+    if (!h) return;
+    h.style.gridTemplateColumns = '';
+    for (const w of [54, 47, 40]) if ((h.style.setProperty('--cw', w + 'px'), h.offsetHeight <= 560)) return;
+    h.style.gridTemplateColumns = [...h.children]
+      .map((b) => `minmax(0, ${Math.max(1.6, Math.sqrt(b.querySelectorAll('button').length))}fr)`)
+      .join(' ');
   };
+  addEventListener('resize', fit);
   const books = (W, fin) => {
     const y = W.year,
       out = [];
     if (!fin.length) return out;
-    const many = y === 'all';
-    const grp = many ? ys.map((k) => [k, fin.filter((b) => b.y === k)]) : [['', fin]];
-    out.push(chap('what', '第三章'), wordSec(y), ...paceSecs(fin));
-    out.push(
-      sec(
-        'fin',
-        '',
-        X('读完标题', { 本数: fin.length }),
-        lines(X('读完说明'), W.unknown && X('查不到书名', { 本数: W.unknown })),
-        grp
-          .filter((g) => g[1].length)
-          .map(
-            ([k, l]) => `${k && `<h3 class="fy">${k}<small>${of('几本', l.length)}</small></h3>`}<div class="wall fins">${tiles(l)}</div>`,
-          )
-          .join(''),
-      ),
-    );
+    out.push(chap('what', '第三章'));
+    out.push(sec('fin', '', X('读完标题', { 本数: fin.length }), W.unknown && X('查不到书名', { 本数: W.unknown }), heaps(W, fin)));
     const T = fin.filter((b) => b.th?.length || b.hl?.length).sort((a, b) => lvl(b) - lvl(a));
     if (T.length >= 3) {
       py = y;
@@ -725,55 +874,7 @@ if (window.WR && Object.keys(WR).length) {
         ),
       );
     }
-    if (!many) {
-      const G = fin
-        .concat(W.road || [])
-        .filter((b) => b.w.length)
-        .map((b) => ({ ...b, x0: b.w[0][0], x1: b.w.at(-1)[0] }))
-        .sort((a, b) => a.x0 - b.x0);
-      if (G.length >= 4) {
-        let mx = 0,
-          md0 = 0;
-        for (let d = 1; d <= 366; d++) {
-          const n = G.filter((b) => b.x0 <= d && b.x1 >= d).length;
-          if (n > mx) {
-            mx = n;
-            md0 = d;
-          }
-        }
-        const nth = (n) => {
-            const d = new Date(y, 0, n);
-            return md(`${y}-${String(d.getMonth() + 1).padStart(2, 0)}-${String(d.getDate()).padStart(2, 0)}`);
-          },
-          L = y % 4 ? 365 : 366;
-        out.push(
-          sec(
-            'para',
-            '',
-            X('同时标题'),
-            X('同时说明', { 日期: nth(md0), 最多: mx, 本数: G.length }),
-            `<div class="gant"><div><div class="gh"><span></span><div>${Array.from({ length: 12 }, (_, m) => `<span>${en() ? month(m + 1) : m + 1 + '<em> 月</em>'}</span>`).join('')}</div></div>${G.map((b) => `<button class="gr" data-b="${b.i}"><span>${E(b.t)}</span><span class="ln"><u style="left:${((b.x0 - 1) / L) * 100}%;width:${((b.x1 - b.x0 + 1) / L) * 100}%"></u>${b.w.map((w) => `<i style="left:${((w[0] - 1) / L) * 100}%;width:${100 / L}%" ${tip(hm(w[1]), nth(w[0]))}></i>`).join('')}${b.d && b.pg == null ? `<b style="${ink(b)};left:${((doy(b.d) + 0.5) / L) * 100}%"></b>` : ''}</span></button>`).join('')}</div></div>`,
-          ),
-        );
-      }
-    }
-    const top = fin
-      .filter((b) => b.m)
-      .sort((a, b) => b.m - a.m)
-      .slice(0, 10);
-    const left =
-      top.length >= 3
-        ? `<div><h2>${X('花时间标题', { 本数: top.length })}</h2>${bar(
-            top.map((b) => ({ b, i: b.i, n: b.t, v: b.m, s: of('几小时', (b.m / 60).toFixed(1)) })),
-            1,
-          )}</div>`
-        : '';
-    const right = W.cats?.length
-      ? `<div><h2>${X('分类标题')}</h2>${bar(W.cats.map((c) => ({ n: comma(txt(c[0]), of('几本', c[2])), v: c[1], s: of('几小时', c[1]) })))}</div>`
-      : '';
-    out.push(spanSec(fin));
-    if (left || right) out.push(`<section id="taste"><div class="in${left && right ? ' two' : ' one'}">${left}${right}</div></section>`);
-    out.push(authorSec(y, fin));
+    out.push(spanSec(W, fin));
     if (W.road?.length)
       out.push(
         sec(
@@ -795,22 +896,50 @@ if (window.WR && Object.keys(WR).length) {
             .join('')}</div>`,
         ),
       );
-    if (!many) out.push(posterSec(y));
     return out;
   };
-  // From opened to finished: books that took over a year get a timeline each, the rest fall into three groups
+  // This year day by day: every book on its own line, with a dot on the day it was finished
+  const paraView = (W, fin) => {
+    const y = W.year,
+      G = fin
+        .concat(W.road || [])
+        .filter((b) => b.w.length)
+        .map((b) => ({ ...b, x0: b.w[0][0], x1: b.w.at(-1)[0] }))
+        .sort((a, b) => a.x0 - b.x0);
+    if (y === 'all' || G.length < 4) return;
+    let mx = 0,
+      md0 = 0;
+    for (let d = 1; d <= 366; d++) {
+      const n = G.filter((b) => b.x0 <= d && b.x1 >= d).length;
+      if (n > mx) {
+        mx = n;
+        md0 = d;
+      }
+    }
+    const nth = (n) => {
+        const d = new Date(y, 0, n);
+        return md(`${y}-${String(d.getMonth() + 1).padStart(2, 0)}-${String(d.getDate()).padStart(2, 0)}`);
+      },
+      L = y % 4 ? 365 : 366;
+    return () =>
+      `<p class="sub">${X('同时说明', { 日期: nth(md0), 最多: mx, 本数: G.length })}</p><div class="gant"><div><div class="gh"><span></span><div>${Array.from({ length: 12 }, (_, m) => `<span>${en() ? month(m + 1) : m + 1 + '<em> 月</em>'}</span>`).join('')}</div></div>${G.map((b) => `<button class="gr" data-b="${b.i}"><span>${E(b.t)}</span><span class="ln"><u style="left:${((b.x0 - 1) / L) * 100}%;width:${((b.x1 - b.x0 + 1) / L) * 100}%"></u>${b.w.map((w) => `<i style="left:${((w[0] - 1) / L) * 100}%;width:${100 / L}%" ${tip(hm(w[1]), nth(w[0]))}></i>`).join('')}${b.d && b.pg == null ? `<b style="left:${((doy(b.d) + 0.5) / L) * 100}%"></b>` : ''}</span></button>`).join('')}</div></div>`;
+  };
+  // Books that took more than a year, a timeline each
   const dno = (s) => Date.UTC(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8)) / 864e5,
     ago = (n) => {
       const y = Math.floor(n / 365.25),
         m = Math.floor((n - y * 365.25) / 30.44);
       return [y && of('几年', y), m && of('几个月', m)].filter(Boolean).join(' ');
     };
-  const spanSec = (fin) => {
-    const L = fin.filter((b) => b.s && b.d >= b.s).map((b) => ({ ...b, n: dno(b.d) - dno(b.s) }));
-    if (L.length < 3) return '';
-    const big = L.filter((b) => b.n >= 365).sort((a, b) => a.s.localeCompare(b.s)),
-      y0 = big.length && +big[0].s.slice(0, 4),
-      y1 = big.length && Math.max(...big.map((b) => +b.d.slice(0, 4))),
+  const longView = (fin) => {
+    const big = fin
+      .filter((b) => b.s && b.d >= b.s)
+      .map((b) => ({ ...b, n: dno(b.d) - dno(b.s) }))
+      .filter((b) => b.n >= 365)
+      .sort((a, b) => a.s.localeCompare(b.s));
+    if (!big.length) return;
+    const y0 = +big[0].s.slice(0, 4),
+      y1 = Math.max(...big.map((b) => +b.d.slice(0, 4))),
       Y = Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i),
       o = dno(y0 + '-01-01'),
       N = dno(y1 + 1 + '-01-01') - o,
@@ -838,21 +967,12 @@ if (window.WR && Object.keys(WR).length) {
           .join('')}<b style="left:${x(s)}%" ${tip(txt('翻开'), full(b.s))}></b></span></button>`;
       })
       .join('');
-    const G = [
-        ['七天', (b) => b.n <= 7],
-        ['三十天', (b) => b.n > 7 && b.n <= 30],
-        ['一年', (b) => b.n > 30 && b.n < 365],
-      ]
-        .map(([k, f]) => [k, L.filter(f).sort((a, b) => a.n - b.n)])
-        .filter((g) => g[1].length),
-      miss = fin.length - L.length;
-    return sec(
-      'span',
-      'pale',
-      X('翻开标题'),
-      lines(big.length && X('翻开说明'), miss && X('翻开缺日期', { 本数: miss })),
-      `${rows ? `<div class="sp"><div class="sr yx" aria-hidden="true"><span></span><span></span><span class="tk">${Y.map((y) => `<em style="left:${x(dno(y + '-01-01'))}%">${y}</em>`).join('')}</span></div>${rows}</div>` : ''}<div class="gps">${G.map(([k, l]) => `<div><h3>${X(k)}<small>${of('几本', l.length)}</small></h3><div class="wall">${l.map((b) => `<button data-b="${b.i}" aria-label="${E(b.t)}" ${tip(b.t, of('几天', b.n + 1))}>${cv(b)}</button>`).join('')}</div></div>`).join('')}</div>`,
-    );
+    return () =>
+      `<p class="sub">${X('翻开说明')}</p><div class="sp"><div class="sr yx" aria-hidden="true"><span></span><span></span><span class="tk">${Y.map((y) => `<em style="left:${x(dno(y + '-01-01'))}%">${y}</em>`).join('')}</span></div>${rows}</div>`;
+  };
+  const spanSec = (W, fin) => {
+    const body = part('span', { 跨年: longView(fin), 这一年: paraView(W, fin) });
+    return body && sec('span', '', X('翻开标题'), '', body);
   };
   // Authors: one row for anyone read twice or more; light = earlier years, dark = this year
   const authorSec = (y, fin) => {
@@ -1076,7 +1196,7 @@ if (window.WR && Object.keys(WR).length) {
     }
   });
   const next = (W) => {
-    if (!(W.year >= ys[0])) return '';
+    if (W.year !== 'all' && W.year < ys[0]) return null;
     const done = new Set(
         SHELF.filter((b) => b.st === 3)
           .concat(ys.flatMap((y) => WR[y].fin))
@@ -1087,24 +1207,22 @@ if (window.WR && Object.keys(WR).length) {
       if (b.g && !done.has(b.g)) (m[b.g] ??= []).push(b);
     });
     const a = Object.entries(m).sort((x, y) => y[1].length - x[1].length);
-    return a.length
-      ? sec(
-          'next',
-          'pale',
-          X('还没点亮标题', { 国家数: a.length }),
-          lines(X('还没点亮说明'), a.length > 8 && X('还没点亮其余', { 国家: listed(a.slice(8).map((x) => txt(x[0]))) })),
-          `<div class="next">${a
-            .slice(0, 8)
-            .map(
-              ([g, l]) =>
-                `<div><h3>${X(g)}</h3><div class="wall">${l
-                  .slice(0, 8)
-                  .map((b) => `<button data-b="${b.i}" aria-label="${E(b.t)}" ${tip(b.t, b.a)}>${cv(b)}</button>`)
-                  .join('')}</div></div>`,
-            )
-            .join('')}</div>`,
-        )
-      : '';
+    return (
+      a.length && [
+        X('还没点亮标题', { 国家数: a.length }),
+        lines(X('还没点亮说明'), a.length > 8 && X('还没点亮其余', { 国家: listed(a.slice(8).map((x) => txt(x[0]))) })),
+        `<div class="next">${a
+          .slice(0, 8)
+          .map(
+            ([g, l]) =>
+              `<div><h3>${X(g)}</h3><div class="wall">${l
+                .slice(0, 8)
+                .map((b) => `<button data-b="${b.i}" aria-label="${E(b.t)}" ${tip(b.t, b.a)}>${cv(b)}</button>`)
+                .join('')}</div></div>`,
+          )
+          .join('')}</div>`,
+      ]
+    );
   };
   const after = (W) => {
     if ($('day')) drawDay();
@@ -1169,9 +1287,9 @@ if (window.WR && Object.keys(WR).length) {
       many: y === 'all' ? ys.slice().reverse() : null,
       cv,
     });
-    if (y === nx) $('body').innerHTML = next(W);
+    if (y === nx) draw([pass(fin, W)]);
     else if (y === 'all') {
-      $('body').innerHTML = pass(fin) + chap('when', '第二章') + daySec() + books(W, fin).join('');
+      draw([pass(fin, W), authorSec(y, fin), chap('when', '第二章'), timeSec(W), ...books(W, fin), daySec()]);
       after(W);
     } else year(W);
     notch();
@@ -1255,9 +1373,9 @@ if (window.WR && Object.keys(WR).length) {
       g = $('fg').value,
       c = $('fc').value,
       o = (F.o = $('fo').value),
-      a = SHELF.filter(
-        (b) => (F.s < 0 || b.st === F.s) && (!g || b.g === g) && (!c || b.c === c) && (!q || (b.t + b.a).toLowerCase().includes(q)),
-      ).sort((x, y) => (o === 'n' ? y.n - x.n : y.u.localeCompare(x.u)));
+      a = SHELF.filter((b) => (F.s < 0 || b.st === F.s) && (!g || b.g === g) && (!c || b.c === c) && (!q || hay(b).includes(q))).sort(
+        (x, y) => (o === 'n' ? y.n - x.n : y.u.localeCompare(x.u)),
+      );
     document.querySelectorAll('#fs button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.s === F.s));
     store.set('wr-shelf2', F);
     $('cnt').textContent = !a.length ? txt('没找到') : q || g || c ? txt('找到', { 本数: a.length }) : '';
@@ -1317,7 +1435,7 @@ if (window.WR && Object.keys(WR).length) {
     sd.innerHTML = `<div class="pn"><div class="hd"><h2 id="sdt">${X('设置')}</h2><button data-x>${X('关闭')}</button></div><div id="su"></div>
 <fieldset><legend>${X('语言')}</legend><span class="sg">${Object.entries(LANGS)
       .map(([v, n]) => `<button data-lg="${v}" lang="${n[0]}">${n[1]}</button>`)
-      .join('')}</span></fieldset>
+      .join('')}</span>${online ? sw('tr', '自动查英文名', X('自动查英文名说明')) : ''}</fieldset>
 <fieldset><legend>${X('哪些书')}</legend>${sw(
       'web',
       '网络小说',
@@ -1365,7 +1483,7 @@ if (window.WR && Object.keys(WR).length) {
     $('hq').addEventListener('input', sync);
     $('wq').addEventListener('input', byAuthor);
     $('s0').onclick = () => {
-      Object.assign(S, DEF, { hid: S.hid, own: S.own, lang: S.lang });
+      Object.assign(S, DEF, { hid: S.hid, own: S.own, nm: S.nm, lang: S.lang });
       put('*');
     };
   };
@@ -1380,7 +1498,12 @@ if (window.WR && Object.keys(WR).length) {
       h = POOL.filter((b) => hid(b.i));
     $('hn').textContent = h.length ? of('几本', h.length) : txt('还没有');
     $('hl').innerHTML =
-      (q ? POOL.filter((b) => (b.t + b.a).toLowerCase().includes(q)).slice(0, 30) : h)
+      (q
+        ? POOL.map(english)
+            .filter((b) => hay(b).includes(q))
+            .slice(0, 30)
+        : h.map(english)
+      )
         .map(
           (b) =>
             `<div class="li"><span class="bn">${cv(b)}<span>${E(b.t)}</span></span><button data-h="${b.i}">${X(hid(b.i) ? '放回来' : '隐藏')}</button></div>`,
@@ -1396,34 +1519,65 @@ if (window.WR && Object.keys(WR).length) {
     $('wn').textContent = no.length ? of('几位', no.length) : txt('还没有');
     if ($('wa').contains(document.activeElement)) return;
     $('wa').innerHTML =
-      (q ? all.filter((b) => b.a.toLowerCase().includes(q)) : no)
+      (q ? all.filter((b) => (b.a + b.za).toLowerCase().includes(q)) : no)
         .slice(0, 30)
         .map((b) => `<div class="li"><span>${E(b.a)}</span>${askWhere(b)}</div>`)
         .join('') || (q ? `<p class="sub">${X('没找到')}</p>` : '');
   };
   // Look up the authors still blank, books read most recently first. A failed lookup is tried again next time
   const online = window.API || window.SET;
-  let seeking = false;
-  const seek = async () => {
-    if (!online || !S.auto || seeking) return;
-    seeking = true;
-    const todo = [...new Map(POOL.filter((b) => vis(b) && !b.au && b.a).map((b) => [Who.key(b.a), b]))].filter(
-        ([k, b]) => k && !S.own[k] && !(k in S.wiki) && (!b.g || (b.g === '中国' && !b.p)),
-      ),
-      got = {};
+  const batch = async (todo, find) => {
+    const got = {};
     try {
       while (todo.length) {
         const part = todo.splice(0, 60),
-          r = await Who.find(part.map(([, b]) => b.a));
-        part.forEach(([k]) => (got[k] = r[k] || 0)); // shortcut: a name nobody knows is not asked again until Settings are reset
+          r = await find(part.map(([, b]) => b));
+        part.forEach(([k]) => (got[k] = r[k] || 0)); // shortcut: what Wikidata does not know is not asked again until Settings are reset
       }
     } catch (e) {
       console.warn(e);
     }
-    while (Atlas.busy()) await new Promise((r) => setTimeout(r, 1000)); // redrawing would stop the replay
-    seeking = false;
-    if (Object.keys(got).length) put('wiki', { ...S.wiki, ...got });
+    return got;
   };
+  const save = async (k, got) => {
+    while (Atlas.busy()) await new Promise((r) => setTimeout(r, 1000)); // redrawing would stop the replay
+    if (Object.keys(got).length) put(k, { ...S[k], ...got });
+  };
+  const look4 = async () => {
+    const seen = POOL.filter((b) => vis(b) && !b.au && b.a),
+      each = (l) => [...new Map(l.map((b) => [Who.key(b.a), b]))].filter(([k]) => k);
+    if (S.auto)
+      await save(
+        'wiki',
+        await batch(
+          each(seen).filter(([k, b]) => !S.own[k] && !(k in S.wiki) && (!b.g || (b.g === '中国' && !b.p))),
+          (l) => Who.find(l.map((b) => b.a)),
+        ),
+      );
+    if (!en() || !S.tr) return;
+    // English names, only once the page is in English. Privately read books are not sent anywhere
+    const zh = /[\u4e00-\u9fff]/,
+      open = seen.filter((b) => !b.sec),
+      new1 = (k) => !(k in S.nm) && !(k in S.nw);
+    await save(
+      'nw',
+      await batch(
+        each(open)
+          .map(([k, b]) => ['@' + k, b])
+          .filter(([k, b]) => zh.test(b.a) && !b.ae && new1(k)),
+        async (l) => Object.fromEntries(Object.entries(await Who.names(l.map((b) => b.a))).map(([k, v]) => ['@' + k, v])),
+      ),
+    );
+    await save(
+      'nw',
+      await batch(
+        open.filter((b) => zh.test(b.t) && !b.te && new1(b.i)).map((b) => [b.i, { ...b, ae: b.ae || S.nw['@' + Who.key(b.a)] }]),
+        Who.titles,
+      ),
+    );
+  };
+  let seeking = Promise.resolve();
+  const seek = () => online && (seeking = seeking.then(look4));
   let saving = Promise.resolve();
   const put = (k, v) => {
     S[k] = v;
@@ -1439,8 +1593,8 @@ if (window.WR && Object.keys(WR).length) {
     look();
     if (k === 'lang') words();
     if (k === 'hop' || k === 'hold' || k === '*') Atlas.set(S.hop, S.hold);
-    if (['web', 'audio', 'priv', 'hid', 'fin', 'road', 'lang', 'auto', 'own', 'wiki', '*'].includes(k)) again();
-    if (k === 'auto' || k === '*') seek();
+    if (['web', 'audio', 'priv', 'hid', 'fin', 'road', 'lang', 'auto', 'own', 'wiki', 'tr', 'nm', 'nw', '*'].includes(k)) again();
+    if (['auto', 'tr', 'lang', '*'].includes(k)) seek();
     sync();
   };
   sd.addEventListener('change', (e) => {
@@ -1507,38 +1661,16 @@ if (window.WR && Object.keys(WR).length) {
       map: [720, 720],
       pass: [540, 1100],
       time: [540, 900],
-      words: [540, 640],
-      thick: [540, 720],
-      speed: [600, 1000],
-      fin: [640, 6000],
+      fin: [640, 1600],
       pick: [560, 820, '.pick article'],
-      span: [620, 800, '.sp .sr:not(.yx)'],
+      get span() {
+        return $('span').querySelector('.sp') ? [620, 800, '.sp .sr:not(.yx)'] : [640, 1100];
+      },
       au: [700, 760, '.ar'],
-      para: [640, 1100],
-      taste: [540, 1100],
       road: [540, 1100],
       day: [540, 640, '.ty'],
-      next: [540, 1100],
     },
-    NINE = [
-      'open',
-      'map',
-      'pass',
-      'cal',
-      'time',
-      'fin',
-      'pick',
-      'span',
-      'au',
-      'para',
-      'taste',
-      'day',
-      'next',
-      'road',
-      'words',
-      'thick',
-      'speed',
-    ];
+    NINE = ['open', 'map', 'pass', 'cal', 'time', 'fin', 'pick', 'span', 'au', 'day', 'road'];
   const snap = async (ids) => {
     await lib();
     const m = S.xl === 'm',

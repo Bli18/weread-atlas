@@ -94,24 +94,32 @@
 历年标题 = Hours by year
 历年说明 = Books finished are shown underneath
 看表格 = Show as a table
+历年 = Year by year
+每月和历年 = By month and by year
+怎么看 = View
 月份 = Month
 天数 = Days
 
 [Length]
-字数标题 = Characters read
 字数说明 = The total from WeRead, with web novels and without books you imported.
+多少字 = Characters
+每月字数 = Characters by month
+每月字数说明 = By the month a book was finished.
+历年字数 = Characters by year
+不含英文书 = Books in English are not included.
 字数去网文 = Web novels and books in English are not included.
 万字 = million characters
-最厚标题 = Longest books
-最厚说明 = Books in English are not included.
 速度标题 = Characters per minute
 速度说明（可用 {字数}） = {字数} on average, not counting comics or books with incomplete reading time.
-以上（可用 {n}） = {n}+
-英文书 = Books in English, letters per minute
+以上（可用 {n}） = {n} or more
+不到（可用 {n}） = Under {n}
+没有 = None
+英文书 = Books in English
 
 [Finished books]
 读完标题（可用 {本数}） = {本数|book|books} finished
-读完说明 = More bookmarks on top, more highlights and thoughts.
+花的时间 = Time spent
+缺数据（可用 {本数}） = {本数|book|books} without data left out.
 
 [Highlights and thoughts]
 划线标题 = Highlights and thoughts
@@ -124,18 +132,18 @@
 上一条 = Previous
 下一条 = Next
 
-[In parallel]
-同时标题 = Reading in parallel
 同时说明（可用 {日期} {最多} {本数}） = One cell is one day; the dot marks the day it was finished. The most at once was {最多}, around {日期}. Only these {本数} books have daily records.
 
 [Opened to finished]
 翻开标题 = From opened to finished
 翻开说明 = Each bar is a day it was read.
-翻开缺日期（可用 {本数}） = {本数|book|books} without a start date left out.
 跨度（可用 {时间} {天数}） = {时间}, read on {天数|day|days}
 七天 = Within 7 days
 三十天 = 8 to 30 days
 一年 = 1 month to 1 year
+一年以上 = Over a year
+这一年 = This year
+跨年 = Across years
 
 [On this day]
 那年标题 = On this day
@@ -160,8 +168,6 @@
 作者其余（可用 {人数} {名字}） = {人数|other author|other authors}, one book each: {名字}
 作者其余多年（可用 {人数}） = {人数|other author|other authors}, one book each
 
-[Rankings]
-花时间标题（可用 {本数}） = {本数} finished books that took the most time
 分类标题 = Most-read categories
 
 [In progress]
@@ -256,6 +262,11 @@
 国家或省份 = Country or Chinese province
 没这个地方 = Choose one from the list
 改作者国家 = Edit author's country
+改英文名 = Edit English names
+书名 = Title
+作者 = Author
+自动查英文名 = Look up English titles and authors
+自动查英文名说明 = Only while the page is in English. Sends titles and authors to Wikidata, except privately read books
 怎么算 = What counts
 在读标准 = In progress
 进度到 80% = 80% read
@@ -328,8 +339,8 @@
 显示 = Show
 不列网文 = Leave web novels out of the book lists
 记住 Key = Remember the key in this browser (not on a shared computer)
-填 Key 说明 = The key is used on this computer only. Unless you have it remembered, it is gone once you close this page. One round fetches up to 60 items in about 5 minutes. Authors' names are sent to Wikidata to find their countries; you can turn this off in Settings.
-填 Key 说明网页版 = This site passes the key on to WeRead without saving it. Unless you have it remembered, it is gone once you close this page. What is fetched is kept in this browser only and is still there after a refresh. One round fetches up to 60 items in about 5 minutes. Authors' names are sent to Wikidata to find their countries; you can turn this off in Settings.
+填 Key 说明 = The key is used on this computer only. Unless you have it remembered, it is gone once you close this page. One round fetches up to 60 items in about 5 minutes. Authors' names are sent to Wikidata to find their countries; while the page is in English, titles are sent too, to find their English names. Both can be turned off in Settings.
+填 Key 说明网页版 = This site passes the key on to WeRead without saving it. Unless you have it remembered, it is gone once you close this page. What is fetched is kept in this browser only and is still there after a refresh. One round fetches up to 60 items in about 5 minutes. Authors' names are sent to Wikidata to find their countries; while the page is in English, titles are sent too, to find their English names. Both can be turned off in Settings.
 清除数据 = Clear data
 清除数据确认 = This deletes the books, thoughts, settings and key kept in this browser. Nothing changes in WeRead.
 开始取 = Start

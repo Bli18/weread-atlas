@@ -53,6 +53,28 @@ const Build = (() => {
     return lib;
   };
 
+  // names.txt: "author = name | book = title | book = title"
+  const english = (text) => {
+    const who = new Map(),
+      what = new Map();
+    for (const line of text.split('\n')) {
+      const [[a, e], ...books] = line
+        .trim()
+        .split(' | ')
+        .map((p) => p.split(' = '));
+      if (!e || line.startsWith('#')) continue;
+      who.set(norm(a), e);
+      for (const [t, x] of books) if (x) what.set(e + '\n' + t, x);
+    }
+    return (t, a) => {
+      const [, base, vol] = t.match(/([^（(：:]*)(?:（(\d+)）)?/),
+        ae = who.get(norm(a)),
+        x = what.get(ae + '\n' + base.trim()),
+        te = what.get(ae + '\n' + t) || (x && x + (vol ? ' ' + vol : ''));
+      return { ...(te && { te }), ...(ae && { ae }) };
+    };
+  };
+
   const title = (raw) => {
     let t = raw
       .replace(/【.*?】|《?同名.*?原著》?/g, '')
@@ -69,8 +91,8 @@ const Build = (() => {
   const mark = (b) => ({ ...(isWeb(b) && { web: 1 }), ...(b.secret && { sec: 1 }) });
   const by = (f) => (a, b) => ((a = f(a)), (b = f(b)), a < b ? -1 : a > b ? 1 : 0);
 
-  // raw: { shelf, notebooks: [], years: {}, one: {} }; countries: every Chinese country name the map knows
-  const build = (raw, lib, countries) => {
+  // raw: { shelf, notebooks: [], years: {}, one: {} }; countries: every Chinese country name the map knows; named: from english()
+  const build = (raw, lib, countries, named) => {
     const shelfAll = new Map(raw.shelf.books.map((b) => [b.bookId, b])),
       notes = new Map(raw.notebooks.map((x) => [x.bookId, x])),
       { years, one } = raw,
@@ -109,6 +131,7 @@ const Build = (() => {
         ak: norm(a),
         g,
         p,
+        ...named(title(b.title), a),
         d: fd,
         s,
         n: n.noteCount || 0,
@@ -168,7 +191,7 @@ const Build = (() => {
     const shelf = [...shelfAll].map(([i, b]) => {
       const n = notes.get(i) || {},
         [g, p] = place(b);
-      return { i, t: title(b.title), a: cleanAuthor(b.author), g, p, c: tag(b), u: day(b.readUpdateTime), n: (n.noteCount || 0) + (n.reviewCount || 0), pg: prog(i), e: +!!b.finishReading, l: link(b), ...mark(b) }; // prettier-ignore
+      return { i, t: title(b.title), a: cleanAuthor(b.author), g, p, c: tag(b), ...named(title(b.title), b.author), u: day(b.readUpdateTime), n: (n.noteCount || 0) + (n.reviewCount || 0), pg: prog(i), e: +!!b.finishReading, l: link(b), ...mark(b) }; // prettier-ignore
     });
     for (const { albumInfo: a, albumInfoExtra: x } of raw.shelf.albums || [])
       shelf.push({ i: 'A' + a.albumId, t: title(a.name), a: a.authorName || '', g: '', p: '', c: '有声书', u: '', n: 0, pg: null, e: 0, l: '', au: 1, ...(x?.secret && { sec: 1 }) }); // prettier-ignore
@@ -180,5 +203,5 @@ const Build = (() => {
       META: { asOf: all.map((w) => w.asOf).sort().at(-1) || today(), sprite: false, hide: [] }, // prettier-ignore
     };
   };
-  return { build, library, progress, isWeb, day, today };
+  return { build, library, english, progress, isWeb, day, today };
 })();

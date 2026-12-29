@@ -305,7 +305,7 @@ def settings():
 
 # What the Settings panel can change, first value = default. hid holds books hidden or put back by hand;
 # own and wiki hold authors' countries, filled in by hand or found on Wikidata (site/who.js)
-PAGE = {'web': (0, 1), 'audio': (0, 1), 'priv': (1, 0), 'auto': (1, 0), 'fin': (90, 80, 95, 101), 'road': (15, 5, 30), 'col': ('灰绿', '灰蓝', '灰粉', '灰紫', '灰褐', '灰黑'),
+PAGE = {'web': (0, 1), 'audio': (0, 1), 'priv': (1, 0), 'auto': (1, 0), 'tr': (1, 0), 'fin': (90, 80, 95, 101), 'road': (15, 5, 30), 'col': ('灰绿', '灰蓝', '灰粉', '灰紫', '灰褐', '灰黑'),
         'lang': ('', *LANGS), 'look': ('', 'light', 'dark'), 'hop': ('none', 'dot', 'plane'), 'hold': (1500, 1000, 3000), 'xl': ('m', 'w', 's'), 'xq': (0, 1), 'xv': (1, 0)}
 
 
@@ -315,7 +315,8 @@ def page_clean(q):
     hid = q.get('hid') if isinstance(q.get('hid'), dict) else {}
     spot = lambda v: isinstance(v, list) and len(v) == 2 and all(isinstance(x, str) and len(x) < 20 for x in v)
     who = lambda k: {a: v for a, v in list(q[k].items())[:9000] if len(a) < 90 and (v == 0 or spot(v))} if isinstance(q.get(k), dict) else {}
-    return {**{k: next((x for x in v if type(q.get(k)) is type(x) and q[k] == x), v[0]) for k, v in PAGE.items()}, 'own': who('own'), 'wiki': who('wiki'),
+    name = lambda k: {a: v for a, v in list(q[k].items())[:9000] if len(a) < 90 and (v == 0 or isinstance(v, str) and 0 < len(v) <= 120)} if isinstance(q.get(k), dict) else {}
+    return {**{k: next((x for x in v if type(q.get(k)) is type(x) and q[k] == x), v[0]) for k, v in PAGE.items()}, 'own': who('own'), 'wiki': who('wiki'), 'nm': name('nm'), 'nw': name('nw'),
             'hid': {i: int(bool(v)) for i, v in list(hid.items())[:3000] if re.fullmatch(r'[\w-]{1,64}', i)}}
 
 
@@ -366,6 +367,18 @@ def authors():
     return own, lib
 
 
+def english():
+    """English names of authors and books. The reader's own data/names.txt wins over the bundled list."""
+    who, what = {}, {}
+    for f in (O / 'names.txt', D / 'names.txt'):
+        for line in f.read_text(encoding='utf-8').splitlines() if f.exists() else ():
+            (a, *e), *books = [p.split(' = ', 1) for p in line.strip().split(' | ')]
+            if e and not line.startswith('#'):
+                who[norm(a)] = e[0]
+                what.update({(e[0], b[0]): b[1] for b in books if len(b) > 1})
+    return who, what
+
+
 def build(sprite=False, share=False):
     raw = load(D / 'shelf.json')
     shelf_all = {b['bookId']: b for b in raw['books']}
@@ -374,6 +387,7 @@ def build(sprite=False, share=False):
     one = {f.stem: load(f) for f in B.glob('*.json')} if B.exists() else {}
     skipped = set((D / 'hidden.txt').read_text(encoding='utf-8').split('\n')) - {''} if (D / 'hidden.txt').exists() else set()
     own, lib = authors()
+    who, what = english()
     part = lambda i, k: ((one.get(i) or {}).get(k) or {}).get('data') or {}
     prog = lambda i: progress(i, shelf_all, notes, one.get(i) or {})
     hide = lambda b: is_web(b) or b['title'] in skipped       # hidden by default, can be turned on in Settings
@@ -404,6 +418,17 @@ def build(sprite=False, share=False):
             return hit
         m = re.match(r'^[\[【(（〔]\s*([^\]】)）〕]+?)\s*[\]】)）〕]', a)
         return (BRACKET.get(m.group(1), m.group(1) if m.group(1) in COUNTRY else ''), '') if m else ('', '')
+
+    def named(i, t, a):
+        """English title and author, where known. A volume number in brackets stays behind the title."""
+        k = norm(a)
+        base, vol = re.match(r'([^（(：:]*)(?:（(\d+)）)?', t).groups()
+        e = who.get(k)
+        x = what.get((e, t)) or (what.get((e, base.strip())) or '') and what[e, base.strip()] + (f' {vol}' if vol else '')
+        if sprite:      # as in place(): files meant for elsewhere carry what was filled in or looked up in the page
+            pick = lambda key, known: ps['nm'].get(key) or known or ps['tr'] and ps['nw'].get(key)
+            x, e = pick(i, x), k and pick('@' + k, e)
+        return {**({'te': x} if x else {}), **({'ae': e} if e else {})}
 
     def title(raw):
         t = re.sub(r'【.*?】|《?同名.*?原著》?', '', raw)
@@ -437,7 +462,7 @@ def build(sprite=False, share=False):
         s = day(d.get('beginReadingDate') or r.get('readingBookDate'))
         off = lambda x: (dt.date.fromisoformat(x) - dt.date.fromisoformat(s)).days
         hl = [x for x in sorted(part(i, 'highlights').get('updated') or [], key=lambda x: (x.get('chapterIdx', 0), int((x.get('range') or '0').split('-')[0]))) if (x.get('markText') or '').strip()]
-        e = dict(i=i, t=title(b['title']), a=a, an=re.split(r'[；;]|(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])', a)[0], ak=norm(a), g=g, p=p, d=fd, s=s, n=n.get('noteCount', 0), r=n.get('reviewCount', 0),
+        e = dict(i=i, t=title(b['title']), a=a, an=re.split(r'[；;]|(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])', a)[0], ak=norm(a), g=g, p=p, **named(i, title(b['title']), a), d=fd, s=s, n=n.get('noteCount', 0), r=n.get('reviewCount', 0),
                  l=link(b), m=round((r.get('readingTime') or d.get('totalReadingTime') or 0) / 60), q=r.get('totalReadDay') or 0, z=part(i, 'words').get('n'), w=w, c=tag(b), **mark(b),
                  ds=sorted({off(day(x['readDate'])) for x in d.get('data') or []}) if s else [],      # days it was read, counted from the day it was opened
                  hl=[cut(x['markText']) for x in hl], hd=[day(x.get('createTime')) for x in hl],
@@ -471,7 +496,7 @@ def build(sprite=False, share=False):
             continue
         n = notes.get(i) or {}
         shelf.append(dict(i=i, t=title(b['title']), a=clean_author(b.get('author')), g=place(b)[0], p=place(b)[1], c=tag(b), u=day(b.get('readUpdateTime')),
-                          n=n.get('noteCount', 0) + n.get('reviewCount', 0), pg=prog(i), e=int(bool(b.get('finishReading'))), l=link(b), **mark(b)))
+                          **named(i, title(b['title']), b.get('author')), n=n.get('noteCount', 0) + n.get('reviewCount', 0), pg=prog(i), e=int(bool(b.get('finishReading'))), l=link(b), **mark(b)))
     for x in raw.get('albums') or []:                # audiobooks have no reading record, so they only appear on the shelf
         a, m = x['albumInfo'], {'au': 1, **({'sec': 1} if (x.get('albumInfoExtra') or {}).get('secret') else {})}
         if keep('A' + a['albumId'], m, a['name']):

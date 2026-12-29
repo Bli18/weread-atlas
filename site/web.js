@@ -48,7 +48,7 @@
   // steps: [have, needed] for each of the seven steps, null while not known; rev goes up when there is something new to draw
   const state = { running: false, msg: '', title: '', year: '', step: 0, steps: [], left: null, error: '', at: 0, rev: 0 };
   const say = (msg, title = '') => Object.assign(state, { msg, title });
-  const LIB = fetch('authors.txt').then((r) => r.text());
+  const LIB = Promise.all(['authors.txt', 'names.txt'].map((f) => fetch(f).then((r) => r.text())));
 
   const update = async (key) => {
     let n = 0;
@@ -197,7 +197,8 @@
   const load = async () => {
     const raw = await read();
     if (!raw.shelf || !raw.notebooks || !Object.keys(raw.years).length) return;
-    Object.assign(window, Build.build(raw, Build.library(await LIB), Object.values(PLACES).map((v) => v.slice(3)))); // prettier-ignore
+    const [from, names] = await LIB;
+    Object.assign(window, Build.build(raw, Build.library(from), Object.values(PLACES).map((v) => v.slice(3)), Build.english(names))); // prettier-ignore
     const put = (i, u) =>
       /^https:/.test(u || '') && !u.includes('default') && (covers[i] ??= u.includes('cdn.weread') ? u.replace('/s_', '/t6_') : u);
     raw.shelf.books.forEach((b) => put(b.bookId, b.cover));

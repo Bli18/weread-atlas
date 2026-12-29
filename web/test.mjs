@@ -23,8 +23,12 @@ const one = Object.fromEntries(fs.readdirSync(`${dir}/books`).map((f) => [f.slic
 const c = run(read(new URL('places.js', site)), read(new URL('build.js', site)));
 c.raw = { shelf: json('shelf.json'), notebooks: json('notebooks.json').books, years: json('years.json'), one };
 c.authors = read(new URL('authors.txt', site));
+c.english = read(new URL('names.txt', site));
 const mine = JSON.parse(
-  vm.runInContext('JSON.stringify(Build.build(raw, Build.library(authors), Object.values(PLACES).map((v) => v.slice(3))))', c),
+  vm.runInContext(
+    'JSON.stringify(Build.build(raw, Build.library(authors), Object.values(PLACES).map((v) => v.slice(3)), Build.english(english)))',
+    c,
+  ),
 );
 const theirs = run(read(`${dir}/data.js`));
 for (const k of ['WR', 'SHELF', 'YEARS', 'META']) assert.deepEqual(mine[k], JSON.parse(JSON.stringify(theirs[k])), k);
@@ -41,7 +45,12 @@ const slim = vm.runInContext('Export.slim(raw)', X);
 assert(some && !/4711|"Reader"/.test(slim));
 c.raw = JSON.parse(slim);
 assert.deepEqual(
-  JSON.parse(vm.runInContext('JSON.stringify(Build.build(raw, Build.library(authors), Object.values(PLACES).map((v) => v.slice(3))))', c)),
+  JSON.parse(
+    vm.runInContext(
+      'JSON.stringify(Build.build(raw, Build.library(authors), Object.values(PLACES).map((v) => v.slice(3)), Build.english(english)))',
+      c,
+    ),
+  ),
   mine,
 );
 
@@ -69,6 +78,25 @@ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(Who.read(rows))', W)
   卡尔维诺: ['意大利', ''],
 });
 assert.equal(vm.runInContext("Who.key('J.K. 罗琳, 某人')", W), 'J·K·罗琳');
+
+// English titles: another author's book of the same name does not count, nor does a label that is not English
+const book = (n, k, e, a) => ({ n: { value: n }, k: { value: String(k) }, e: { value: e }, a: { value: a } });
+W.rows = [
+  book('家', 40, 'Home', '托妮·莫里森|Toni Morrison'),
+  book('家', 9, 'Family', '巴金|Ba Jin'),
+  book('镜花缘', 5, '镜花缘', '李汝珍'),
+  book('三体', 50, 'The Three-Body Problem', 'Liu Cixin'),
+];
+W.books = [
+  { i: '1', t: '家', a: '巴金' },
+  { i: '2', t: '镜花缘', a: '李汝珍' },
+  { i: '3', t: '三体（2）', a: '刘慈欣', ae: 'Liu Cixin' },
+  { i: '4', t: '家', a: '另一个人' },
+];
+assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(Who.readBooks(rows, books))', W)), {
+  1: 'Family',
+  3: 'The Three-Body Problem 2',
+});
 
 // The page loses the local data file and gains the hosted start-up
 const html = page(read(new URL('index.html', site)));

@@ -1,0 +1,803 @@
+# English names. One author per line, then any of their books: "author = name | book = title | book = title".
+# Several spellings of one author share the books listed under any of them.
+# Author names were looked up on Wikidata (CC0) and corrected by hand; more books and corrections are welcome.
+
+老舍 = Lao She | 骆驼祥子 = Rickshaw Boy | 茶馆 = Teahouse | 猫城记 = Cat Country
+王朔 = Wang Shuo
+史铁生 = Shi Tiesheng
+王小波 = Wang Xiaobo
+冯唐 = Feng Tang
+石一枫 = Shi Yifeng
+徐皓峰 = Xu Haofeng
+王世襄 = Wang Shixiang
+叶广芩 = Ye Guangqin
+北岛 = Bei Dao
+止庵 = Zhi An
+李银河 = Li Yinhe
+王蒙 = Wang Meng
+阿城 = Ah Cheng | 棋王 = The King of Chess
+冯骥才 = Feng Jicai
+李叔同 = Hong Yi
+郝景芳 = Hao Jingfang
+天下霸唱 = Tianxia Bachang
+铁凝 = Tie Ning
+孙犁 = Sun Li
+胡学文 = Hu Xuewen
+梁斌 = Liang Bin
+赵树理 = Zhao Shuli
+柴静 = Chai Jing
+刘慈欣 = Liu Cixin | 三体 = The Three-Body Problem | 球状闪电 = Ball Lightning | 流浪地球 = The Wandering Earth
+罗贯中 = Luo Guanzhong | 三国演义 = Romance of the Three Kingdoms
+葛水平 = Ge Shuiping
+笛安 = Di An
+王维 = Wang Wei
+柳宗元 = Liu Zongyuan
+鲍尔吉·原野 = Baoerji Yuanye
+玛拉沁夫 = Malaqinfu
+马伯庸 = Ma Boyong
+李诞 = Li Dan
+双雪涛 = Shuang Xuetao
+班宇 = Ban Yu
+郑执 = Zheng Zhi
+端木蕻良 = Duanmu Hongliang
+马原 = Ma Yuan
+萧军 = Xiao Jun
+金仁顺 = Jin Renshun
+萧红 = Xiao Hong | 呼兰河传 = Tales of Hulan River | 生死场 = The Field of Life and Death
+迟子建 = Chi Zijian
+梁晓声 = Liang Xiaosheng
+张爱玲 = Eileen Chang | 倾城之恋 = Love in a Fallen City | 半生缘 = Half a Lifelong Romance | 色，戒 = Lust, Caution | 小团圆 = Little Reunions | 红玫瑰与白玫瑰 = Red Rose, White Rose | 秧歌 = The Rice Sprout Song
+王安忆 = Wang Anyi | 长恨歌 = The Song of Everlasting Sorrow
+金宇澄 = Jin Yucheng | 繁花 = Blossoms
+傅雷 = Fu Lei
+韩寒 = Han Han
+程乃珊 = Cheng Naishan
+蔡骏 = Cai Jun
+周国平 = Zhou Guoping
+陈村 = Chen Cun
+孙甘露 = Sun Ganlu
+苏童 = Su Tong | 妻妾成群 = Raise the Red Lantern | 米 = Rice | 我的帝王生涯 = My Life as Emperor
+毕飞宇 = Bi Feiyu | 推拿 = Massage | 青衣 = The Moon Opera | 玉米 = Three Sisters
+叶兆言 = Ye Zhaoyan
+汪曾祺 = Wang Zengqi
+钱钟书 = Qian Zhongshu
+钱锺书 = Qian Zhongshu
+杨绛 = Yang Jiang | 干校六记 = Six Chapters from My Life "Downunder"
+朱自清 = Zhu Ziqing
+叶圣陶 = Ye Shengtao
+陆文夫 = Lu Wenfu
+格非 = Ge Fei
+范小青 = Fan Xiaoqing
+施耐庵 = Shi Nai'an | 水浒传 = Water Margin
+吴承恩 = Wu Cheng'en
+冯梦龙 = Feng Menglong
+沈复 = Shen Fu | 浮生六记 = Six Records of a Floating Life
+刘鹗 = Liu E
+鲁敏 = Lu Min
+徐则臣 = Xu Zechen
+曹文轩 = Cao Wenxuan
+黄蓓佳 = Huang Beijia
+费孝通 = Fei Xiaotong
+钱穆 = Qian Mu
+瞿秋白 = Qu Qiubai
+周有光 = Zhou Youguang
+韩东 = Han Dong
+曹寇 = Cao Kou
+张嘉佳 = Zhang Jiajia
+许知远 = Xu Zhiyuan
+曹雪芹 = Cao Xueqin
+王计兵 = Wang Jibing
+鲁迅 = Lu Xun | 呐喊 = Call to Arms | 彷徨 = Wandering | 故事新编 = Old Tales Retold | 野草 = Wild Grass | 朝花夕拾 = Dawn Blossoms Plucked at Dusk | 阿Q正传 = The True Story of Ah Q
+周作人 = Zhou Zuoren
+茅盾 = Mao Dun | 子夜 = Midnight
+余华 = Yu Hua | 活着 = To Live | 许三观卖血记 = Chronicle of a Blood Merchant | 兄弟 = Brothers | 第七天 = The Seventh Day | 在细雨中呼喊 = Cries in the Drizzle | 文城 = City of Fiction
+麦家 = Mai Jia | 解密 = Decoded | 暗算 = In the Dark
+郁达夫 = Yu Dafu
+徐志摩 = Xu Zhimo
+金庸 = Jin Yong | 射雕英雄传 = The Legend of the Condor Heroes | 神雕侠侣 = The Return of the Condor Heroes | 鹿鼎记 = The Deer and the Cauldron | 雪山飞狐 = Fox Volant of the Snowy Mountain
+丰子恺 = Feng Zikai
+木心 = Mu Xin
+戴望舒 = Dai Wangshu
+艾青 = Ai Qing
+夏衍 = Xia Yan
+夏丏尊 = Xia Mianzun
+王国维 = Wang Guowei | 人间词话 = Poetic Remarks in the Human World
+袁枚 = Yuan Mei
+南怀瑾 = Nan Huai-Chin
+王占黑 = Wang Zhanhei
+张岱 = Zhang Dai | 陶庵梦忆 = Dream Memories of Tao'an
+章太炎 = Zhang Taiyan
+琦君 = Qi Jun
+陈望道 = Chen Wangdao
+艾伟 = Ai Wei
+余秋雨 = Yu Qiuyu
+庆山 = Qingshan
+安妮宝贝 = Anni Baobei
+紫金陈 = Zijin Chen | 无证之罪 = The Untouched Crime | 长夜难明 = The Long Night
+南派三叔 = Nanpai Sanshu
+项飙 = Xiang Biao
+陆游 = Lu You
+李渔 = Li Yu
+陈独秀 = Chen Duxiu
+胡适 = Hu Shih
+张恨水 = Zhang Henshui
+朱光潜 = Zhu Guangqian
+宗白华 = Zong Baihua
+海子 = Hai Zi
+吴敬梓 = Wu Jingzi | 儒林外史 = The Scholars
+潘军 = Pan Jun
+六六 = Liu Liu
+余英时 = Yu Ying-shih
+林语堂 = Lin Yutang
+冰心 = Bing Xin
+舒婷 = Shu Ting
+蔡崇达 = Cai Chongda
+林徽因 = Lin Huiyin
+严复 = Yan Fu
+林纾 = Lin Shu
+北村 = Bei Cun
+庐隐 = Lu Yin
+陈春成 = Chen Chuncheng
+朱熹 = Zhu Xi
+汤显祖 = Tang Xianzu
+陶渊明 = Tao Yuanming
+欧阳修 = Ouyang Xiu
+王安石 = Wang Anshi
+曾巩 = Zeng Gong
+黄庭坚 = Huang Tingjian
+阿乙 = A Yi
+文天祥 = Wen Tianxiang
+熊培云 = Xiong Peiyun
+晏殊 = Yan Shu
+晏几道 = Yan Jidao
+杨万里 = Yang Wanli
+陈寅恪 = Chen Yinque
+刘瑜 = Liu Yu
+莫言 = Mo Yan | 红高粱家族 = Red Sorghum | 丰乳肥臀 = Big Breasts and Wide Hips | 檀香刑 = Sandalwood Death
+蒲松龄 = Pu Songling | 聊斋志异 = Strange Tales from a Chinese Studio
+季羡林 = Ji Xianlin
+张炜 = Zhang Wei
+李清照 = Li Qingzhao
+辛弃疾 = Xin Qiji
+臧克家 = Zang Kejia
+王统照 = Wang Tongzhao
+孔子 = Confucius | 论语 = The Analects
+孟子 = Mencius
+傅斯年 = Fu Ssu-nien
+王鼎钧 = Wang Ting-chun
+大冰 = Da Bing
+张悦然 = Zhang Yueran
+魏思孝 = Wei Sixiao
+刘震云 = Liu Zhenyun
+阎连科 = Yan Lianke | 丁庄梦 = Dream of Ding Village | 受活 = Lenin's Kisses | 四书 = The Four Books | 日熄 = The Day the Sun Died
+李佩甫 = Li Peifu
+周大新 = Zhou Daxin
+杜甫 = Du Fu
+白居易 = Bai Juyi
+刘禹锡 = Liu Yuxi
+韩愈 = Han Yu
+李商隐 = Li Shangyin
+冯友兰 = Feng Youlan
+梁鸿 = Liang Hong
+李洱 = Li Er
+二月河 = Eryue He
+刘庆邦 = Liu Qingbang
+师陀 = Shi Tuo
+姚雪垠 = Yao Xueyin
+乔叶 = Qiao Ye
+老子 = Laozi | 道德经 = Tao Te Ching
+池莉 = Chi Li
+刘醒龙 = Liu Xinglong
+闻一多 = Wen Yiduo
+熊召政 = Xiong Zhaozheng
+陈应松 = Chen Yingsong
+孟浩然 = Meng Haoran
+屈原 = Qu Yuan
+袁宏道 = Yuan Hongdao
+当年明月 = Dangnian Mingyue
+余秀华 = Yu Xiuhua
+罗新 = Luo Xin
+沈从文 = Shen Congwen | 长河 = Long River | 湘行散记 = Recollections of West Hunan
+丁玲 = Ding Ling
+韩少功 = Han Shaogong | 马桥词典 = A Dictionary of Maqiao
+残雪 = Can Xue
+周立波 = Zhou Libo
+阎真 = Yan Zhen
+王跃文 = Wang Yuewen
+唐浩明 = Tang Haoming
+黄永玉 = Huang Yongyu
+曾国藩 = Zeng Guofan
+黄仁宇 = Ray Huang | 万历十五年 = 1587, a Year of No Significance
+王夫之 = Wang Fuzhi
+田汉 = Tian Han
+何顿 = He Dun
+易中天 = Yi Zhongtian
+田耳 = Tian Er
+盛可以 = Sheng Keyi
+罗翔 = Luo Xiang
+刘同 = Liu Tong
+梁启超 = Liang Qichao
+康有为 = Kang Youwei
+秦牧 = Qin Mu
+黄谷柳 = Huang Guliu
+林棹 = Lin Zhao
+胡安焉 = Hu Anyan
+东西 = Dong Xi
+鬼子 = Gui Zi
+林白 = Lin Bai
+凡一平 = Fan Yiping
+朱山坡 = Zhu Shanpo
+白先勇 = Pai Hsien-yung | 孽子 = Crystal Boys
+虹影 = Hong Ying
+巴金 = Ba Jin | 家 = Family | 寒夜 = Cold Nights | 憩园 = Garden of Repose
+阿来 = Alai | 尘埃落定 = Red Poppies
+李劼人 = Li Jieren
+郭沫若 = Guo Moruo
+沙汀 = Sha Ting
+艾芜 = Ai Wu
+苏轼 = Su Shi
+李白 = Li Bai
+苏洵 = Su Xun
+苏辙 = Su Zhe
+陈子昂 = Chen Zi'ang
+颜歌 = Yan Ge
+七堇年 = Qijinnian
+李宗吾 = Li Zongwu
+流沙河 = Liu Shahe
+罗伟章 = Luo Weizhang
+周克芹 = Zhou Keqin
+郭敬明 = Guo Jingming
+饶雪漫 = Rao Xueman
+蹇先艾 = Jian Xian'ai
+何士光 = He Shiguang
+欧阳黔森 = Ouyang Qiansen
+于坚 = Yu Jian
+雷平阳 = Lei Pingyang
+次仁罗布 = Tsering Norbu
+贾平凹 = Jia Pingwa | 废都 = Ruined City | 秦腔 = Qinqiang | 浮躁 = Turbulence
+路遥 = Lu Yao
+陈忠实 = Chen Zhongshi | 白鹿原 = White Deer Plain
+司马迁 = Sima Qian | 史记 = Records of the Grand Historian | 史记选 = Records of the Grand Historian: Selections
+班固 = Ban Gu
+陈彦 = Chen Yan
+高建群 = Gao Jianqun
+红柯 = Hong Ke
+柳青 = Liu Qing
+袁凌 = Yuan Ling
+雪漠 = Xuemo
+石舒清 = Shi Shuqing
+马金莲 = Ma Jinlian
+李娟 = Li Juan
+刘亮程 = Liu Liangcheng | 捎话 = Bearing Word
+龙应台 = Lung Ying-tai
+朱天文 = Chu T'ien-wen
+朱天心 = Chu T'ien-hsin
+吴念真 = Wu Nien-jen
+黄春明 = Huang Chun-ming
+陈映真 = Chen Yingzhen
+简媜 = Jian Zhen
+吴明益 = Wu Ming-yi
+张大春 = Chang Ta-chun
+朱德庸 = Zhu Deyong
+几米 = Jimmy Liao
+九把刀 = Giddens Ko
+林清玄 = Lin Ching-hsuan
+骆以军 = Luo Yijun
+侯文咏 = Hou Wen-yong
+杨照 = Yang Zhao
+唐诺 = Tang Nuo
+董启章 = Dung Kai-cheung
+陈浩基 = Chan Ho-kei
+梁文道 = Leung Man-tao
+马家辉 = Ma Ka-fai
+李碧华 = Lilian Lee
+黄碧云 = Wong Bik-Wan
+三毛 = Sanmao
+梁实秋 = Liang Shih-chiu
+古龙 = Gu Long
+倪匡 = Ni Kuang
+亦舒 = Yi Shu
+西西 = Xi Xi
+余光中 = Yu Kwang-chung
+李敖 = Li Ao
+蒋勋 = Jiang Xun
+施蛰存 = Shi Zhecun
+郑振铎 = Zheng Zhenduo
+方方 = Fang Fang
+李锐 = Li Rui
+张贤亮 = Zhang Xianliang
+齐邦媛 = Chi Pang-yuan
+席慕蓉 = Xi Murong
+刘心武 = Liu Xinwu
+钱理群 = Qian Liqun
+林海音 = Lin Haiyin | 城南旧事 = My Memories of Old Beijing
+欧内斯特·海明威 = Ernest Hemingway | 老人与海 = The Old Man and the Sea | 太阳照常升起 = The Sun Also Rises | 永别了，武器 = A Farewell to Arms | 丧钟为谁而鸣 = For Whom the Bell Tolls | 流动的盛宴 = A Moveable Feast
+海明威 = Ernest Hemingway
+威廉·福克纳 = William Faulkner | 喧哗与骚动 = The Sound and the Fury | 我弥留之际 = As I Lay Dying | 八月之光 = Light in August
+福克纳 = William Faulkner
+约翰·斯坦贝克 = John Steinbeck
+斯坦贝克 = John Steinbeck
+F.S.菲茨杰拉德 = F. Scott Fitzgerald
+菲茨杰拉德 = F. Scott Fitzgerald
+弗朗西斯·斯科特·菲茨杰拉德 = F. Scott Fitzgerald
+马克·吐温 = Mark Twain
+杰克·伦敦 = Jack London
+塞林格 = J. D. Salinger | 麦田里的守望者 = The Catcher in the Rye | 九故事 = Nine Stories
+J.D.塞林格 = J. D. Salinger
+雷蒙德·卡佛 = Raymond Carver
+理查德·耶茨 = Richard Yates
+杜鲁门·卡波特 = Truman Capote
+菲利普·罗斯 = Philip Roth
+托妮·莫里森 = Toni Morrison | 宠儿 = Beloved
+保罗·奥斯特 = Paul Auster
+斯蒂芬·金 = Stephen King | 肖申克的救赎 = Different Seasons | 闪灵 = The Shining
+丹·布朗 = Dan Brown | 达·芬奇密码 = The Da Vinci Code
+哈珀·李 = Harper Lee | 杀死一只知更鸟 = To Kill a Mockingbird
+玛格丽特·米切尔 = Margaret Mitchell
+埃德加·爱伦·坡 = Edgar Allan Poe
+爱伦·坡 = Edgar Allan Poe
+赫尔曼·梅尔维尔 = Herman Melville
+亨利·戴维·梭罗 = Henry David Thoreau | 瓦尔登湖 = Walden
+梭罗 = Henry David Thoreau
+沃尔特·惠特曼 = Walt Whitman
+惠特曼 = Walt Whitman
+艾米莉·狄金森 = Emily Dickinson
+欧·亨利 = O. Henry
+雷·布拉德伯里 = Ray Bradbury
+菲利普·迪克 = Philip K. Dick
+菲利普·K.迪克 = Philip K. Dick
+厄休拉·勒古恩 = Ursula K. Le Guin
+库尔特·冯内古特 = Kurt Vonnegut
+约瑟夫·海勒 = Joseph Heller
+杰克·凯鲁亚克 = Jack Kerouac
+科马克·麦卡锡 = Cormac McCarthy
+约翰·威廉斯 = John Williams | 斯通纳 = Stoner | 屠夫十字镇 = Butcher's Crossing
+彼得·海斯勒 = Peter Hessler | 寻路中国 = Country Driving | 甲骨文 = Oracle Bones
+贾雷德·戴蒙德 = Jared Diamond
+查理·芒格 = Charlie Munger
+沃尔特·艾萨克森 = Walter Isaacson
+卡尔·萨根 = Carl Sagan
+苏珊·桑塔格 = Susan Sontag
+唐娜·塔特 = Donna Tartt
+丹尼斯·勒翰 = Dennis Lehane
+劳伦斯·布洛克 = Lawrence Block
+雷蒙德·钱德勒 = Raymond Chandler
+达希尔·哈米特 = Dashiell Hammett
+伊迪丝·华顿 = Edith Wharton
+纳撒尼尔·霍桑 = Nathaniel Hawthorne
+霍桑 = Nathaniel Hawthorne
+卡森·麦卡勒斯 = Carson McCullers | 伤心咖啡馆之歌 = The Ballad of the Sad Café | 心是孤独的猎手 = The Heart Is a Lonely Hunter
+弗兰纳里·奥康纳 = Flannery O'Connor
+E.B.怀特 = E. B. White
+安迪·威尔 = Andy Weir | 火星救援 = The Martian
+艾萨克·阿西莫夫 = Isaac Asimov | 基地 = Foundation | 银河帝国：基地 = Foundation
+阿西莫夫 = Isaac Asimov
+弗诺·文奇 = Vernor Vinge
+丹·西蒙斯 = Dan Simmons
+塔拉·韦斯特弗 = Tara Westover | 你当像鸟飞往你的山 = Educated
+欧文·亚隆 = Irvin D. Yalom
+蕾切尔·卡森 = Rachel Carson
+约翰·欧文 = John Irving
+约翰·契弗 = John Cheever
+弗兰克·赫伯特 = Frank Herbert
+哈罗德·布鲁姆 = Harold Bloom
+威廉·莎士比亚 = William Shakespeare | 哈姆莱特 = Hamlet | 哈姆雷特 = Hamlet | 罗密欧与朱丽叶 = Romeo and Juliet | 麦克白 = Macbeth | 李尔王 = King Lear
+莎士比亚 = William Shakespeare
+狄更斯 = Charles Dickens | 双城记 = A Tale of Two Cities | 雾都孤儿 = Oliver Twist | 大卫·科波菲尔 = David Copperfield
+查尔斯·狄更斯 = Charles Dickens
+简·奥斯汀 = Jane Austen | 理智与情感 = Sense and Sensibility | 爱玛 = Emma | 劝导 = Persuasion
+夏洛蒂·勃朗特 = Charlotte Brontë | 简·爱 = Jane Eyre
+艾米莉·勃朗特 = Emily Brontë | 呼啸山庄 = Wuthering Heights
+托马斯·哈代 = Thomas Hardy
+哈代 = Thomas Hardy
+弗吉尼亚·伍尔夫 = Virginia Woolf | 到灯塔去 = To the Lighthouse | 一间自己的房间 = A Room of One's Own | 海浪 = The Waves | 奥兰多 = Orlando
+伍尔夫 = Virginia Woolf
+乔治·奥威尔 = George Orwell | 1984 = Nineteen Eighty-Four | 一九八四 = Nineteen Eighty-Four | 动物农场 = Animal Farm | 动物庄园 = Animal Farm | 巴黎伦敦落魄记 = Down and Out in Paris and London
+毛姆 = W. Somerset Maugham | 人性的枷锁 = Of Human Bondage | 刀锋 = The Razor's Edge
+威廉·萨默塞特·毛姆 = W. Somerset Maugham
+阿加莎·克里斯蒂 = Agatha Christie | 无人生还 = And Then There Were None | 东方快车谋杀案 = Murder on the Orient Express | 尼罗河上的惨案 = Death on the Nile | 罗杰疑案 = The Murder of Roger Ackroyd
+柯南·道尔 = Arthur Conan Doyle
+阿瑟·柯南·道尔 = Arthur Conan Doyle
+石黑一雄 = Kazuo Ishiguro | 长日留痕 = The Remains of the Day | 别让我走 = Never Let Me Go | 浮世画家 = An Artist of the Floating World | 被掩埋的巨人 = The Buried Giant | 克拉拉与太阳 = Klara and the Sun
+伊恩·麦克尤恩 = Ian McEwan
+朱利安·巴恩斯 = Julian Barnes
+J.K.罗琳 = J. K. Rowling | 哈利·波特与密室 = Harry Potter and the Chamber of Secrets | 哈利·波特与阿兹卡班囚徒 = Harry Potter and the Prisoner of Azkaban | 哈利·波特与火焰杯 = Harry Potter and the Goblet of Fire
+J.R.R.托尔金 = J. R. R. Tolkien
+托尔金 = J. R. R. Tolkien
+C.S.刘易斯 = C. S. Lewis
+约翰·勒卡雷 = John le Carré
+格雷厄姆·格林 = Graham Greene
+阿道司·赫胥黎 = Aldous Huxley
+赫胥黎 = Aldous Huxley
+威廉·戈尔丁 = William Golding
+D.H.劳伦斯 = D. H. Lawrence
+E.M.福斯特 = E. M. Forster
+约瑟夫·康拉德 = Joseph Conrad
+道格拉斯·亚当斯 = Douglas Adams
+尼尔·盖曼 = Neil Gaiman
+阿瑟·克拉克 = Arthur C. Clarke
+H.G.威尔斯 = H. G. Wells
+多丽丝·莱辛 = Doris Lessing
+达芙妮·杜穆里埃 = Daphne du Maurier
+罗素 = Bertrand Russell
+伯特兰·罗素 = Bertrand Russell
+理查德·道金斯 = Richard Dawkins
+史蒂芬·霍金 = Stephen Hawking | 时间简史 = A Brief History of Time
+斯蒂芬·霍金 = Stephen Hawking
+亚当·斯密 = Adam Smith | 国富论 = The Wealth of Nations
+约翰·伯格 = John Berger
+阿兰·德波顿 = Alain de Botton
+丹尼尔·笛福 = Daniel Defoe
+刘易斯·卡罗尔 = Lewis Carroll
+詹姆斯·乔伊斯 = James Joyce | 尤利西斯 = Ulysses
+乔伊斯 = James Joyce
+塞缪尔·贝克特 = Samuel Beckett
+奥斯卡·王尔德 = Oscar Wilde | 道林·格雷的画像 = The Picture of Dorian Gray
+王尔德 = Oscar Wilde
+萨莉·鲁尼 = Sally Rooney
+科尔姆·托宾 = Colm Tóibín
+克莱尔·吉根 = Claire Keegan
+叶芝 = William Butler Yeats
+萧伯纳 = George Bernard Shaw
+乔纳森·斯威夫特 = Jonathan Swift
+威廉·特雷弗 = William Trevor
+维克多·雨果 = Victor Hugo | 悲惨世界 = Les Misérables | 巴黎圣母院 = The Hunchback of Notre-Dame
+雨果 = Victor Hugo
+巴尔扎克 = Honoré de Balzac | 高老头 = Father Goriot | 欧也妮·葛朗台 = Eugénie Grandet
+奥诺雷·德·巴尔扎克 = Honoré de Balzac
+福楼拜 = Gustave Flaubert | 情感教育 = Sentimental Education
+居斯塔夫·福楼拜 = Gustave Flaubert
+莫泊桑 = Guy de Maupassant
+埃米尔·左拉 = Émile Zola
+左拉 = Émile Zola
+司汤达 = Stendhal
+大仲马 = Alexandre Dumas | 三个火枪手 = The Three Musketeers
+小仲马 = Alexandre Dumas fils
+马塞尔·普鲁斯特 = Marcel Proust | 追忆似水年华 = In Search of Lost Time
+普鲁斯特 = Marcel Proust
+阿尔贝·加缪 = Albert Camus | 西西弗神话 = The Myth of Sisyphus | 西西弗斯的神话 = The Myth of Sisyphus
+加缪 = Albert Camus
+萨特 = Jean-Paul Sartre
+让-保罗·萨特 = Jean-Paul Sartre
+波伏瓦 = Simone de Beauvoir | 第二性 = The Second Sex
+西蒙娜·德·波伏瓦 = Simone de Beauvoir
+玛格丽特·杜拉斯 = Marguerite Duras
+杜拉斯 = Marguerite Duras
+圣埃克苏佩里 = Antoine de Saint-Exupéry | 小王子 = The Little Prince | 风沙星辰 = Wind, Sand and Stars | 夜航 = Night Flight
+安托万·德·圣埃克苏佩里 = Antoine de Saint-Exupéry
+安托万·德·圣-埃克苏佩里 = Antoine de Saint-Exupéry
+帕特里克·莫迪亚诺 = Patrick Modiano
+安妮·埃尔诺 = Annie Ernaux
+米歇尔·福柯 = Michel Foucault
+罗兰·巴特 = Roland Barthes
+古斯塔夫·勒庞 = Gustave Le Bon | 乌合之众 = The Crowd
+托克维尔 = Alexis de Tocqueville
+伏尔泰 = Voltaire
+蒙田 = Michel de Montaigne
+儒勒·凡尔纳 = Jules Verne
+凡尔纳 = Jules Verne
+罗曼·罗兰 = Romain Rolland
+法布尔 = Jean-Henri Fabre
+让·亨利·法布尔 = Jean-Henri Fabre
+勒克莱齐奥 = J. M. G. Le Clézio
+弗朗索瓦丝·萨冈 = Françoise Sagan | 你好，忧愁 = Bonjour Tristesse
+萨冈 = Françoise Sagan
+安德烈·纪德 = André Gide
+乔治·佩雷克 = Georges Perec
+皮埃尔·勒迈特 = Pierre Lemaitre
+歌德 = Johann Wolfgang von Goethe | 浮士德 = Faust
+约翰·沃尔夫冈·歌德 = Johann Wolfgang von Goethe
+托马斯·曼 = Thomas Mann | 布登勃洛克一家 = Buddenbrooks | 死于威尼斯 = Death in Venice
+君特·格拉斯 = Günter Grass
+海因里希·伯尔 = Heinrich Böll
+埃里希·玛丽亚·雷马克 = Erich Maria Remarque | 西线无战事 = All Quiet on the Western Front
+雷马克 = Erich Maria Remarque
+本哈德·施林克 = Bernhard Schlink
+尼采 = Friedrich Nietzsche
+弗里德里希·尼采 = Friedrich Nietzsche
+康德 = Immanuel Kant
+黑格尔 = Georg Wilhelm Friedrich Hegel
+叔本华 = Arthur Schopenhauer
+亚瑟·叔本华 = Arthur Schopenhauer
+阿图尔·叔本华 = Arthur Schopenhauer
+马克斯·韦伯 = Max Weber
+马克思 = Karl Marx
+卡尔·马克思 = Karl Marx
+米切尔·恩德 = Michael Ende
+米歇尔·恩德 = Michael Ende
+帕特里克·聚斯金德 = Patrick Süskind
+海德格尔 = Martin Heidegger
+瓦尔特·本雅明 = Walter Benjamin
+本雅明 = Walter Benjamin
+赫尔曼·黑塞 = Hermann Hesse | 悉达多 = Siddhartha | 德米安 = Demian | 玻璃球游戏 = The Glass Bead Game
+黑塞 = Hermann Hesse
+斯蒂芬·茨威格 = Stefan Zweig | 一个陌生女人的来信 = Letter from an Unknown Woman | 人类群星闪耀时 = Decisive Moments in History
+茨威格 = Stefan Zweig
+弗洛伊德 = Sigmund Freud
+西格蒙德·弗洛伊德 = Sigmund Freud
+阿尔弗雷德·阿德勒 = Alfred Adler
+阿德勒 = Alfred Adler
+彼得·汉德克 = Peter Handke
+托马斯·伯恩哈德 = Thomas Bernhard
+埃尔弗丽德·耶利内克 = Elfriede Jelinek
+罗伯特·穆齐尔 = Robert Musil
+维特根斯坦 = Ludwig Wittgenstein
+里尔克 = Rainer Maria Rilke
+弗兰茨·卡夫卡 = Franz Kafka | 城堡 = The Castle | 审判 = The Trial
+卡夫卡 = Franz Kafka
+米兰·昆德拉 = Milan Kundera | 玩笑 = The Joke | 生活在别处 = Life Is Elsewhere
+博胡米尔·赫拉巴尔 = Bohumil Hrabal | 过于喧嚣的孤独 = Too Loud a Solitude
+赫拉巴尔 = Bohumil Hrabal
+雅罗斯拉夫·哈谢克 = Jaroslav Hašek
+卡雷尔·恰佩克 = Karel Čapek
+奥尔加·托卡尔丘克 = Olga Tokarczuk
+斯坦尼斯瓦夫·莱姆 = Stanisław Lem
+显克维奇 = Henryk Sienkiewicz
+维斯瓦娃·辛波斯卡 = Wisława Szymborska
+辛波斯卡 = Wisława Szymborska
+雷沙德·卡普希钦斯基 = Ryszard Kapuściński
+切斯瓦夫·米沃什 = Czesław Miłosz
+马洛伊·山多尔 = Sándor Márai
+凯尔泰斯·伊姆雷 = Imre Kertész
+克拉斯诺霍尔卡伊·拉斯洛 = László Krasznahorkai
+萨博·玛格达 = Magda Szabó
+裴多菲 = Sándor Petőfi
+列夫·托尔斯泰 = Leo Tolstoy | 安娜·卡列尼娜 = Anna Karenina | 战争与和平 = War and Peace | 复活 = Resurrection | 伊凡·伊里奇之死 = The Death of Ivan Ilyich
+托尔斯泰 = Leo Tolstoy
+陀思妥耶夫斯基 = Fyodor Dostoevsky | 罪与罚 = Crime and Punishment | 白痴 = The Idiot | 白夜 = White Nights | 群魔 = Demons
+费奥多尔·陀思妥耶夫斯基 = Fyodor Dostoevsky
+契诃夫 = Anton Chekhov | 樱桃园 = The Cherry Orchard
+安东·契诃夫 = Anton Chekhov
+屠格涅夫 = Ivan Turgenev
+果戈理 = Nikolai Gogol | 死魂灵 = Dead Souls
+普希金 = Alexander Pushkin
+莱蒙托夫 = Mikhail Lermontov
+高尔基 = Maxim Gorky
+马克西姆·高尔基 = Maxim Gorky
+帕斯捷尔纳克 = Boris Pasternak | 日瓦戈医生 = Doctor Zhivago
+肖洛霍夫 = Mikhail Sholokhov
+索尔仁尼琴 = Aleksandr Solzhenitsyn
+布尔加科夫 = Mikhail Bulgakov | 大师和玛格丽特 = The Master and Margarita
+阿赫玛托娃 = Anna Akhmatova
+茨维塔耶娃 = Marina Tsvetaeva
+伊万·布宁 = Ivan Bunin
+扎米亚京 = Yevgeny Zamyatin
+S.A.阿列克谢耶维奇 = Svetlana Alexievich | 切尔诺贝利的悲鸣 = Voices from Chernobyl | 二手时间 = Secondhand Time
+阿列克谢耶维奇 = Svetlana Alexievich
+斯韦特兰娜·阿列克谢耶维奇 = Svetlana Alexievich
+安德烈·库尔科夫 = Andrey Kurkov
+但丁 = Dante Alighieri | 神曲 = Divine Comedy
+伊塔洛·卡尔维诺 = Italo Calvino | 宇宙奇趣 = Cosmicomics
+卡尔维诺 = Italo Calvino
+翁贝托·埃科 = Umberto Eco
+埃莱娜·费兰特 = Elena Ferrante | 我的天才女友 = My Brilliant Friend | 新名字的故事 = The Story of a New Name | 离开的，留下的 = Those Who Leave and Those Who Stay | 失踪的孩子 = The Story of the Lost Child
+薄伽丘 = Giovanni Boccaccio
+亚米契斯 = Edmondo De Amicis
+埃德蒙多·德·亚米契斯 = Edmondo De Amicis
+卡洛·罗韦利 = Carlo Rovelli | 时间的秩序 = The Order of Time
+普里莫·莱维 = Primo Levi
+阿尔贝托·莫拉维亚 = Alberto Moravia
+路易吉·皮兰德娄 = Luigi Pirandello
+马基雅维利 = Niccolò Machiavelli
+娜塔莉亚·金兹伯格 = Natalia Ginzburg
+迪诺·布扎蒂 = Dino Buzzati
+保罗·乔尔达诺 = Paolo Giordano
+塞万提斯 = Miguel de Cervantes
+米格尔·德·塞万提斯 = Miguel de Cervantes
+费德里科·加西亚·洛尔迦 = Federico García Lorca
+洛尔迦 = Federico García Lorca
+卡洛斯·鲁依斯·萨丰 = Carlos Ruiz Zafón
+哈维尔·马里亚斯 = Javier Marías
+卡米洛·何塞·塞拉 = Camilo José Cela
+若泽·萨拉马戈 = José Saramago | 里斯本围城史 = The History of the Siege of Lisbon
+费尔南多·佩索阿 = Fernando Pessoa | 不安之书 = The Book of Disquiet | 惶然录 = The Book of Disquiet
+佩索阿 = Fernando Pessoa
+亨利克·易卜生 = Henrik Ibsen | 玩偶之家 = A Doll's House
+易卜生 = Henrik Ibsen
+尤·奈斯博 = Jo Nesbø
+约恩·福瑟 = Jon Fosse
+克努特·汉姆生 = Knut Hamsun
+卡尔·奥韦·克瑙斯高 = Karl Ove Knausgård
+乔斯坦·贾德 = Jostein Gaarder
+塞尔玛·拉格洛夫 = Selma Lagerlöf
+弗雷德里克·巴克曼 = Fredrik Backman
+斯蒂格·拉森 = Stieg Larsson
+托马斯·特朗斯特罗姆 = Tomas Tranströmer
+阿斯特丽德·林格伦 = Astrid Lindgren
+尤纳斯·尤纳松 = Jonas Jonasson
+安徒生 = Hans Christian Andersen | 安徒生童话 = Fairy Tales
+汉斯·克里斯蒂安·安徒生 = Hans Christian Andersen
+克尔凯郭尔 = Søren Kierkegaard
+托芙·扬松 = Tove Jansson | 姆咪谷的伙伴们 = Finn Family Moomintroll
+阿托·帕西林纳 = Arto Paasilinna
+阿诺德·英德里达松 = Arnaldur Indriðason
+文森特·梵高 = Vincent van Gogh
+梵高 = Vincent van Gogh
+高罗佩 = Robert van Gulik
+斯宾诺莎 = Baruch Spinoza
+塞斯·诺特博姆 = Cees Nooteboom
+乔治·西默农 = Georges Simenon
+莫里斯·梅特林克 = Maurice Maeterlinck
+阿梅丽·诺冬 = Amélie Nothomb
+埃尔热 = Hergé
+荣格 = Carl Jung
+卡尔·荣格 = Carl Jung
+弗里德里希·迪伦马特 = Friedrich Dürrenmatt
+荷马 = Homer | 伊利亚特 = Iliad | 奥德赛 = Odyssey | 荷马史诗·奥德赛 = Odyssey | 荷马史诗·伊利亚特 = Iliad
+柏拉图 = Plato | 理想国 = Republic
+亚里士多德 = Aristotle
+尼科斯·卡赞扎基斯 = Nikos Kazantzakis
+伊索 = Aesop
+希罗多德 = Herodotus
+伊斯梅尔·卡达莱 = Ismail Kadare
+米洛拉德·帕维奇 = Milorad Pavić
+奥尔罕·帕慕克 = Orhan Pamuk | 我的名字叫红 = My Name Is Red | 雪 = Snow | 纯真博物馆 = The Museum of Innocence | 伊斯坦布尔 = Istanbul
+亚沙尔·凯末尔 = Yaşar Kemal
+阿摩司·奥兹 = Amos Oz
+大卫·格罗斯曼 = David Grossman
+尤瓦尔·赫拉利 = Yuval Noah Harari | 今日简史 = 21 Lessons for the 21st Century
+纪伯伦 = Kahlil Gibran | 先知 = The Prophet
+泰戈尔 = Rabindranath Tagore | 吉檀迦利 = Gitanjali | 飞鸟集 = Stray Birds
+拉宾德拉纳特·泰戈尔 = Rabindranath Tagore
+阿兰达蒂·洛伊 = Arundhati Roy
+克里希那穆提 = Jiddu Krishnamurti
+阿米塔夫·高希 = Amitav Ghosh
+阿拉文德·阿迪加 = Aravind Adiga
+村上春树 = Haruki Murakami | 挪威的森林 = Norwegian Wood | 海边的卡夫卡 = Kafka on the Shore | 且听风吟 = Hear the Wind Sing | 世界尽头与冷酷仙境 = Hard-Boiled Wonderland and the End of the World | 奇鸟行状录 = The Wind-Up Bird Chronicle | 国境以南 太阳以西 = South of the Border, West of the Sun | 舞！舞！舞！ = Dance Dance Dance | 刺杀骑士团长 = Killing Commendatore | 当我谈跑步时我谈些什么 = What I Talk About When I Talk About Running
+东野圭吾 = Keigo Higashino | 白夜行 = Journey Under the Midnight Sun | 嫌疑人X的献身 = The Devotion of Suspect X | 恶意 = Malice | 解忧杂货店 = The Miracles of the Namiya General Store | 圣女的救济 = Salvation of a Saint
+夏目漱石 = Natsume Sōseki | 我是猫 = I Am a Cat | 心 = Kokoro | 三四郎 = Sanshirō | 哥儿 = Botchan
+太宰治 = Osamu Dazai | 人间失格 = No Longer Human | 斜阳 = The Setting Sun
+川端康成 = Yasunari Kawabata | 古都 = The Old Capital | 千只鹤 = Thousand Cranes | 睡美人 = House of the Sleeping Beauties | 山音 = The Sound of the Mountain
+三岛由纪夫 = Yukio Mishima | 潮骚 = The Sound of Waves | 假面的告白 = Confessions of a Mask | 春雪 = Spring Snow
+芥川龙之介 = Ryūnosuke Akutagawa | 罗生门 = Rashōmon
+谷崎润一郎 = Jun'ichirō Tanizaki
+大江健三郎 = Kenzaburō Ōe
+松本清张 = Seichō Matsumoto
+宫部美雪 = Miyuki Miyabe
+凑佳苗 = Kanae Minato
+伊坂幸太郎 = Kōtarō Isaka
+京极夏彦 = Natsuhiko Kyōgoku
+岛田庄司 = Soji Shimada
+绫辻行人 = Yukito Ayatsuji
+江户川乱步 = Edogawa Ranpo
+横沟正史 = Seishi Yokomizo
+安部公房 = Kōbō Abe
+远藤周作 = Shūsaku Endō
+井上靖 = Yasushi Inoue
+司马辽太郎 = Ryōtarō Shiba
+吉本芭娜娜 = Banana Yoshimoto
+川上未映子 = Mieko Kawakami
+青山七惠 = Nanae Aoyama
+村田沙耶香 = Sayaka Murata
+是枝裕和 = Hirokazu Kore-eda
+宫崎骏 = Hayao Miyazaki
+黑柳彻子 = Tetsuko Kuroyanagi
+宫泽贤治 = Kenji Miyazawa
+樋口一叶 = Ichiyō Higuchi
+森鸥外 = Mori Ogai
+小林多喜二 = Takiji Kobayashi
+山崎丰子 = Toyoko Yamasaki
+吉田修一 = Shuichi Yoshida
+三浦紫苑 = Shion Miura
+森见登美彦 = Tomihiko Morimi
+有川浩 = Hiro Arikawa
+角田光代 = Mitsuyo Kakuta
+恩田陆 = Riku Onda
+桐野夏生 = Natsuo Kirino
+乙一 = Otsuichi
+岸见一郎 = Ichiro Kishimi
+稻盛和夫 = Kazuo Inamori
+大前研一 = Kenichi Ohmae
+上野千鹤子 = Chizuko Ueno
+山本文绪 = Fumio Yamamoto
+石田衣良 = Ira Ishida
+米泽穗信 = Honobu Yonezawa
+道尾秀介 = Shūsuke Michio
+中山七里 = Shichiri Nakayama
+鸟山明 = Akira Toriyama
+手冢治虫 = Osamu Tezuka
+高木直子 = Naoko Takagi
+吉竹伸介 = Shinsuke Yoshitake
+三浦展 = Atsushi Miura
+坂口安吾 = Ango Sakaguchi
+永井荷风 = Kafū Nagai
+清少纳言 = Sei Shōnagon
+紫式部 = Murasaki Shikibu
+松尾芭蕉 = Matsuo Bashō
+小川洋子 = Yoko Ogawa
+小川糸 = Ito Ogawa
+山下英子 = Hideko Yamashita
+佐野洋子 = Yoko Sano
+星野道夫 = Michio Hoshino
+韩江 = Han Kang | 少年来了 = Human Acts
+赵南柱 = Cho Nam-joo
+金英夏 = Kim Young-ha
+金爱烂 = Kim Ae-ran
+孔枝泳 = Gong Ji-young
+申京淑 = Shin Kyung-sook
+金草叶 = Kim Cho-yeop
+千明官 = Cheon Myeong-kwan
+郑宝拉 = Bora Chung
+李沧东 = Lee Chang-dong
+金息 = Kim Soom
+崔恩荣 = Choi Eun-young
+阮日映 = Nguyễn Nhật Ánh
+阮攸 = Nguyễn Du
+保宁 = Bao Ninh
+普拉姆迪亚·阿南达·杜尔 = Pramoedya Ananta Toer
+黎紫书 = Li Zi Shu
+黄锦树 = Ng Kim Chew
+尤今 = You Jin
+加西亚·马尔克斯 = Gabriel García Márquez | 活着为了讲述 = Living to Tell the Tale | 枯枝败叶 = Leaf Storm | 苦妓回忆录 = Memories of My Melancholy Whores
+加夫列尔·加西亚·马尔克斯 = Gabriel García Márquez
+马尔克斯 = Gabriel García Márquez
+胡安·加夫列尔·巴斯克斯 = Juan Gabriel Vásquez
+马里奥·巴尔加斯·略萨 = Mario Vargas Llosa | 绿房子 = The Green House | 胡利娅姨妈与作家 = Aunt Julia and the Scriptwriter | 世界末日之战 = The War of the End of the World | 坏女孩的恶作剧 = The Bad Girl
+巴尔加斯·略萨 = Mario Vargas Llosa
+略萨 = Mario Vargas Llosa
+塞萨尔·巴列霍 = César Vallejo
+豪尔赫·路易斯·博尔赫斯 = Jorge Luis Borges | 阿莱夫 = The Aleph | 布罗迪报告 = Brodie's Report | 虚构集 = Ficciones
+博尔赫斯 = Jorge Luis Borges
+胡里奥·科塔萨尔 = Julio Cortázar | 跳房子 = Hopscotch
+科塔萨尔 = Julio Cortázar
+埃内斯托·萨瓦托 = Ernesto Sabato
+阿道夫·比奥伊·卡萨雷斯 = Adolfo Bioy Casares
+曼努埃尔·普伊格 = Manuel Puig
+萨曼塔·施维伯林 = Samanta Schweblin
+玛丽安娜·恩里克斯 = Mariana Enriquez
+巴勃罗·聂鲁达 = Pablo Neruda | 二十首情诗和一首绝望的歌 = Twenty Love Poems and a Song of Despair | 我坦言我曾历尽沧桑 = Memoirs
+聂鲁达 = Pablo Neruda
+罗贝托·波拉尼奥 = Roberto Bolaño
+波拉尼奥 = Roberto Bolaño
+伊莎贝尔·阿连德 = Isabel Allende
+亚历杭德罗·桑布拉 = Alejandro Zambra
+何塞·多诺索 = José Donoso
+加夫列拉·米斯特拉尔 = Gabriela Mistral
+保罗·柯艾略 = Paulo Coelho | 朝圣 = The Pilgrimage
+若热·亚马多 = Jorge Amado
+克拉丽丝·李斯佩克朵 = Clarice Lispector
+马查多·德·阿西斯 = Machado de Assis
+爱德华多·加莱亚诺 = Eduardo Galeano
+马里奥·贝内德蒂 = Mario Benedetti
+胡安·卡洛斯·奥内蒂 = Juan Carlos Onetti
+奥拉西奥·基罗加 = Horacio Quiroga
+胡安·鲁尔福 = Juan Rulfo | 燃烧的原野 = The Plain in Flames
+卡洛斯·富恩特斯 = Carlos Fuentes
+奥克塔维奥·帕斯 = Octavio Paz
+劳拉·埃斯基韦尔 = Laura Esquivel
+瓦莱里娅·路易塞利 = Valeria Luiselli
+米格尔·安赫尔·阿斯图里亚斯 = Miguel Ángel Asturias | 总统先生 = Mr. President
+阿莱霍·卡彭铁尔 = Alejo Carpentier
+莱昂纳多·帕杜拉 = Leonardo Padura
+爱丽丝·门罗 = Alice Munro | 亲爱的生活 = Dear Life
+艾丽丝·门罗 = Alice Munro
+玛格丽特·阿特伍德 = Margaret Atwood | 使女的故事 = The Handmaid's Tale
+扬·马特尔 = Yann Martel
+J.M.库切 = J. M. Coetzee | 耻 = Disgrace | 等待野蛮人 = Waiting for the Barbarians
+库切 = J. M. Coetzee
+纳丁·戈迪默 = Nadine Gordimer
+达蒙·加尔古特 = Damon Galgut
+钦努阿·阿契贝 = Chinua Achebe | 瓦解 = Things Fall Apart
+沃莱·索因卡 = Wole Soyinka
+奇玛曼达·恩戈兹·阿迪契 = Chimamanda Ngozi Adichie
+恩古吉·瓦·提安哥 = Ngũgĩ wa Thiong'o
+阿卜杜勒拉扎克·古尔纳 = Abdulrazak Gurnah
+纳吉布·马哈福兹 = Naguib Mahfouz | 宫间街 = Palace Walk | 宫女街 = Palace Walk | 思宫街 = Palace of Desire | 甘露街 = Sugar Street
+塔依卜·萨利赫 = Tayeb Salih | 移居北方的时节 = Season of Migration to the North
+卡梅尔·达乌德 = Kamel Daoud
+纳鲁丁·法拉赫 = Nuruddin Farah
+米亚·科托 = Mia Couto
+考琳·麦卡洛 = Colleen McCullough
+帕特里克·怀特 = Patrick White
+理查德·弗兰纳根 = Richard Flanagan
+马库斯·苏萨克 = Markus Zusak
+蒂姆·温顿 = Tim Winton
+彼得·凯里 = Peter Carey
+凯瑟琳·曼斯菲尔德 = Katherine Mansfield
+埃莉诺·卡顿 = Eleanor Catton
+周浩晖 = Zhou Haohui | 暗黑者 = Death Notice
+查尔斯·达尔文 = Charles Darwin | 物种起源 = On the Origin of Species
+贝蒂·史密斯 = Betty Smith | 布鲁克林有棵树 = A Tree Grows in Brooklyn
+勒庞 = Gustave Le Bon
+索福克勒斯 = Sophocles | 俄狄浦斯王 = Oedipus Rex
+卡勒德·胡赛尼 = Khaled Hosseini | 追风筝的人 = The Kite Runner | 灿烂千阳 = A Thousand Splendid Suns | 群山回唱 = And the Mountains Echoed

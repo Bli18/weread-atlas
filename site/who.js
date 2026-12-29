@@ -1,4 +1,5 @@
-// Where authors come from when the bundled list (authors.txt) does not know: asked on Wikidata, by name only
+// What the bundled lists (authors.txt, names.txt) do not know is asked on Wikidata: where authors come from, by name,
+// and the English names of authors and books, by title and author
 window.Who = (() => {
   const first = (a) =>
       a
@@ -21,11 +22,12 @@ window.Who = (() => {
   // People who write, or wrote something Wikidata knows. c = citizenship, b = country of birthplace, r = province of birthplace, a = of ancestral home
   const ask = (
     names,
-  ) => `SELECT ?n ?p (SAMPLE(?s) AS ?k) (SAMPLE(?wr) AS ?w) (GROUP_CONCAT(DISTINCT ?ci) AS ?c) (GROUP_CONCAT(DISTINCT ?bi) AS ?b) (GROUP_CONCAT(DISTINCT ?ri) AS ?r) (GROUP_CONCAT(DISTINCT ?ai) AS ?a) WHERE {
+  ) => `SELECT ?n ?p (SAMPLE(?s) AS ?k) (SAMPLE(?en) AS ?e) (SAMPLE(?wr) AS ?w) (GROUP_CONCAT(DISTINCT ?ci) AS ?c) (GROUP_CONCAT(DISTINCT ?bi) AS ?b) (GROUP_CONCAT(DISTINCT ?ri) AS ?r) (GROUP_CONCAT(DISTINCT ?ai) AS ?a) WHERE {
 VALUES ?n { ${names} }
 ?p rdfs:label|skos:altLabel ?n; wdt:P31 wd:Q5; wikibase:sitelinks ?s.
 BIND(EXISTS { ?p wdt:P106/wdt:P279* wd:Q36180 } AS ?wr)
 FILTER(?wr || EXISTS { ?x wdt:P50 ?p } || EXISTS { ?p wdt:P800 ?y })
+OPTIONAL { ?p rdfs:label ?en. FILTER(LANG(?en) = "en") }
 OPTIONAL { ?p wdt:P27/wdt:P297 ?ci }
 OPTIONAL { ?p wdt:P19/wdt:P17/wdt:P297 ?bi }
 OPTIONAL { ?p wdt:P19/wdt:P131*/wdt:P300 ?ri. FILTER(STRSTARTS(?ri, "CN-")) }
@@ -41,7 +43,7 @@ OPTIONAL { ?p wdt:P66/wdt:P131*/wdt:P300 ?ai. FILTER(STRSTARTS(?ai, "CN-")) }
     return [ISO[b.find((v) => c.includes(v)) || c[0] || b[0]] || '', ''];
   };
   // Several people share a name: writers first, then Chinese people for a name without a dot, then the best known
-  const read = (rows) => {
+  const pick = (rows) => {
     const best = {};
     for (const x of rows) {
       const k = key(x.n.value),
@@ -49,26 +51,60 @@ OPTIONAL { ?p wdt:P66/wdt:P131*/wdt:P300 ?ai. FILTER(STRSTARTS(?ai, "CN-")) }
         i = best[k] ? score.findIndex((v, j) => v !== best[k].score[j]) : 0;
       if (i >= 0 && (!best[k] || score[i] > best[k].score[i])) best[k] = { score, x };
     }
-    return Object.fromEntries(
-      Object.entries(best)
-        .map(([k, v]) => [k, place(v.x)])
+    return Object.entries(best).map(([k, v]) => [k, v.x]);
+  };
+  const read = (rows) =>
+    Object.fromEntries(
+      pick(rows)
+        .map(([k, x]) => [k, place(x)])
         .filter(([, v]) => v[0]),
     );
-  };
-  const find = async (authors) => {
-    const names = [...new Set(authors.flatMap((a) => [first(a), key(a)]))].flatMap((n) =>
-      (/[\u4e00-\u9fff]/.test(n) ? ['zh', 'zh-cn', 'zh-hans'] : ['en', 'mul']).map((l) => JSON.stringify(n) + '@' + l),
+  const tags = (l) =>
+      [...new Set(l)]
+        .flatMap((n) => (han.test(n) ? ['zh', 'zh-cn', 'zh-hans'] : ['en', 'mul']).map((l) => JSON.stringify(n) + '@' + l))
+        .join(' '),
+    both = (authors) => tags(authors.flatMap((a) => [first(a), key(a)]));
+  const find = async (authors) => read(await run(ask(both(authors))));
+  // English names. Two books can share a title, so a book counts only if one of its author's names fits too
+  const han = /[\u4e00-\u9fff]/,
+    good = (x) => (x && !han.test(x.value) && x.value.length <= 120 ? x.value : ''),
+    base = (t) => t.split(/[（(：:]/)[0].trim(),
+    askBooks = (titles) => `SELECT ?n ?x (SAMPLE(?s) AS ?k) (SAMPLE(?en) AS ?e) (GROUP_CONCAT(DISTINCT ?w; separator="|") AS ?a) WHERE {
+VALUES ?n { ${titles} }
+?x rdfs:label|skos:altLabel ?n; wdt:P50 ?p; wikibase:sitelinks ?s; rdfs:label ?en. FILTER(LANG(?en) = "en")
+?p rdfs:label|skos:altLabel ?w. FILTER(LANG(?w) IN ("zh", "zh-cn", "zh-hans", "en"))
+} GROUP BY ?n ?x`;
+  const readNames = (rows) =>
+    Object.fromEntries(
+      pick(rows)
+        .map(([k, x]) => [k, good(x.e)])
+        .filter(([, v]) => v),
     );
+  // books: { i, t, a, ae }. Gives { i: English title }
+  const readBooks = (rows, books) => {
+    const got = {};
+    for (const b of books) {
+      const hit = rows
+          .filter((x) => x.n.value === base(b.t) && good(x.e) && x.a.value.split('|').some((w) => w === b.ae || key(w) === key(b.a)))
+          .sort((x, y) => y.k.value - x.k.value)[0],
+        vol = b.t.match(/（(\d+)）/);
+      if (hit) got[b.i] = hit.e.value + (vol ? ' ' + vol[1] : '');
+    }
+    return got;
+  };
+  const names = async (authors) => readNames(await run(ask(both(authors)))),
+    titles = async (books) => readBooks(await run(askBooks(tags(books.map((b) => base(b.t))))), books);
+  const run = async (query) => {
     const r = await fetch('https://query.wikidata.org/sparql', {
       method: 'POST',
       headers: { Accept: 'application/sparql-results+json' },
-      body: new URLSearchParams({ query: ask(names.join(' ')) }),
+      body: new URLSearchParams({ query }),
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
       signal: AbortSignal.timeout(45000),
     });
     if (!r.ok) throw Error('Wikidata ' + r.status);
-    return read((await r.json()).results.bindings);
+    return (await r.json()).results.bindings;
   };
-  return { key, read, find };
+  return { first, key, read, find, readNames, names, readBooks, titles };
 })();
