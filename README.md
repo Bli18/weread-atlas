@@ -84,7 +84,8 @@ No git? Use **Code → Download ZIP** on this page.
 - **Stamps** — one entry stamp per country, dated the day you finished your first book from there.
 - **Calendar and hours** — every day of the year, hours by month and by year.
 - **On this day** — what you read and wrote on the same date in earlier years.
-- **Characters read** — the length of the books you finished, year by year.
+- **Characters read** — the length of the books you finished, year by year, with the longest ones and how many
+  characters you read a minute.
 - **Finished books** — every cover the same size; the more bookmarks on top, the more highlights and thoughts.
 - **Highlights and thoughts** — pick which ones to show.
 - **From opened to finished** — a timeline for books that took more than a year.

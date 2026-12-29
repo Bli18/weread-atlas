@@ -166,6 +166,7 @@ def fetch(key, say, opener=urllib.request.urlopen, sleep=time.sleep):
             elif is_web(shelf[i]) and noweb:
                 continue
             want(1 if new else 5, -int(y), i, 'detail', '/book/readinfo', 0, bookId=i)
+            want(3 if new else 6, most, i, 'words', '/book/chapterinfo', 0, bookId=i)
             if nb.get('reviewCount'):
                 want(3 if new else 6, most, i, 'thoughts', '/review/list/mine', nb['reviewCount'], bookid=i, count=100)   # shortcut: only the first 100 thoughts per book, add paging if someone writes more
             if nb.get('noteCount'):
@@ -198,7 +199,10 @@ def fetch(key, say, opener=urllib.request.urlopen, sleep=time.sleep):
             if part == 'year':
                 annual(*api)
             else:
-                one[i][part] = {'stamp': stamp, 'data': call(api, **p)}
+                r = call(api, **p)
+                if part == 'words':      # only the total is kept; the chapter list of a long novel is 250 KB
+                    r = {'n': sum(int(c.get('wordCount') or 0) for c in r.get('chapters') or [])}
+                one[i][part] = {'stamp': stamp, 'data': r}
                 save(B / f'{i}.json', one[i])
             bad = False
         except Stop as e:
@@ -434,7 +438,7 @@ def build(sprite=False, share=False):
         off = lambda x: (dt.date.fromisoformat(x) - dt.date.fromisoformat(s)).days
         hl = [x for x in sorted(part(i, 'highlights').get('updated') or [], key=lambda x: (x.get('chapterIdx', 0), int((x.get('range') or '0').split('-')[0]))) if (x.get('markText') or '').strip()]
         e = dict(i=i, t=title(b['title']), a=a, an=re.split(r'[；;]|(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])', a)[0], ak=norm(a), g=g, p=p, d=fd, s=s, n=n.get('noteCount', 0), r=n.get('reviewCount', 0),
-                 l=link(b), m=round((r.get('readingTime') or d.get('totalReadingTime') or 0) / 60), q=r.get('totalReadDay') or 0, w=w, c=tag(b), **mark(b),
+                 l=link(b), m=round((r.get('readingTime') or d.get('totalReadingTime') or 0) / 60), q=r.get('totalReadDay') or 0, z=part(i, 'words').get('n'), w=w, c=tag(b), **mark(b),
                  ds=sorted({off(day(x['readDate'])) for x in d.get('data') or []}) if s else [],      # days it was read, counted from the day it was opened
                  hl=[cut(x['markText']) for x in hl], hd=[day(x.get('createTime')) for x in hl],
                  th=[dict(q=cut(x['review'].get('abstract')), c=(x['review'].get('content') or '').strip(), d=day(x['review']['createTime']))

@@ -38,6 +38,8 @@ def fake(req, timeout=0):
                  readStat=[dict(stat='笔记', counts='3条')], preferCategory=[], shareInfo=dict(finishReadingBookIds=[b['bookId'] for b in BOOKS[:60]] if y == YEAR else [], finishReadingWordCount=123456))
     elif a == '/book/readinfo':
         r = dict(finishedDate=NOW, readingTime=600, totalReadDay=1, readDetail=dict(beginReadingDate=NOW - 86400, data=[dict(readDate=NOW, readTime=600)]))
+    elif a == '/book/chapterinfo':
+        r = dict(chapters=[dict(title='一', wordCount=1200), dict(title='二', wordCount=800), dict(title='图')])
     elif a == '/book/getprogress':
         r = dict(book=dict(progress=50))
     elif a == '/review/list/mine':
@@ -58,7 +60,7 @@ assert not [o for o in seen[:first] if o.get('msg', '').startswith('正在取 ')
 assert seen[-1]['steps'][0] == [1, 1] and all(a <= b for a, b in filter(None, seen[-1]['steps'])) and sum(b - a for a, b in filter(None, seen[-1]['steps'])) == left, seen[-1]
 part = [c for c in calls if c['api_name'] == '/book/readinfo']
 calls.clear()
-assert go() == 0, 'the second run should finish the job'
+assert go() and not go(), 'the third run should finish the job'
 assert not {c['bookId'] for c in calls if c['api_name'] == '/book/readinfo'} & {c['bookId'] for c in part}, 'nothing is fetched twice'
 calls.clear(); go()
 assert len(calls) == 4, ('with no changes only the shelf, notebooks and overview are fetched', len(calls))
@@ -100,6 +102,7 @@ assert [e['i'] for e in fin if e.get('sec')] == ['5'] and all(e['ds'] == [1] for
 assert '没人认识的作者' in (w.D / 'authors.csv').read_text(encoding='utf-8-sig')
 js = (w.D / 'data.js').read_text(encoding='utf-8')
 assert '"w":123456' in js, 'the words read in a year reach the page'
+assert all(e['z'] == 2000 for e in own) and all('chapters' not in f.read_text(encoding='utf-8') for f in w.B.glob('*.json')), 'of the chapters only the total is kept'
 assert '<script' not in js and 'wrk-' not in js
 assert w.norm('J.K. 罗琳') == w.norm('J.K.罗琳') and w.norm('【英】奥利弗·萨克斯著') == '奥利弗·萨克斯'
 
@@ -173,6 +176,12 @@ assert hit('/api/text', J('标题', '{本数|book|books} finished', 'en'), Origi
 assert (w.COPY / 'en.txt').read_text(encoding='utf-8') == SRC.replace('{年} 年', '{本数|book|books} finished') and (w.COPY / 'zh.txt').read_text(encoding='utf-8') == SRC
 assert '{本数|book|books} finished' in hit('/text.js')[1].decode()
 s.shutdown()
+
+# Two sections must not style the same class: a whole rule written twice at the top level means a name was reused
+flat = re.sub(r'/\*.*?\*/|@[^{;]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', (SITE / 'style.css').read_text(encoding='utf-8'), flags=re.S)
+rules = [' '.join(r.split()) for r in re.findall(r'([^{}]+)\{[^{}]*\}', flat)]
+twice = {r for r in rules if rules.count(r) > 1}
+assert len(rules) > 200 and not twice, f'styled twice: {twice}'
 
 # The two languages match: same keys, same placeholders, everything the code asks for exists, text.js is up to date
 w.COPY = w.ROOT / 'copy'

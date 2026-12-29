@@ -239,6 +239,7 @@ def make(D):
                 detail=dict(data=dict(finishedDate=at(end) if pct == 100 else 0, readingTime=sum(read.values()) * 60, totalReadDay=len(days),
                                       readDetail=dict(beginReadingDate=at(days[0]), lastReadingDate=at(days[-1]), data=[dict(readDate=at(d, 0), readTime=read[d] * 60) for d in days]))),
                 progress=dict(data=dict(book=dict(progress=pct))),
+                words=dict(data=dict(n=sum(read.values()) * (330 + len(books) * 97 % 400))),
                 highlights=dict(data=dict(updated=[dict(markText=q, chapterIdx=k, range='1-2', createTime=when(k * 7 + 3)) for k, q in enumerate(quotes)])),
                 thoughts=dict(data=dict(reviews=[dict(review=dict(content=t, abstract=quotes[k] if k < len(quotes) else '', createTime=when(k * 5 + 2))) for k, t in enumerate(thoughts)]))))
             for d in days:
@@ -272,18 +273,19 @@ def make(D):
     top = {b['bookId']: b['category'].split('-')[0] for b in books}
     for y in YEARS:
         mine = {d: m for d, m in total.items() if d.year == y}
-        cats = {}
+        cats, length = {}, 0
         for i in done[y]:
-            m = json.loads((D / 'books' / f'{i}.json').read_text(encoding='utf-8'))['detail']['data']['readingTime']
+            b = json.loads((D / 'books' / f'{i}.json').read_text(encoding='utf-8'))
+            length += b['words']['data']['n']
             c = cats.setdefault(top[i], [0, 0])
-            c[0] += m
+            c[0] += b['detail']['data']['readingTime']
             c[1] += 1
         note = sum(x['noteCount'] + x['reviewCount'] for x in notes if x['bookId'] in done[y])
         years[y] = dict(fetched=min(f'{y}-12-31', LAST.isoformat()), totalReadTime=sum(mine.values()) * 60, readDays=len(mine), dayAverageReadTime=sum(mine.values()) * 60 // 365,
                         readTimes={at(dt.date(y, m, 1), 0): sum(v for d, v in mine.items() if d.month == m) * 60 for m in range(1, 13)},
                         dailyReadTimes={at(d, 0): m * 60 for d, m in mine.items()}, readStat=[dict(stat='笔记', counts=f'{note}条')],
                         preferCategory=[dict(categoryTitle=c, parentCategoryTitle=c, readingTime=v[0], readingCount=v[1]) for c, v in cats.items()],
-                        shareInfo=dict(finishReadingBookIds=done[y], finishReadingWordCount=sum(v[0] for v in cats.values()) * 8))
+                        shareInfo=dict(finishReadingBookIds=done[y], finishReadingWordCount=length))
     dump(D / 'shelf.json', dict(books=books))
     dump(D / 'notebooks.json', dict(books=notes))
     dump(D / 'years.json', years)

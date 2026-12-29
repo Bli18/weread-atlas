@@ -133,6 +133,7 @@
         if (!shelf.has(i)) want(now ? 1 : 5, -9999, i, 'info', '/book/info', 0, { bookId: i });
         else if (isWeb(shelf.get(i)) && !set.web) continue;
         want(now ? 1 : 5, -y, i, 'detail', '/book/readinfo', 0, { bookId: i });
+        want(now ? 3 : 6, most, i, 'words', '/book/chapterinfo', 0, { bookId: i });
         if (nb.reviewCount) want(now ? 3 : 6, most, i, 'thoughts', '/review/list/mine', nb.reviewCount, { bookid: i, count: 100 }); // shortcut: only the first 100 thoughts per book, add paging if someone writes more
         if (nb.noteCount) want(now ? 3 : 6, most, i, 'highlights', '/book/bookmarklist', nb.noteCount, { bookId: i });
       }
@@ -162,7 +163,9 @@
       try {
         if (j.year) await annual(j.year);
         else {
-          one[j.i] = { ...one[j.i], [j.part]: { stamp: j.stamp, data: await call(j.api, j.p) } };
+          let r = await call(j.api, j.p);
+          if (j.part === 'words') r = { n: (r.chapters || []).reduce((s, c) => s + (+c.wordCount || 0), 0) }; // only the total is kept; the chapter list of a long novel is 250 KB
+          one[j.i] = { ...one[j.i], [j.part]: { stamp: j.stamp, data: r } };
           await save('one:' + j.i, one[j.i]);
         }
         bad = false;

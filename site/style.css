@@ -684,6 +684,8 @@ figcaption {
   grid-template-columns: repeat(auto-fill, minmax(var(--w, 168px), 1fr));
   gap: 22px 18px;
   margin-top: 28px;
+  grid-auto-flow: dense;
+  align-items: start;
 }
 .stamps button,
 .album span {
@@ -700,10 +702,6 @@ figcaption {
 .stamps.pv {
   --w: 128px;
   margin-top: 0;
-}
-.stamps {
-  grid-auto-flow: dense;
-  align-items: start;
 }
 .stamps .cn {
   display: grid;
@@ -846,6 +844,44 @@ figcaption {
   font-weight: 600;
   letter-spacing: -0.02em;
   white-space: nowrap;
+}
+.pace {
+  margin-top: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.pace > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  min-height: 52px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.pace b {
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.pace p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 767px) {
+  .pace > div {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .pace button {
+    --cw: 50px;
+  }
+}
+.pace button {
+  width: var(--cw, 56px);
+  border: 0;
+  padding: 0;
+  background: none;
+  min-height: 0;
 }
 .wn small {
   font-size: 20px;
@@ -1027,6 +1063,7 @@ th {
 }
 .wall button:hover .cv,
 .mini button:hover .cv,
+.pace button:hover .cv,
 .covers button:hover .cv {
   outline: 2px solid var(--ink);
   outline-offset: 2px;

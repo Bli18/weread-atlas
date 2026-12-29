@@ -8,6 +8,7 @@ const CALLS = {
   '/readdata/detail': ['mode', 'baseTime'],
   '/book/info': ['bookId'],
   '/book/readinfo': ['bookId'],
+  '/book/chapterinfo': ['bookId'],
   '/book/getprogress': ['bookId'],
   '/review/list/mine': ['bookid', 'count'],
   '/book/bookmarklist': ['bookId'],

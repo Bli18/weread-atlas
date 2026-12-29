@@ -99,8 +99,15 @@
 
 [Length]
 字数标题 = Characters read
-字数说明 = The total from WeRead, web novels included.
+字数说明 = The total from WeRead, with web novels and without books you imported.
+字数去网文 = Web novels and books in English are not included.
 万字 = million characters
+最厚标题 = Longest books
+最厚说明 = Books in English are not included.
+速度标题 = Characters per minute
+速度说明（可用 {字数}） = {字数} on average, comics not included.
+以上（可用 {n}） = {n}+
+英文书 = Books in English, letters per minute
 
 [Finished books]
 读完标题（可用 {本数}） = {本数|book|books} finished
@@ -188,6 +195,8 @@
 开始 = Started
 花了 = Time spent
 读了 = Read on
+字数 = Length
+每分钟 = Per minute
 作者国籍 = Author from
 读到 = Read to
 笔记 = Notes
@@ -304,6 +313,8 @@
 几分钟（可用 {n}） = {n} min
 几秒（可用 {n}） = {n} s
 几条（可用 {n}） = {n|note|notes}
+几字（可用 {n}） = {n} characters
+几字母（可用 {n}） = {n} letters
 几条划线（可用 {n}） = {n|highlight|highlights}
 几条想法（可用 {n}） = {n|thought|thoughts}
 从到（可用 {从} {到}） = {从} to {到}
@@ -328,15 +339,16 @@
 正在取 info = Fetching titles
 正在取 detail = Fetching reading dates
 正在取 progress = Fetching progress
+正在取 words = Fetching book lengths
 正在取 thoughts = Fetching thoughts
 正在取 highlights = Fetching highlights
 步骤 1（可用 {年}） = Shelf and reading time for {年}
 步骤 2（可用 {年}） = Dates of books finished in {年}
 步骤 3 = Reading time and books of earlier years
-步骤 4（可用 {年}） = Thoughts and highlights from {年}
+步骤 4（可用 {年}） = Thoughts, highlights and book lengths for {年}
 步骤 5（可用 {年}） = Books being read in {年}
 步骤 6 = Dates of books finished in earlier years
-步骤 7 = Earlier thoughts, highlights and progress
+步骤 7 = Earlier thoughts, highlights, book lengths and progress
 取好了 = Done
 取数顺序 = Fetched in this order; you can start looking once the first item is done.
 详情 = Details

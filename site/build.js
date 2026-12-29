@@ -116,6 +116,7 @@ const Build = (() => {
         l: link(b),
         m: even((r.readingTime || d.totalReadingTime || 0) / 60),
         q: r.totalReadDay || 0,
+        z: part(i, 'words').n ?? null,
         w: (d.data || [])
           .filter((x) => inYear(day(x.readDate)))
           .map((x) => [span(`${y}-01-01`, day(x.readDate)) + 1, even(x.readTime / 60)]),

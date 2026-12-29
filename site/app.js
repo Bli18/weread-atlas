@@ -162,6 +162,8 @@ if (window.WR && Object.keys(WR).length) {
       b.d && b.pg == null && ['读完', full(b.d)],
       b.m && ['花了', hm(b.m)],
       b.q && ['读了', of('几天', b.q)],
+      b.z && !comic(b) && ['字数', chars(b, b.z)],
+      pace(b) && ['每分钟', chars(b, pace(b))],
       b.g && ['作者国籍', place(b)],
       b.pg != null && b.st !== 3 && ['读到', b.pg + '%'],
       b.n && ['笔记', comma(of('几条划线', b.n), b.r && of('几条想法', b.r))],
@@ -208,6 +210,10 @@ if (window.WR && Object.keys(WR).length) {
     const x = Math.max(...a.map((r) => r.v), 1),
       o = a.map((r) => r.v).sort((p, q) => p - q);
     return `<div class="cols">${a.map((r) => `<div tabindex="0" ${tip(r.t ?? of('几小时', r.v), r.l)}><em>${r.s ?? (r.v >= 1 ? Math.round(r.v) : '')}</em><b style="height:${(r.v / x) * 88}%;background:var(--g${r.g ?? Math.floor((o.indexOf(r.v) * 3) / o.length)})"></b></div>`).join('')}</div><div class="ax">${a.map((r) => `<span>${r.x}<small>${!r.f ? '' : en() && a.length > 6 ? r.f : of('几本', r.f)}</small></span>`).join('')}</div>`;
+  };
+  const bar = (a, c) => {
+    const x = Math.max(...a.map((r) => r.v), 1);
+    return `<div class="rows">${a.map((r) => `<${r.i ? `button data-b="${r.i}"` : 'div'} class="row${c ? '' : ' nc'}">${c ? cv(r.b) : ''}<span><span class="n">${E(r.n)}</span><span class="br" style="width:${(r.v / x) * 100}%"></span></span><span class="v">${r.s}</span></${r.i ? 'button' : 'div'}>`).join('')}</div>`;
   };
   const sec = (id, cls, h, sub, body) =>
     `<section id="${id}" class="${cls}"><div class="in"><h2>${h}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</div></section>`;
@@ -604,9 +610,21 @@ if (window.WR && Object.keys(WR).length) {
   Atlas.onPaint((g, p) =>
     document.querySelectorAll('[data-st]').forEach((b) => b.toggleAttribute('data-off', !(b.dataset.st === 'g' ? g : p)[b.dataset.n])),
   );
-  // Length of the finished books. WeRead gives one total a year; it counts letters in English books
+  // Length and pace. WeRead counts the letters of an English book, so those are kept apart.
+  // shortcut: comics are known by WeRead's category or by under 100 characters a minute; a flag set by hand if that ever misses one
+  const latin = (b) => /[a-z]/i.test(b.t) && !/[\u3040-\u9fff]/.test(b.t),
+    comic = (b) => b.c === '漫画' || (b.m && b.z / b.m < 100),
+    pace = (b) => (b.z && b.m >= 30 && !comic(b) ? Math.round(b.z / b.m) : 0),
+    chars = (b, n) =>
+      of(latin(b) ? '几字母' : '几字', n < 1e4 ? N(n) : en() ? N(Math.round(n / 1e3) * 1e3) : +(n / 1e4).toFixed(1) + ' 万').replace(
+        '万 ',
+        '万',
+      );
+  // WeRead's own yearly totals include web novels and leave out books the reader imported.
+  // Once every finished book has its length, add those up instead
   const wordSec = (y) => {
-    const L = YEARS.filter((r) => r.w),
+    const own = ys.every((k) => WR[k].fin.every((b) => b.z != null)),
+      L = YEARS.map((r) => (own ? { ...r, w: WR[r.y].fin.reduce((s, b) => s + (latin(b) ? 0 : b.z), 0) } : r)),
       n = L.reduce((s, r) => s + (y === 'all' || r.y === y ? r.w : 0), 0),
       big = (n, d) => {
         const x = n / (en() ? 1e6 : 1e4);
@@ -617,9 +635,54 @@ if (window.WR && Object.keys(WR).length) {
       'words',
       'pale',
       X('字数标题'),
-      X('字数说明'),
+      X(!own ? '字数说明' : S.web ? '最厚说明' : '字数去网文'),
       `<div class="wd"><b class="wn">${big(n, 2)}<small>${X('万字')}</small></b>${L.length > 1 ? `<div>${cols(L.map((r) => ({ v: r.w, l: r.y, x: r.y, s: big(r.w, 1), t: `${big(r.w, 2)} ${txt('万字')}`, g: y === 'all' ? null : r.y === y ? 2 : 0 })))}</div>` : ''}</div>`,
     );
+  };
+  const paceSecs = (fin) => {
+    if (fin.filter((b) => b.z == null).length > fin.length / 10) return []; // still being fetched
+    const long = fin
+        .filter((b) => b.z && !comic(b) && !latin(b))
+        .sort((a, b) => b.z - a.z)
+        .slice(0, 6),
+      R = fin.filter(pace).sort((a, b) => pace(a) - pace(b)),
+      zh = R.filter((b) => !latin(b)),
+      sum = (k) => zh.reduce((s, b) => s + b[k], 0);
+    // One row for every 100 characters a minute, empty ones too; everything from 1000 up shares the last
+    const steps = (l) => {
+      const at = (b) => Math.min(10, Math.floor(pace(b) / 100)),
+        lo = at(l[0]);
+      return `<div class="pace">${Array.from({ length: at(l.at(-1)) - lo + 1 }, (_, i) => lo + i)
+        .map(
+          (i) =>
+            `<div><b>${i > 9 ? X('以上', { n: N(1000) }) : `${i * 100}–${i * 100 + 100}`}</b><p>${l
+              .filter((b) => at(b) === i)
+              .map((b) => `<button data-b="${b.i}" aria-label="${E(b.t)}" ${tip(chars(b, pace(b)), b.t)}>${cv(b)}</button>`)
+              .join('')}</p></div>`,
+        )
+        .join('')}</div>`;
+    };
+    return [
+      long.length > 2 &&
+        sec(
+          'thick',
+          '',
+          X('最厚标题'),
+          fin.some(latin) && X('最厚说明'),
+          `<div class="one">${bar(
+            long.map((b) => ({ b, i: b.i, n: b.t, v: b.z, s: chars(b, b.z) })),
+            1,
+          )}</div>`,
+        ),
+      zh.length > 2 &&
+        sec(
+          'speed',
+          'pale',
+          X('速度标题'),
+          X('速度说明', { 字数: N(Math.round(sum('z') / sum('m'))) }),
+          steps(zh) + (R.length > zh.length ? `<h3 class="fy">${X('英文书')}</h3>${steps(R.filter(latin))}` : ''),
+        ),
+    ].filter(Boolean);
   };
   const books = (W, fin) => {
     const y = W.year,
@@ -627,7 +690,7 @@ if (window.WR && Object.keys(WR).length) {
     if (!fin.length) return out;
     const many = y === 'all';
     const grp = many ? ys.map((k) => [k, fin.filter((b) => b.y === k)]) : [['', fin]];
-    out.push(chap('what', '第三章'), wordSec(y));
+    out.push(chap('what', '第三章'), wordSec(y), ...paceSecs(fin));
     out.push(
       sec(
         'fin',
@@ -693,10 +756,6 @@ if (window.WR && Object.keys(WR).length) {
         );
       }
     }
-    const bar = (a, c) => {
-      const x = Math.max(...a.map((r) => r.v), 1);
-      return `<div class="rows">${a.map((r) => `<${r.i ? `button data-b="${r.i}"` : 'div'} class="row${c ? '' : ' nc'}">${c ? cv(r.b) : ''}<span><span class="n">${E(r.n)}</span><span class="br" style="width:${(r.v / x) * 100}%"></span></span><span class="v">${r.s}</span></${r.i ? 'button' : 'div'}>`).join('')}</div>`;
-    };
     const top = fin
       .filter((b) => b.m)
       .sort((a, b) => b.m - a.m)
@@ -1448,6 +1507,8 @@ if (window.WR && Object.keys(WR).length) {
       pass: [540, 1100],
       time: [540, 900],
       words: [540, 640],
+      thick: [540, 720],
+      speed: [600, 1000],
       fin: [640, 6000],
       pick: [560, 820, '.pick article'],
       span: [620, 800, '.sp .sr:not(.yx)'],
@@ -1458,7 +1519,25 @@ if (window.WR && Object.keys(WR).length) {
       day: [540, 640, '.ty'],
       next: [540, 1100],
     },
-    NINE = ['open', 'map', 'pass', 'cal', 'time', 'fin', 'pick', 'span', 'au', 'para', 'taste', 'day', 'next', 'road', 'words'];
+    NINE = [
+      'open',
+      'map',
+      'pass',
+      'cal',
+      'time',
+      'fin',
+      'pick',
+      'span',
+      'au',
+      'para',
+      'taste',
+      'day',
+      'next',
+      'road',
+      'words',
+      'thick',
+      'speed',
+    ];
   const snap = async (ids) => {
     await lib();
     const m = S.xl === 'm',
@@ -1604,7 +1683,12 @@ if (window.WR && Object.keys(WR).length) {
         for (const i of ids) {
           const e = await one([i]).catch((e) => e);
           if (!e.side) throw e;
-          a.push(await one([i], 1440.01 / e.side)); // rounded down to whole pixels
+          const c = await one([i], 1440.01 / e.side),
+            q = document.createElement('canvas'),
+            n = Math.min(c.width, c.height, 1440); // zoomed or dense screens round to a pixel or two more
+          q.width = q.height = 1440;
+          q.getContext('2d').drawImage(c, 0, 0, n, n, 0, 0, 1440, 1440);
+          a.push(q);
         }
         return a;
       }
