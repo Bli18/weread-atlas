@@ -68,7 +68,8 @@ npx wrangler deploy                 # put it online
 - WeRead starts refusing after about 100 requests in a row. Keep 60 per round, 5 s apart, rounds 2 hours apart (3 after a refusal), and the full stop at the first 401, 403 or 499. Never test against the real API in a loop; `test_weread.py` has fake replies.
 - The key is only in memory (of the open page, and of `weread.py` during a round) and in the `Authorization` header, so a refresh loses it. The one exception is the reader ticking “记住 Key”, off by default: then it is in `localStorage` as `wr-key` until unticked, refused with 401 or cleared. It must never reach an exported file, and the tests look for it in every file `weread.py` writes. Request logs on the worker stay off.
 - The local server answers only its own host and origin. Keep that check on every new route.
-- Totals for hours and days are WeRead's own and include web novels and audiobooks, whatever Settings hides. They cannot be split.
+- Totals for hours and days are WeRead's own and include web novels and audiobooks, whatever Settings hides. They cannot be split. The characters read in a year (`finishReadingWordCount`, `w` in `YEARS`) include web novels too, and count letters, not words, in English books.
+- `/book/info` is documented with a `wordCount` but does not return one. `/book/chapterinfo` does, per chapter; for a year with a single finished book the sum matched the yearly total exactly. The page does not call it yet.
 
 ## Design rules
 
@@ -81,6 +82,8 @@ These were settled with the maintainer; ask before changing them.
 - Saved pictures match the page: same sections, same numbers, privately read books included unless switched off.
 - Say where the author comes from (“作者来自”), never that the reader visited a country.
 - Show, do not judge: numbers and dates, no comments on how much someone read. Short sentences, no explanations nobody needs, nothing that fits only one reader.
+- Finished books: covers all the same size in a plain grid, one bookmark for every 25 highlights and thoughts, eight at most. Empty cells of the opening and the poster are blank covers in the chart hue.
+- The date picker for “on this day” has no weekdays, because it stands for the same date in every year.
 - The bookshelf shows covers only. Covers must stay sharp: 250×360 in the sprite sheets.
 - Every window has a close button that stays in sight while scrolling (`dialog .hd`, `.x`), and closes with Esc and a click outside. Two exceptions: the first visit, when there is no page behind it, and the text editor, where a stray click would lose edits. Check on a phone, where a window can fill the screen.
 - During a replay each book stays for at least 1 second.

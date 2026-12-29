@@ -479,7 +479,7 @@ def build(sprite=False, share=False):
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('},{', '},\n{').replace('<', '\\u003c')
     meta = dict(asOf=max(w['asOf'] for w in W.values()) if W else today(), sprite=sprite, hide=[i for i, b in {**{e['i']: book(e['i']) for y in W for e in W[y]['fin']}, **shelf_all}.items() if b['title'] in skipped and keep(i, mark(b), b['title'])])
     (D / 'data.js').write_text('window.WR=' + J(W) + ';\nwindow.SHELF=' + J(shelf) + ';\nwindow.YEARS='
-                               + J([dict(y=y, h=W[y]['hours'], d=W[y]['readDays']) for y in W])
+                               + J([dict(y=y, h=W[y]['hours'], d=W[y]['readDays'], w=(years[y].get('shareInfo') or {}).get('finishReadingWordCount') or 0) for y in W])
                                + ';\nwindow.META=' + J(meta) + ';\n', encoding='utf-8')
     return W, shelf
 

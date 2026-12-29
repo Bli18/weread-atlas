@@ -283,7 +283,7 @@ def make(D):
                         readTimes={at(dt.date(y, m, 1), 0): sum(v for d, v in mine.items() if d.month == m) * 60 for m in range(1, 13)},
                         dailyReadTimes={at(d, 0): m * 60 for d, m in mine.items()}, readStat=[dict(stat='笔记', counts=f'{note}条')],
                         preferCategory=[dict(categoryTitle=c, parentCategoryTitle=c, readingTime=v[0], readingCount=v[1]) for c, v in cats.items()],
-                        shareInfo=dict(finishReadingBookIds=done[y]))
+                        shareInfo=dict(finishReadingBookIds=done[y], finishReadingWordCount=sum(v[0] for v in cats.values()) * 8))
     dump(D / 'shelf.json', dict(books=books))
     dump(D / 'notebooks.json', dict(books=notes))
     dump(D / 'years.json', years)

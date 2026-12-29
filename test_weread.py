@@ -35,7 +35,7 @@ def fake(req, timeout=0):
     elif a == '/readdata/detail':
         y = int(w.day(q['baseTime'])[:4])
         r = dict(totalReadTime=7200, readDays=2, dayAverageReadTime=20, readTimes={str(TS(f'{y}-{m:02}-01')): 600 for m in range(1, 13)}, dailyReadTimes={str(TS(f'{y}-06-01')): 3600},
-                 readStat=[dict(stat='笔记', counts='3条')], preferCategory=[], shareInfo=dict(finishReadingBookIds=[b['bookId'] for b in BOOKS[:60]] if y == YEAR else []))
+                 readStat=[dict(stat='笔记', counts='3条')], preferCategory=[], shareInfo=dict(finishReadingBookIds=[b['bookId'] for b in BOOKS[:60]] if y == YEAR else [], finishReadingWordCount=123456))
     elif a == '/book/readinfo':
         r = dict(finishedDate=NOW, readingTime=600, totalReadDay=1, readDetail=dict(beginReadingDate=NOW - 86400, data=[dict(readDate=NOW, readTime=600)]))
     elif a == '/book/getprogress':
@@ -99,6 +99,7 @@ assert {(e['g'], e['p']) for e in own} == {('中国', '浙江'), ('英国', ''),
 assert [e['i'] for e in fin if e.get('sec')] == ['5'] and all(e['ds'] == [1] for e in own)
 assert '没人认识的作者' in (w.D / 'authors.csv').read_text(encoding='utf-8-sig')
 js = (w.D / 'data.js').read_text(encoding='utf-8')
+assert '"w":123456' in js, 'the words read in a year reach the page'
 assert '<script' not in js and 'wrk-' not in js
 assert w.norm('J.K. 罗琳') == w.norm('J.K.罗琳') and w.norm('【英】奥利弗·萨克斯著') == '奥利弗·萨克斯'
 

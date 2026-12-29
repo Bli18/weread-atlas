@@ -175,7 +175,7 @@ const Build = (() => {
     return {
       WR: W,
       SHELF: shelf,
-      YEARS: all.map((w) => ({ y: w.year, h: w.hours, d: w.readDays })),
+      YEARS: all.map((w) => ({ y: w.year, h: w.hours, d: w.readDays, w: years[w.year].shareInfo?.finishReadingWordCount || 0 })),
       META: { asOf: all.map((w) => w.asOf).sort().at(-1) || today(), sprite: false, hide: [] }, // prettier-ignore
     };
   };

@@ -183,7 +183,7 @@ if (window.WR && Object.keys(WR).length) {
   };
   const group = (k, n, l) => {
     $('dc').innerHTML =
-      `<div class="bd" style="grid-template-columns:150px minmax(0,1fr)">${Stamps.svg(n, l.length, l.find((b) => b.d)?.d, k === 'p')}<div><h2 id="dt">${X(n)}</h2><p>${X('弹窗本数', { 本数: l.length })}</p></div></div><div class="th"><div class="wall">${tiles(l, 0, 1)}</div></div>`;
+      `<div class="bd" style="grid-template-columns:150px minmax(0,1fr)">${Stamps.svg(n, l.length, l.find((b) => b.d)?.d, k === 'p')}<div><h2 id="dt">${X(n)}</h2><p>${X('弹窗本数', { 本数: l.length })}</p></div></div><div class="th"><div class="wall">${tiles(l, 1)}</div></div>`;
     dlg.showModal();
     dlg.scrollTop = 0;
   };
@@ -207,7 +207,7 @@ if (window.WR && Object.keys(WR).length) {
   const cols = (a) => {
     const x = Math.max(...a.map((r) => r.v), 1),
       o = a.map((r) => r.v).sort((p, q) => p - q);
-    return `<div class="cols">${a.map((r) => `<div tabindex="0" ${tip(of('几小时', r.v), r.l)}><em>${r.v >= 1 ? Math.round(r.v) : ''}</em><b style="height:${(r.v / x) * 88}%;background:var(--g${Math.floor((o.indexOf(r.v) * 3) / o.length)})"></b></div>`).join('')}</div><div class="ax">${a.map((r) => `<span>${r.x}<small>${!r.f ? '' : en() && a.length > 6 ? r.f : of('几本', r.f)}</small></span>`).join('')}</div>`;
+    return `<div class="cols">${a.map((r) => `<div tabindex="0" ${tip(r.t ?? of('几小时', r.v), r.l)}><em>${r.s ?? (r.v >= 1 ? Math.round(r.v) : '')}</em><b style="height:${(r.v / x) * 88}%;background:var(--g${r.g ?? Math.floor((o.indexOf(r.v) * 3) / o.length)})"></b></div>`).join('')}</div><div class="ax">${a.map((r) => `<span>${r.x}<small>${!r.f ? '' : en() && a.length > 6 ? r.f : of('几本', r.f)}</small></span>`).join('')}</div>`;
   };
   const sec = (id, cls, h, sub, body) =>
     `<section id="${id}" class="${cls}"><div class="in"><h2>${h}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</div></section>`;
@@ -215,13 +215,13 @@ if (window.WR && Object.keys(WR).length) {
   const chap = (id, k, body = '') =>
     `<section id="${id}" class="chap${body ? '' : ' only'}"><div class="in"><h2>${X(k)}</h2>${body}</div></section>`;
   const tot = (W) => W.fin.length + (W.unknown || 0);
-  const lvl = (b) => b.r * 2 + b.n,
-    size = (b) => (lvl(b) >= 130 ? 138 : lvl(b) >= 70 ? 112 : lvl(b) ? 90 : 68);
-  const tiles = (l, s, yr) =>
+  const lvl = (b) => b.r * 2 + b.n;
+  // Covers are all the same size; one bookmark on top for every 25 highlights and thoughts, eight at most
+  const tiles = (l, yr) =>
     l
       .map(
         (b) =>
-          `<button data-b="${b.i}" style="--w:${s ? s(b) : 84}px">${cv(b)}<span class="t">${E(b.t)}</span><small>${b.d ? (yr ? b.d.replace(/-/g, '.') : md(b.d)) : X('没有日期')}<br>${b.r ? of('几条想法', b.r) : '&nbsp;'}</small></button>`,
+          `<button data-b="${b.i}"><span class="fl" aria-hidden="true">${'<i></i>'.repeat(Math.min(8, Math.ceil((b.n + b.r) / 25)))}</span>${cv(b)}<span class="t">${E(b.t)}</span><small>${b.d ? (yr ? b.d.replace(/-/g, '.') : md(b.d)) : X('没有日期')}<br>${b.n + b.r ? of('几条', b.n + b.r) : '&nbsp;'}</small></button>`,
       )
       .join('');
   // Opening: each digit of the year is a 3×5 grid, one book per cell in the order finished; if there are too many books, keep those with the most notes
@@ -287,7 +287,7 @@ if (window.WR && Object.keys(WR).length) {
     dl = null;
   const web = !!window.claude?.use;
   const posterSec = (y) =>
-    `<section id="poster" class="pale"><div class="in"><h2>${X('海报标题')}</h2><div class="po"><canvas id="pv" width="1080" height="1620" role="img"></canvas><div class="pctl"><div class="opt" role="group" aria-label="${X('海报标题')}"><button data-pc="1">${X('带封面')}</button><button data-pc="0">${X('不带封面')}</button></div><button class="play" id="ps"${web && !dl ? ' hidden' : ''}>${X('存成图片')}</button><p id="pe" class="sub" role="status"></p></div></div></div></section>`;
+    `<section id="poster" class="pale"><div class="in"><h2>${X('海报标题')}</h2><div class="po"><canvas id="pv" width="1080" height="1620" role="img"></canvas><i class="e" id="pb" hidden></i><div class="pctl"><div class="opt" role="group" aria-label="${X('海报标题')}"><button data-pc="1">${X('带封面')}</button><button data-pc="0">${X('不带封面')}</button></div><button class="play" id="ps"${web && !dl ? ' hidden' : ''}>${X('存成图片')}</button><p id="pe" class="sub" role="status"></p></div></div></div></section>`;
   let pr = 0;
   const drawPoster = async (W) => {
     const id = ++pr,
@@ -317,6 +317,7 @@ if (window.WR && Object.keys(WR).length) {
       document.fonts.load(`400 28px ${sans}`, R.flat().join('')),
     ]).catch(() => {});
     if (id !== pr) return;
+    const blank = ['backgroundColor', 'borderLeftColor'].map((k) => getComputedStyle($('pb'))[k]);
     x.fillStyle = '#f4f4f2';
     x.fillRect(0, 0, 1080, 1620);
     let i = 0;
@@ -327,11 +328,10 @@ if (window.WR && Object.keys(WR).length) {
           py = y0 + (k >> 1) * (5 * h + 4 * g + G) + Math.floor(j / 3) * (h + g),
           q = i++;
         if (q >= s.length) {
-          x.strokeStyle = '#8b8b85';
-          x.lineWidth = 2;
-          x.setLineDash([7, 6]);
-          x.strokeRect(px + 1, py + 1, w - 2, h - 2);
-          x.setLineDash([]);
+          x.fillStyle = blank[0];
+          x.fillRect(px, py, w, h);
+          x.fillStyle = blank[1];
+          x.fillRect(px, py, 7, h);
           return;
         }
         x.fillStyle = pc ? '#c9c9c4' : '#1b1b1a';
@@ -604,30 +604,42 @@ if (window.WR && Object.keys(WR).length) {
   Atlas.onPaint((g, p) =>
     document.querySelectorAll('[data-st]').forEach((b) => b.toggleAttribute('data-off', !(b.dataset.st === 'g' ? g : p)[b.dataset.n])),
   );
+  // Length of the finished books. WeRead gives one total a year; it counts letters in English books
+  const wordSec = (y) => {
+    const L = YEARS.filter((r) => r.w),
+      n = L.reduce((s, r) => s + (y === 'all' || r.y === y ? r.w : 0), 0),
+      big = (n, d) => {
+        const x = n / (en() ? 1e6 : 1e4);
+        return N(+x.toFixed(x < 10 ? d : x < 100 ? d - 1 : 0));
+      };
+    if (!n) return '';
+    return sec(
+      'words',
+      'pale',
+      X('字数标题'),
+      X('字数说明'),
+      `<div class="wd"><b class="wn">${big(n, 2)}<small>${X('万字')}</small></b>${L.length > 1 ? `<div>${cols(L.map((r) => ({ v: r.w, l: r.y, x: r.y, s: big(r.w, 1), t: `${big(r.w, 2)} ${txt('万字')}`, g: y === 'all' ? null : r.y === y ? 2 : 0 })))}</div>` : ''}</div>`,
+    );
+  };
   const books = (W, fin) => {
     const y = W.year,
       out = [];
     if (!fin.length) return out;
     const many = y === 'all';
-    const grp = many
-      ? ys.map((k) => [k, fin.filter((b) => b.y === k)])
-      : Array.from({ length: 12 }, (_, m) => [month(m + 1), fin.filter((b) => +b.d.slice(5, 7) === m + 1)]).concat([
-          [txt('没有日期'), fin.filter((b) => !b.d)],
-        ]);
-    out.push(chap('what', '第三章'));
+    const grp = many ? ys.map((k) => [k, fin.filter((b) => b.y === k)]) : [['', fin]];
+    out.push(chap('what', '第三章'), wordSec(y));
     out.push(
       sec(
         'fin',
         '',
         X('读完标题', { 本数: fin.length }),
         lines(X('读完说明'), W.unknown && X('查不到书名', { 本数: W.unknown })),
-        `<div class="wall months">${grp
+        grp
           .filter((g) => g[1].length)
           .map(
-            (g) =>
-              `<div class="g0"><h3>${g[0]}<small>${of('几本', g[1].length)}</small></h3>${tiles(g[1].slice(0, 1), size)}</div>${tiles(g[1].slice(1), size)}`,
+            ([k, l]) => `${k && `<h3 class="fy">${k}<small>${of('几本', l.length)}</small></h3>`}<div class="wall fins">${tiles(l)}</div>`,
           )
-          .join('')}</div>`,
+          .join(''),
       ),
     );
     const T = fin.filter((b) => b.th?.length || b.hl?.length).sort((a, b) => lvl(b) - lvl(a));
@@ -876,30 +888,55 @@ if (window.WR && Object.keys(WR).length) {
     );
   const dkey = (m, d) => `${m + 1}`.padStart(2, '0') + '-' + `${d}`.padStart(2, '0'),
     past = (k) => Object.keys(IDX[k] || {}).filter((y) => +y < new Date().getFullYear());
-  // Date picker: a month, then a day. Shaded days have books from past years. 2024 is only there for its February 29
-  const drawDates = (m) => {
-    const now = new Date();
+  // Date picker: one month at a time; its name opens the twelve months. Dots: a book was finished in an earlier year.
+  // No weekdays, since they differ from year to year. 2024 is only there for its February 29
+  let dayAt = new Date(),
+    pickM = false;
+  const arrow = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const drawDates = (focus) => {
+    const now = new Date(),
+      m = dayAt.getMonth(),
+      turn = (n, k, d) => `<button data-dm="${n}" aria-label="${X(k)}"${pickM ? ' hidden' : ''}>${arrow(d)}</button>`;
     $('days').innerHTML =
-      `<div class="ms">${Array.from({ length: 12 }, (_, i) => `<button data-dm="${i}" aria-pressed="${i === m}">${month(i + 1)}</button>`).join('')}</div><div class="ds">${Array.from(
-        { length: new Date(2024, m + 1, 0).getDate() },
-        (_, i) => {
-          const k = dkey(m, i + 1),
-            n = new Set(past(k).flatMap((y) => Object.keys(IDX[k][y].b))).size,
-            t = md('0000-' + k),
-            on = m === day.getMonth() && i + 1 === day.getDate(),
-            td = m === now.getMonth() && i + 1 === now.getDate();
-          return `<button data-dd="${i + 1}" data-m="${m}" class="${n ? 'has' : ''}${td ? ' td' : ''}" aria-pressed="${on}" aria-label="${E(comma(t, n && of('几本', n)))}"${n ? ' ' + tip(of('几本', n), t) : ''}>${i + 1}</button>`;
-        },
-      ).join('')}</div>`;
+      `<div class="mh">${turn(-1, '上个月', 'm15 5-7 7 7 7')}<button data-dt aria-expanded="${pickM}">${pickM ? X('选月份') : month(m + 1)}${arrow('m6 9 6 6 6-6')}</button>${turn(1, '下个月', 'm9 5 7 7-7 7')}</div>${
+        pickM
+          ? `<div class="ms">${Array.from({ length: 12 }, (_, i) => `<button data-mo="${i}" aria-pressed="${i === m}">${month(i + 1)}</button>`).join('')}</div>`
+          : `<div class="ds">${Array.from({ length: new Date(2024, m + 1, 0).getDate() }, (_, i) => {
+              const k = dkey(m, i + 1),
+                f = past(k).some((y) => Object.values(IDX[k][y].b).includes('读完')),
+                on = m === day.getMonth() && i + 1 === day.getDate(),
+                td = m === now.getMonth() && i + 1 === now.getDate();
+              return `<button data-dd="${i + 1}" tabindex="${i + 1 === dayAt.getDate() ? 0 : -1}" class="${f ? 'f' : ''}${td ? ' td' : ''}" aria-pressed="${on}" aria-label="${E(comma(md('0000-' + k), f && txt('日历读完')))}">${i + 1}</button>`;
+            }).join('')}</div>`
+      }<div class="mf"><span><i></i>${X('日历读完')}</span><button data-dn="0">${X('回到今天')}</button></div>`;
+    if (focus) $('days').querySelector(focus)?.focus({ preventScroll: true });
   };
+  // Moves the focused day, or turns the month and keeps the day where it can
+  const turnTo = (d, m = 0) => {
+    const y = 2024,
+      t = new Date(y, dayAt.getMonth() + m, 1),
+      last = new Date(y, t.getMonth() + 1, 0).getDate();
+    dayAt = m ? new Date(y, t.getMonth(), Math.min(dayAt.getDate(), last)) : new Date(y, dayAt.getMonth(), dayAt.getDate() + d);
+  };
+  document.addEventListener('keydown', (e) => {
+    if (!e.target.closest('#days [data-dd]')) return;
+    const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key],
+      m = { PageUp: -1, PageDown: 1 }[e.key];
+    if (!d && !m) return;
+    e.preventDefault();
+    turnTo(d, m);
+    drawDates('[tabindex="0"]');
+  });
   // "beforetoggle" does not bubble, hence the capture
   document.addEventListener(
     'beforetoggle',
     (e) => {
       if (e.target.id !== 'days' || e.newState !== 'open') return;
       const r = $('dp').getBoundingClientRect(),
-        w = Math.min(328, innerWidth - 32);
-      drawDates(day.getMonth());
+        w = Math.min(336, innerWidth - 32);
+      dayAt = new Date(day);
+      pickM = false;
+      drawDates();
       e.target.style.cssText = `width:${w}px;left:${Math.max(16, Math.min(r.left, innerWidth - w - 16))}px;top:${r.bottom + scrollY + 8}px`;
     },
     true,
@@ -908,6 +945,7 @@ if (window.WR && Object.keys(WR).length) {
     'toggle',
     (e) => {
       if (e.target.id !== 'days' || e.newState !== 'open') return;
+      e.target.querySelector('[tabindex="0"]').focus({ preventScroll: true });
       const over = e.target.getBoundingClientRect().bottom + 12 - innerHeight;
       if (over > 0) scrollBy({ top: over, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     },
@@ -944,19 +982,32 @@ if (window.WR && Object.keys(WR).length) {
     const n = e.target.closest('[data-dn]'),
       m = e.target.closest('[data-more]'),
       dm = e.target.closest('[data-dm]'),
+      dt = e.target.closest('[data-dt]'),
+      mo = e.target.closest('[data-mo]'),
       dd = e.target.closest('[data-dd]');
     if (dm) {
-      drawDates(+dm.dataset.dm);
-      $('days').querySelector(`[data-dm="${dm.dataset.dm}"]`).focus();
+      turnTo(0, +dm.dataset.dm);
+      drawDates(`[data-dm="${dm.dataset.dm}"]`);
+    }
+    if (dt) {
+      pickM = !pickM;
+      drawDates(pickM ? '[aria-pressed="true"]' : '[data-dt]');
+    }
+    if (mo) {
+      pickM = false;
+      turnTo(0, mo.dataset.mo - dayAt.getMonth());
+      drawDates('[tabindex="0"]');
     }
     if (dd) {
-      day = new Date(2024, +dd.dataset.m, +dd.dataset.dd);
+      day = new Date(2024, dayAt.getMonth(), +dd.dataset.dd);
       $('days').hidePopover();
       drawDay();
     }
     if (n) {
-      if (n.dataset.dn === '0') day = new Date();
-      else day.setDate(day.getDate() + +n.dataset.dn);
+      if (n.dataset.dn === '0') {
+        day = new Date();
+        $('days').hidePopover();
+      } else day.setDate(day.getDate() + +n.dataset.dn);
       drawDay();
     }
     if (m) {
@@ -1396,6 +1447,7 @@ if (window.WR && Object.keys(WR).length) {
       map: [720, 720],
       pass: [540, 1100],
       time: [540, 900],
+      words: [540, 640],
       fin: [640, 6000],
       pick: [560, 820, '.pick article'],
       span: [620, 800, '.sp .sr:not(.yx)'],
@@ -1406,7 +1458,7 @@ if (window.WR && Object.keys(WR).length) {
       day: [540, 640, '.ty'],
       next: [540, 1100],
     },
-    NINE = ['open', 'map', 'pass', 'cal', 'time', 'fin', 'pick', 'span', 'au', 'para', 'taste', 'day', 'next', 'road'];
+    NINE = ['open', 'map', 'pass', 'cal', 'time', 'fin', 'pick', 'span', 'au', 'para', 'taste', 'day', 'next', 'road', 'words'];
   const snap = async (ids) => {
     await lib();
     const m = S.xl === 'm',

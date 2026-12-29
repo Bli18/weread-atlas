@@ -288,9 +288,16 @@ nav button {
 .dg .cv {
   height: 100%;
 }
-.dg .e {
-  border: 1px dashed var(--bar);
+/* No book left for this cell: a blank cover, so the digit still reads */
+.e {
+  background: color-mix(in srgb, var(--g0) 62%, var(--pale));
+  border-left: 3px solid color-mix(in srgb, var(--g1) 80%, var(--pale));
   border-radius: 2px;
+}
+#pb {
+  color-scheme: light; /* the poster is always light */
+}
+.dg .e {
   cursor: default;
   animation: none;
 }
@@ -833,6 +840,26 @@ figcaption {
   font-size: 14px;
   color: var(--mute);
 }
+.wn {
+  font-size: clamp(46px, 6vw, 76px);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.wn small {
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+  margin-left: 6px;
+}
+.wd {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 0 64px;
+  align-items: center;
+  margin-top: 20px;
+}
 .cal {
   display: grid;
   gap: 3px;
@@ -935,45 +962,55 @@ th {
 }
 
 /* Finished books */
-.months {
-  margin-top: 30px;
-  gap: 26px 16px;
-}
-.months h3 {
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 0 6px 65px 0;
+.fy {
+  margin-top: 44px;
   font-size: 24px;
-  white-space: nowrap;
 }
-.months h3 small {
+.fy + .fins {
+  margin-top: 26px;
+}
+.fy small {
+  margin-left: 10px;
   font:
     14px 'Noto Sans SC',
     sans-serif;
   color: var(--mute);
 }
-.wall,
-.g0 {
+.wall {
   display: flex;
   flex-wrap: wrap;
   gap: 18px 14px;
   align-items: flex-end;
 }
-.g0 {
-  flex-wrap: nowrap;
+.fins {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 34px 18px;
+  margin-top: 40px;
 }
 .wall button {
   border: 0;
   background: none;
   padding: 0;
   text-align: left;
-  width: var(--w, 84px);
+  width: var(--w, 100%);
+  position: relative;
   font-size: 13px;
   line-height: 1.4;
   min-height: 0;
   display: block;
+}
+.fl {
+  position: absolute;
+  inset: auto 8px 100%;
+  display: flex;
+  gap: 3px;
+}
+.fl i {
+  width: 8px;
+  height: 11px;
+  border-radius: 2px 2px 0 0;
+  background: var(--g1);
 }
 .wall .t {
   display: -webkit-box;
@@ -1353,36 +1390,118 @@ th {
   color: var(--ink);
   box-shadow: 0 8px 28px rgb(0 0 0 / 0.16);
 }
-.dc > div {
-  display: grid;
-  gap: 4px;
-}
-.dc .ms {
-  grid-template-columns: repeat(6, 1fr);
-  padding-bottom: 12px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--line);
-}
-.dc .ds {
-  grid-template-columns: repeat(7, 1fr);
-}
 .dc button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0;
   border-color: transparent;
   background: none;
-  font-size: 14px;
   white-space: nowrap;
 }
-.dc .has {
-  background: color-mix(in srgb, var(--g2) 24%, var(--paper));
+.dc button:hover {
+  background: var(--pale);
 }
-.dc .td {
-  border-color: var(--ink);
+.mh {
+  display: grid;
+  grid-template: 44px / 44px 1fr 44px;
+  margin-bottom: 6px;
 }
-.dc button[aria-pressed='true'] {
-  background: var(--ink);
+.mh [data-dt] {
+  grid-column: 2;
+  font: 900 19px var(--serif);
+}
+.mh svg {
+  vertical-align: middle;
+}
+.mh [data-dt] svg {
+  width: 14px;
+  margin-left: 6px;
+}
+.mh [aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.ds,
+.ms {
+  display: grid;
+  height: 220px; /* five weeks, so that nothing moves from month to month */
+}
+.ds {
+  grid-template-columns: repeat(7, 1fr);
+  align-content: start;
+}
+.ms {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.ds button {
+  position: relative;
+  isolation: isolate;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.ds button:hover {
+  background: none;
+}
+.ds button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  z-index: -1;
+}
+.ds button:hover::before {
+  background: var(--pale);
+}
+.ds .td::before {
+  border: 1.5px solid var(--bar);
+}
+.ds .f::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 6px;
+  margin: auto;
+}
+.ds .f::after,
+.mf i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--g2);
+}
+.ds [aria-pressed='true'],
+.ms [aria-pressed='true'] {
   color: var(--paper);
+  font-weight: 600;
+}
+.ds [aria-pressed='true']::before,
+.ms [aria-pressed='true'],
+.ms [aria-pressed='true']:hover {
+  background: var(--ink);
+}
+.ds .f[aria-pressed='true']::after {
+  background: var(--paper);
+}
+.mf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--mute);
+}
+.mf i {
+  display: inline-block;
+  margin: 0 8px 3px 4px;
+}
+.mf button {
+  padding: 0 10px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
 }
 #d0 {
   margin-left: 8px;
@@ -1609,6 +1728,7 @@ th {
 }
 .acts svg,
 #dp svg,
+.dc svg,
 .dl svg {
   width: 18px;
   height: 18px;
@@ -2019,7 +2139,7 @@ th {
 .sq .sub {
   font-size: max(13px, calc(2.6 * var(--u)));
 }
-.sq :is(.only, .tl, .hh p, .gps, .gps ~ *, .aus ~ *, .months .t, .months small, .pick .sm) {
+.sq :is(.only, .tl, .hh p, .gps, .gps ~ *, .aus ~ *, .fins .t, .fins small, .pick .sm) {
   display: none;
 }
 .sq .open .in {
@@ -2038,11 +2158,12 @@ th {
 .sq .cols {
   height: 168px;
 }
-.sq .months {
-  gap: 16px 14px;
+.sq .fins {
+  gap: 24px 14px;
+  margin-top: 24px;
 }
-.sq .months h3 {
-  padding-bottom: 0;
+.sq .fy {
+  margin-top: 14px;
 }
 .sq .sr {
   grid-template-columns: 40px 190px minmax(0, 1fr);
@@ -2159,7 +2280,9 @@ dialog .hd button {
   color: var(--mute);
 }
 .th .wall {
-  --w: 96px;
+  --w: 84px;
+  row-gap: 32px;
+  padding-top: 14px;
 }
 footer {
   padding-block: 28px 56px;
@@ -2452,6 +2575,10 @@ footer {
   }
   .stamps.pv {
     --w: 98px;
+  }
+  .fins {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px 14px;
   }
   .covers {
     grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));

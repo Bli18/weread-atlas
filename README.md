@@ -84,7 +84,8 @@ No git? Use **Code → Download ZIP** on this page.
 - **Stamps** — one entry stamp per country, dated the day you finished your first book from there.
 - **Calendar and hours** — every day of the year, hours by month and by year.
 - **On this day** — what you read and wrote on the same date in earlier years.
-- **Finished books** — covers grow with the number of highlights and thoughts.
+- **Characters read** — the length of the books you finished, year by year.
+- **Finished books** — every cover the same size; the more bookmarks on top, the more highlights and thoughts.
 - **Highlights and thoughts** — pick which ones to show.
 - **From opened to finished** — a timeline for books that took more than a year.
 - **Authors** — whom you came back to, across the years.
@@ -103,7 +104,7 @@ No git? Use **Code → Download ZIP** on this page.
 <td><img src="docs/screenshots/opened-to-finished.webp" alt="Timelines from opened to finished"><br><sub>From opened to finished</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/finished.webp" alt="Covers of finished books by month"><br><sub>Finished books, larger with more notes</sub></td>
+<td><img src="docs/screenshots/finished.webp" alt="Covers of finished books"><br><sub>Finished books, one bookmark for every 25 notes</sub></td>
 <td><img src="docs/screenshots/highlights.webp" alt="Highlights and thoughts"><br><sub>Highlights and thoughts you pick</sub></td>
 </tr>
 <tr>

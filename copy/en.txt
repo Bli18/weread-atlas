@@ -97,9 +97,14 @@
 月份 = Month
 天数 = Days
 
+[Length]
+字数标题 = Characters read
+字数说明 = The total from WeRead, web novels included.
+万字 = million characters
+
 [Finished books]
 读完标题（可用 {本数}） = {本数|book|books} finished
-读完说明 = The more highlights and thoughts, the larger the cover.
+读完说明 = More bookmarks on top, more highlights and thoughts.
 
 [Highlights and thoughts]
 划线标题 = Highlights and thoughts
@@ -128,6 +133,9 @@
 [On this day]
 那年标题 = On this day
 选日子 = Choose a date
+选月份 = Choose a month
+上个月 = Previous month
+下个月 = Next month
 那年没有 = Nothing recorded on this day in earlier years.
 那年时长（可用 {时长}） = {时长}
 还有想法（可用 {条数}） = {条数|more thought|more thoughts}
@@ -295,6 +303,7 @@
 几小时（可用 {n}） = {n} h
 几分钟（可用 {n}） = {n} min
 几秒（可用 {n}） = {n} s
+几条（可用 {n}） = {n|note|notes}
 几条划线（可用 {n}） = {n|highlight|highlights}
 几条想法（可用 {n}） = {n|thought|thoughts}
 从到（可用 {从} {到}） = {从} to {到}
