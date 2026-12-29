@@ -614,7 +614,8 @@ if (window.WR && Object.keys(WR).length) {
   // shortcut: comics are known by WeRead's category or by under 100 characters a minute; a flag set by hand if that ever misses one
   const latin = (b) => /[a-z]/i.test(b.t) && !/[\u3040-\u9fff]/.test(b.t),
     comic = (b) => b.c === '漫画' || (b.m && b.z / b.m < 100),
-    pace = (b) => (b.z && b.m >= 30 && !comic(b) ? Math.round(b.z / b.m) : 0),
+    // Nobody reads 2000 characters a minute: those books were mostly read where WeRead did not count the time
+    pace = (b) => (b.z && b.m >= 30 && b.z / b.m < 2000 && !comic(b) ? Math.round(b.z / b.m) : 0),
     chars = (b, n) =>
       of(latin(b) ? '几字母' : '几字', n < 1e4 ? N(n) : en() ? N(Math.round(n / 1e3) * 1e3) : +(n / 1e4).toFixed(1) + ' 万').replace(
         '万 ',

@@ -105,7 +105,7 @@
 最厚标题 = Longest books
 最厚说明 = Books in English are not included.
 速度标题 = Characters per minute
-速度说明（可用 {字数}） = {字数} on average, comics not included.
+速度说明（可用 {字数}） = {字数} on average, not counting comics or books with incomplete reading time.
 以上（可用 {n}） = {n}+
 英文书 = Books in English, letters per minute
 
