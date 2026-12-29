@@ -195,6 +195,33 @@ W, shelf = w.build()
 assert len(W) >= 3 and all(w_['fin'] for w_ in W.values()) and not [e['t'] for y in W.values() for e in y['fin'] if not e['g'] or not e['d']]
 assert all(w.cover(b['i']) for b in shelf)
 
+# A page exported from the hosted version can be brought in: same page data, nothing twice, nobody else's shelf, no stray file names
+src, first = w.D, w.build()
+raw = {'shelf': w.load(src / 'shelf.json'), 'notebooks': w.load(src / 'notebooks.json')['books'], 'years': w.load(src / 'years.json'),
+       'one': {**{f.stem: w.load(f) for f in w.B.glob('*.json')}, '../evil': {'info': {'stamp': 0}}}}
+
+
+def packed(raw):
+    (T / 'page.html').write_text('<p></p><script type="text/plain" id="raw">' + w.base64.b64encode(w.gzip.compress(json.dumps(raw).encode())).decode() + '</script>', encoding='utf-8')
+    return T / 'page.html'
+
+
+w.use(T / 'in')
+assert w.bring_in(packed(raw)) == len(raw['years']) + sum(len(o) for i, o in raw['one'].items() if '/' not in i)
+shutil.copy(src / 'authors.csv', w.D / 'authors.csv')
+assert w.build() == first and w.bring_in(packed(raw)) == 0 and not (w.D / 'evil.json').exists()
+old = json.loads(json.dumps(raw))
+old['shelf']['books'] = [{**b, 'readUpdateTime': 1} for b in old['shelf']['books']]
+old['one'] = {i: {k: {**v, 'stamp': 'old'} for k, v in o.items()} for i, o in old['one'].items()}
+assert w.bring_in(packed(old)) == 0 and w.build() == first, 'an older file must not replace newer data'
+for bad in (packed({**raw, 'shelf': {'books': [{**b, 'bookId': 'x' + b['bookId']} for b in raw['shelf']['books']]}}), w.O / 'index.html'):
+    try:
+        w.bring_in(bad); raise AssertionError('should have been refused')
+    except ValueError as e:
+        assert 'not' in str(e).lower() or 'no data' in str(e), e
+assert w.build() == first
+w.use(src)
+
 # The hosted version: its forwarder, and the browser's copy of build() must give exactly the same result
 if shutil.which('node'):
     (w.D / 'authors.csv').unlink()                    # the reader's own table exists only on their computer

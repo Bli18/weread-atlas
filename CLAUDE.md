@@ -11,6 +11,7 @@ python3 weread.py --demo            # open the page with made-up data (port 8765
 python3 weread.py --demo --build    # rebuild demo data and site/text.js, offline, no server
 python3 weread.py --build           # rebuild data/data.js from replies already fetched
 python3 weread.py --no-browser      # local page without opening a browser
+python3 weread.py --import FILE     # merge a page exported from the hosted version into data/
 python3 test_weread.py              # all checks, offline
 npx wrangler dev                    # try the hosted version
 npx wrangler deploy                 # put it online
@@ -42,6 +43,8 @@ npx wrangler deploy                 # put it online
 
 `index.html` is shared. `weread.py` inserts `window.SET` and `setup.js` while serving; `page()` in `web/worker.js` replaces the data and app scripts with `build.js` and `web.js`. Both do it by matching the script tags as text, so check both when you change those tags.
 
+**One-file export.** `site/export.js`, loaded by `setup.js` only when asked for, puts the page, its scripts, the data and freshly packed cover sheets into one HTML file. It cuts `index.html` at the first `<script src=` and lists the scripts itself, so a new script has to be added there too. The file defines `window.SAVED` (the reader's choices, read by `store` in `words.js`) and `window.SHEETS`. From the hosted version it also carries the raw replies, stripped of what names the account; `bring_in()` in `weread.py` reads them.
+
 **Scripts are plain globals loaded in order**, not modules: maps, places, data, text, words, stamps, who, map, app. A name declared twice at the top level breaks the whole page; the tests only parse each file on its own, so open the page after such a change.
 
 **Book records use short keys.** `i` id, `t` title, `a`/`an`/`ak` author as shown / first author / key, `g` country, `p` province, `s` opened, `d` finished, `n` highlights, `r` thoughts, `m` minutes, `q` days read, `pg` progress, `hl`/`hd` highlight texts and dates, `th` thoughts. `ds` holds the days it was read, **counted from `s`**, not dates. `web`, `sec` and `au` mark web novels, privately read books and audiobooks. The full list is `entry()` in `weread.py`.
@@ -63,7 +66,7 @@ npx wrangler deploy                 # put it online
 ## Limits that are not obvious from the code
 
 - WeRead starts refusing after about 100 requests in a row. Keep 60 per round, 5 s apart, rounds 2 hours apart (3 after a refusal), and the full stop at the first 401, 403 or 499. Never test against the real API in a loop; `test_weread.py` has fake replies.
-- The key is only ever in memory (of the open page, and of `weread.py` during a round) and in the `Authorization` header; a refresh loses it on purpose. The tests look for it in every written file. Request logs on the worker stay off.
+- The key is only in memory (of the open page, and of `weread.py` during a round) and in the `Authorization` header, so a refresh loses it. The one exception is the reader ticking “记住 Key”, off by default: then it is in `localStorage` as `wr-key` until unticked, refused with 401 or cleared. It must never reach an exported file, and the tests look for it in every file `weread.py` writes. Request logs on the worker stay off.
 - The local server answers only its own host and origin. Keep that check on every new route.
 - Totals for hours and days are WeRead's own and include web novels and audiobooks, whatever Settings hides. They cannot be split.
 
@@ -79,6 +82,7 @@ These were settled with the maintainer; ask before changing them.
 - Say where the author comes from (“作者来自”), never that the reader visited a country.
 - Show, do not judge: numbers and dates, no comments on how much someone read. Short sentences, no explanations nobody needs, nothing that fits only one reader.
 - The bookshelf shows covers only. Covers must stay sharp: 250×360 in the sprite sheets.
+- Every window has a close button that stays in sight while scrolling (`dialog .hd`, `.x`), and closes with Esc and a click outside. Two exceptions: the first visit, when there is no page behind it, and the text editor, where a stray click would lose edits. Check on a phone, where a window can fill the screen.
 - During a replay each book stays for at least 1 second.
 - New sections are sketched and agreed on before they are built. Sections do not repeat each other.
 

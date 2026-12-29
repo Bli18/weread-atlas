@@ -169,6 +169,12 @@
 不带封面 = Without covers
 存成图片 = Save image
 没存成 = That did not save. Please try again.
+导出网页 = Export page
+导出说明 = Saves one HTML file that opens with a double-click. It holds all your data, hidden books included.
+正在放封面（可用 {第几} {张数}） = Adding covers {第几} / {张数}
+导出好了（可用 {大小}） = Saved, {大小} MB.
+几本没封面（可用 {n}） = {n|book has|books have} no cover and show the title instead.
+没导出 = The page was not exported. Check your connection and try again.
 
 [One book]
 开始 = Started
@@ -301,12 +307,12 @@
 第二步 = Paste it below and press Start.
 显示 = Show
 不列网文 = Leave web novels out of the book lists
-填 Key 说明 = The key is used on this computer only and is gone once you close this page. One round fetches up to 60 items in about 5 minutes. Authors' names are sent to Wikidata to find their countries; you can turn this off in Settings.
-填 Key 说明网页版 = This site passes the key on to WeRead without saving it; it is gone once you close this page. What is fetched is kept in this browser only and is still there after a refresh. One round fetches up to 60 items in about 5 minutes. Authors' names are sent to Wikidata to find their countries; you can turn this off in Settings.
+记住 Key = Remember the key in this browser (not on a shared computer)
+填 Key 说明 = The key is used on this computer only. Unless you have it remembered, it is gone once you close this page. One round fetches up to 60 items in about 5 minutes. Authors' names are sent to Wikidata to find their countries; you can turn this off in Settings.
+填 Key 说明网页版 = This site passes the key on to WeRead without saving it. Unless you have it remembered, it is gone once you close this page. What is fetched is kept in this browser only and is still there after a refresh. One round fetches up to 60 items in about 5 minutes. Authors' names are sent to Wikidata to find their countries; you can turn this off in Settings.
 清除数据 = Clear data
-清除数据确认 = This deletes the books, thoughts and settings kept in this browser. Nothing changes in WeRead.
+清除数据确认 = This deletes the books, thoughts, settings and key kept in this browser. Nothing changes in WeRead.
 开始取 = Start
-先不更新 = Not now
 正在取书架 = Fetching shelf and notebooks
 正在取统计 = Fetching yearly statistics
 正在取（可用 {内容}） = Fetching: {内容}

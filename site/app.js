@@ -24,12 +24,13 @@ if (window.WR && Object.keys(WR).length) {
   const tip = (v, l) => `data-tip="${E(v)}" data-lab="${E(l)}"`;
   // Hosted, covers come straight from WeRead's servers, and through our own address when they have to be drawn into a picture
   const pic = (i, draw) => (window.COVER ? COVER(i, draw) : 'cover/' + i);
+  const sheet = (k) => (window.SHEETS || [])[Math.floor(k / 54)] || `covers-${Math.floor(k / 54) + 1}.jpg`;
   const no = (t) => `<span class="cv no">${E(t)}</span>`,
     cv = (b) =>
       META.sprite
         ? b.k < 0
           ? no(b.t)
-          : `<span class="cv" style="background-image:url(covers-${Math.floor(b.k / 54) + 1}.jpg);background-position:${(((b.k % 54) % 9) / 8) * 100}% ${(Math.floor((b.k % 54) / 9) / 5) * 100}%"></span>`
+          : `<span class="cv" style="background-image:url(${sheet(b.k)});background-position:${(((b.k % 54) % 9) / 8) * 100}% ${(Math.floor((b.k % 54) / 9) / 5) * 100}%"></span>`
         : `<span class="cv"><img src="${E(pic(b.i))}" alt="" loading="lazy" data-t="${E(b.t)}"></span>`;
   document.addEventListener(
     'error',
@@ -64,6 +65,7 @@ if (window.WR && Object.keys(WR).length) {
       xv: 1, // privately read books in pictures: as on the page, unless switched off when saving
     },
     S = { ...DEF, ...(window.SET || store.get('wr-set', {})) };
+  if (window.SET) window.SET = S; // export.js wants them as they are now
   const hid = (i) => !!(S.hid[i] ?? META.hide.includes(i)),
     vis = (b) => (S.web || !b.web) && (S.priv || !b.sec) && !hid(b.i);
   // Country and province: by hand first, then what came with the book, then Wikidata for what is still blank
@@ -274,7 +276,7 @@ if (window.WR && Object.keys(WR).length) {
       }));
   const cut = async (b) => {
     if (META.sprite) {
-      const m = b.k < 0 ? null : await img(`covers-${Math.floor(b.k / 54) + 1}.jpg`);
+      const m = b.k < 0 ? null : await img(sheet(b.k));
       return m && [m, ((b.k % 54) % 9) * 250, Math.floor((b.k % 54) / 9) * 360, 250, 360];
     }
     const m = await img(pic(b.i, true));
@@ -1594,7 +1596,7 @@ if (window.WR && Object.keys(WR).length) {
       'xl',
       '排版',
       [['m', '手机'], ['w', '电脑'], ...(sh ? [] : [['s', one ? '方图' : '九张方图']])],
-    )}${sh ? '' : sw('xq', '放划线')}${pv ? sw('xv', '放私密书', S.priv ? X('放私密书说明', { 本数: pv }) : '') : ''}${one ? '' : `<details><summary>${X('放哪些')}</summary>${N.map((n) => `<label class="ck"><input type="checkbox" data-id="${n[0]}"${xids.includes(n[0]) ? ' checked' : ''}>${E(n[1])}</label>`).join('')}</details>`}<div id="xs"${web && !dl ? ' hidden' : ''}></div><p id="xe" class="er" role="alert"></p></div><div class="ph" id="xp" tabindex="0" aria-label="${X('预览')}" aria-live="polite"></div></div>`;
+    )}${sh ? '' : sw('xq', '放划线')}${pv ? sw('xv', '放私密书', S.priv ? X('放私密书说明', { 本数: pv }) : '') : ''}${one ? '' : `<details><summary>${X('放哪些')}</summary>${N.map((n) => `<label class="ck"><input type="checkbox" data-id="${n[0]}"${xids.includes(n[0]) ? ' checked' : ''}>${E(n[1])}</label>`).join('')}</details>`}<div id="xs"${web && !dl ? ' hidden' : ''}></div><p id="xe" class="er" role="alert"></p>${!one && window.onExport ? `<div class="xh"><button type="button" id="xh">${X('导出网页')}</button><p class="sub" id="xhs" role="status">${X('导出说明')}</p></div>` : ''}</div><div class="ph" id="xp" tabindex="0" aria-label="${X('预览')}" aria-live="polite"></div></div>`;
     sync();
     if (!xd.open) xd.showModal();
     xd.scrollTop = 0;
@@ -1649,6 +1651,7 @@ if (window.WR && Object.keys(WR).length) {
     make();
   });
   xd.addEventListener('click', (e) => {
+    if (e.target.id === 'xh') onExport(e.target, $('xhs'));
     const b = e.target.closest('[data-sv]');
     if (!b || !shot) return;
     const all = b.dataset.sv === 'all';

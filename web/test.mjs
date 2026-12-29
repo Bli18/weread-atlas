@@ -30,6 +30,21 @@ const theirs = run(read(`${dir}/data.js`));
 for (const k of ['WR', 'SHELF', 'YEARS', 'META']) assert.deepEqual(mine[k], JSON.parse(JSON.stringify(theirs[k])), k);
 assert(Object.values(mine.WR).every((y) => y.fin.length));
 
+// An exported page carries the replies without the account they came from, and they still build the same page
+const X = run(read(new URL('export.js', site)));
+const me = { userVid: 4711, name: 'Reader', avatar: 'https://example.com/4711.png' };
+const told = structuredClone(c.raw);
+const [some] = Object.values(told.one).filter((o) => o.thoughts?.data.reviews?.length);
+Object.assign(some.thoughts.data.reviews[0].review, { author: me, userVid: 4711, reviewId: '4711_abc' });
+X.raw = told;
+const slim = vm.runInContext('Export.slim(raw)', X);
+assert(some && !/4711|"Reader"/.test(slim));
+c.raw = JSON.parse(slim);
+assert.deepEqual(
+  JSON.parse(vm.runInContext('JSON.stringify(Build.build(raw, Build.library(authors), Object.values(PLACES).map((v) => v.slice(3))))', c)),
+  mine,
+);
+
 // Authors looked up on Wikidata: which person of that name, and where they are from
 const W = run(read(new URL('places.js', site)), read(new URL('who.js', site)));
 const row = (n, k, w, c, b, r = '', a = '') =>

@@ -71,8 +71,8 @@ python3 weread.py --demo
 
 The latest year comes first, so there is something to look at after about 20 seconds; the page fills in as the
 rest arrives. One round fetches up to 60 items in about 5 minutes. If you have many books, leave the page open:
-it goes on by itself every 2 hours (you can change that) and tells you how much is left. Close it, and you paste
-the key again next time; everything fetched so far is kept.
+it goes on by itself every 2 hours (you can change that) and tells you how much is left. Everything fetched so far
+is kept when you close it. The key is not, unless you tick **Remember**.
 
 No git? Use **Code → Download ZIP** on this page.
 
@@ -119,7 +119,8 @@ No git? Use **Code → Download ZIP** on this page.
 ## Privacy
 
 - **The key** is held in the open page's memory, so that later rounds can start by themselves, and is gone when
-  you close or refresh it. It is never written to disk and is sent only to WeRead's own server, `i.weread.qq.com`.
+  you close or refresh it. Tick **Remember** and your browser keeps it, readable by anyone who uses that browser, until
+  you untick it. It is sent only to WeRead's own server, `i.weread.qq.com`, and never becomes part of a saved file.
 - **Your data** stays in the `data/` folder, which git ignores.
 - **The local page** listens on your computer only and refuses requests from other websites.
 - **Outside requests:** covers come from the addresses WeRead gives, fonts from Google Fonts and jsDelivr, and
@@ -130,6 +131,7 @@ No git? Use **Code → Download ZIP** on this page.
   publishing them.
 - **Saved pictures** show the same books as the page, privately read ones included. A switch in the save panel
   leaves those out; highlights are left out unless you switch them on.
+- **An exported page** holds everything, hidden books and highlights included. Think before you pass it on.
 
 ## Hosted Version
 
@@ -138,6 +140,8 @@ WeRead does not let other websites call its API from a browser, so the worker pa
 
 - The key travels with each request and is not stored or logged by the code here.
 - Books, thoughts and highlights are fetched, worked out and kept in the visitor's browser. **Clear data** removes them.
+- **Export page**, under **Save pictures**, turns what the browser holds into one HTML file that opens without this
+  site. `python3 weread.py --import` moves such a file into the local version.
 - Authors without a known country are looked up on Wikidata by name, straight from the visitor's browser.
 - The worker only accepts requests from its own page, for the eight read-only calls the page needs.
 
@@ -182,6 +186,7 @@ python3 weread.py --build
 | `python3 weread.py --build` | Rebuild from data already fetched, offline |
 | `python3 weread.py --sheets` | Same, with covers packed for a static site (needs Pillow) |
 | `python3 weread.py --share` | Same as `--sheets`, with hidden books left out |
+| `python3 weread.py --import FILE` | Add the data in a page exported from the hosted version |
 
 **Why are book titles not translated?** WeRead does not say what a book's original title is, and machine
 translation gets titles wrong. Titles and author names are shown as WeRead stores them.

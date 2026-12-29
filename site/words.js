@@ -1,16 +1,17 @@
 // Words, dates and units. Every sentence comes from copy/zh.txt and copy/en.txt (built into text.js).
 // Keys are the Chinese phrases, gettext style; a key with no entry is shown as it is.
+// A page saved as one file (export.js) brings the reader's choices in SAVED. All files on a computer share one localStorage, so it keeps its own names there
 const store = {
   get: (k, d) => {
+    let v;
     try {
-      return JSON.parse(localStorage.getItem(k)) ?? d;
-    } catch {
-      return d;
-    }
+      v = JSON.parse(localStorage.getItem((window.SAVED?.at || '') + k));
+    } catch {}
+    return v ?? window.SAVED?.[k] ?? d;
   },
   set: (k, v) => {
     try {
-      localStorage.setItem(k, JSON.stringify(v));
+      localStorage.setItem((window.SAVED?.at || '') + k, JSON.stringify(v));
     } catch {}
   },
 };

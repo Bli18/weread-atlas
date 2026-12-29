@@ -1,5 +1,5 @@
 // The hosted version: fetching, storage and start-up all happen in the reader's browser.
-// Same steps as fetch() in weread.py. The key stays in this open page's memory; replies are kept in IndexedDB.
+// Same steps as fetch() in weread.py. The key stays in this open page's memory unless the reader ticks “remember” (setup.js); replies are kept in IndexedDB.
 {
   const LIMIT = 60, // at most 60 requests per run, 5 s apart; WeRead starts refusing after about 100 in a row
     GAP = 5;
@@ -223,6 +223,7 @@
       return free ? { ok: true } : { ok: false, error: ['错：正在更新', {}] };
     },
     load,
+    raw: read,
     set: (o) => (store.set('wr-set', { ...store.get('wr-set', {}), ...o }), { ok: true }),
     clear: async () => {
       (await opened).close();

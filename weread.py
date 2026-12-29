@@ -7,9 +7,10 @@ Standard library only.
   python3 weread.py --build      rebuild from data already fetched, offline
   python3 weread.py --sheets     same, and pack covers into sprite sheets (for static hosting; needs Pillow)
   python3 weread.py --share      same as --sheets, but books hidden in Settings are really left out of the files
+  python3 weread.py --import F   add what a page exported from the hosted version holds to data/
 
-The key stays in memory, here and in the open page, and is never written to disk."""
-import sys, json, time, re, csv, math, ssl, pathlib, threading, webbrowser, collections
+This program never writes the key to disk. The browser keeps it only if you tick “remember”."""
+import sys, json, time, re, csv, math, ssl, gzip, base64, pathlib, threading, webbrowser, collections
 import datetime as dt, urllib.request, urllib.error
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
@@ -210,6 +211,37 @@ def fetch(key, say, opener=urllib.request.urlopen, sleep=time.sleep):
     return len(plan())
 
 
+def bring_in(f):
+    """Add the replies in a page exported from the hosted version (site/export.js) to data/. Returns how many items were new.
+    Whichever side was fetched last decides about the shelf and about items that differ; nothing is deleted."""
+    m = re.search(r'<script type="text/plain" id="raw">([\w+/=]+)</script>', pathlib.Path(f).read_text(encoding='utf-8'))
+    if not m:
+        raise ValueError('This file holds no data to import. 这个文件里没有能导入的数据，要用填 Key 的网页导出的那种。')
+    raw = json.loads(gzip.decompress(base64.b64decode(m[1])))
+    shelf, years = load(D / 'shelf.json'), load(D / 'years.json', {})
+    ids = lambda s: {b['bookId'] for b in s['books']}
+    if shelf and len(ids(shelf) & ids(raw['shelf'])) * 2 < min(len(ids(shelf)), len(ids(raw['shelf']))):
+        raise ValueError("Most books differ, so this looks like someone else's shelf. Nothing was changed. 大部分书对不上，像是别人的书架，没有导入。")
+    age = lambda s, y: (max((v.get('fetched') or '' for v in y.values()), default=''), max((b.get('readUpdateTime') or 0 for b in s['books']), default=0))
+    newer, n = not shelf or age(raw['shelf'], raw['years']) >= age(shelf, years), 0
+    if newer:
+        save(D / 'shelf.json', raw['shelf'])
+        save(D / 'notebooks.json', {'books': raw['notebooks']})
+    for y, v in raw['years'].items():
+        if y not in years or (v.get('fetched') or '') > (years[y].get('fetched') or ''):
+            years[y], n = v, n + 1
+    save(D / 'years.json', years)
+    for i, parts in raw['one'].items():
+        if not re.fullmatch(r'[\w-]{1,64}', i):        # ids become file names
+            continue
+        mine = load(B / f'{i}.json', {})
+        new = {k: v for k, v in parts.items() if k not in mine or (newer and v.get('stamp') != mine[k].get('stamp'))}
+        if new:
+            save(B / f'{i}.json', {**mine, **new})
+            n += len(new)
+    return n
+
+
 # ---------- words on the page ----------
 LINE = re.compile(r'^(.+?)(?:（可用 (.+?)）)?\s*=\s?(.*)$')
 LANGS = ('zh', 'en')
@@ -230,7 +262,9 @@ def copy_rows(lang):
 def copy_js():
     if COPY.exists():
         body = json.dumps({n: {k: v for _, k, _, v in copy_rows(n)} for n in LANGS}, ensure_ascii=False, indent=0).replace('<', '\\u003c')
-        (O / 'text.js').write_text('// Built from copy/zh.txt and copy/en.txt. Edit those, not this file.\nwindow.TEXT=' + body + ';\n', encoding='utf-8')
+        js, f = '// Built from copy/zh.txt and copy/en.txt. Edit those, not this file.\nwindow.TEXT=' + body + ';\n', O / 'text.js'
+    if not f.exists() or f.read_text(encoding='utf-8') != js:      # every page load comes through here; another one may be reading the file
+        f.write_text(js, encoding='utf-8')
 
 
 def bad_braces(v, allowed):
@@ -680,7 +714,12 @@ if __name__ == '__main__':
         use(ROOT / 'demo-data')
         demo.make(D)
         build('--sheets' in flags)
-    if flags & {'--build', '--sheets', '--share'}:
+    if '--import' in flags:
+        try:
+            print('new items 新增', bring_in(sys.argv[sys.argv.index('--import') + 1]))
+        except (IndexError, OSError, ValueError) as e:
+            sys.exit(f'Not imported 没有导入：{e}')
+    if flags & {'--build', '--sheets', '--share', '--import'}:
         if not (D / 'shelf.json').exists():
             sys.exit('No data yet. Run python3 weread.py and paste your key in the page.\n还没有数据，先运行 python3 weread.py，在网页里填 Key。')
         W, shelf = build(bool(flags & {'--sheets', '--share'}), '--share' in flags)

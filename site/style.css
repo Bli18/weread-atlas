@@ -1711,6 +1711,7 @@ th {
   color: var(--mute);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  flex: none;
 }
 .rb span:empty {
   display: none;
@@ -1866,7 +1867,11 @@ th {
 /* Save as image */
 #xd {
   width: min(940px, calc(100vw - 24px));
-  padding: 22px 24px 26px;
+  padding: 0 24px 26px;
+}
+#xd .hd {
+  margin-top: 0;
+  padding-top: 22px;
 }
 .xg {
   display: grid;
@@ -1898,6 +1903,13 @@ th {
   display: grid;
   gap: 8px;
   margin-top: 16px;
+}
+.xh {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
 }
 .ops .play:disabled {
   opacity: 0.45;
@@ -2087,6 +2099,18 @@ dialog {
 dialog::backdrop {
   background: #000a;
 }
+/* The way out stays in sight however long the window is */
+dialog .hd {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: -10px -6px; /* wide enough to cover the focus ring of a field passing under it */
+  padding: 10px 6px;
+  background: var(--paper);
+}
+dialog .hd button {
+  flex: none;
+}
 .x {
   position: sticky;
   top: 10px;
@@ -2180,6 +2204,7 @@ footer {
 .set .ck input {
   width: 20px;
   height: 20px;
+  flex: none;
   accent-color: var(--ink);
 }
 .set .kv {
@@ -2226,11 +2251,6 @@ footer {
   justify-content: space-between;
   align-items: center;
   font-weight: 400;
-}
-.bar3 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
 }
 .set .er {
   color: var(--date);
@@ -2456,7 +2476,7 @@ footer {
     padding-left: 2px;
   }
   #xd {
-    padding: 18px 16px;
+    padding: 0 16px 18px;
   }
   .pn {
     padding: 18px 18px 28px;

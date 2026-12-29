@@ -1,6 +1,7 @@
 // The panel for pasting a key, and the bar that says how far fetching has got. On the reader's own computer weread.py
 // adds it and answers api/*; in the hosted version web.js loads it and answers in its place (window.API).
-// The key stays in this page's memory, so that the next round can start by itself; it is gone once the page is closed.
+// The key stays in this page's memory, so that the next round can start by itself, and is gone once the page is closed,
+// unless the reader ticks “remember”: then this browser keeps it as wr-key until it is unticked, refused or cleared.
 {
   const E = (t) => t.replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';'),
     X = (k, o) => E(txt(k, o));
@@ -23,10 +24,11 @@
     say = (m) => (m ? txt(...m) : ''), // messages arrive as [key, values]
     sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // What the last round did stays in the browser, so it can still be told after a refresh: { at, year, steps, left, error, next, hide }
-  let key = '',
+  let key = store.get('wr-key', ''),
     s = {}, // api/status
     seen = 0, // the rev of the data on screen
     polling = false,
+    quiet = false, // the bar was closed during this round
     run = store.get('wr-run', {});
   const gap = () => store.get('wr-gap', 2), // hours between rounds, 0 = not by itself
     step = (k, year) => txt(`步骤 ${k + 1}`, { 年: year || new Date().getFullYear() }),
@@ -40,7 +42,7 @@
     store.set('wr-run', run);
   };
   const note = () => {
-    if (s.error?.[0] === '错：Key') key = '';
+    if (s.error?.[0] === '错：Key') store.set('wr-key', (key = ''));
     const steps = s.steps.length ? s.steps : run.steps || []; // refused before it got as far as counting
     run = { at: s.at, year: s.year || run.year, steps, left: steps.reduce((n, x) => n + (x ? x[1] - x[0] : 0), 0), error: s.error };
     plan();
@@ -58,18 +60,17 @@
     const r = s.running ? s : run,
       now = s.running && s.steps?.[s.step],
       put = (e, v) => e.textContent === v || (e.textContent = v); // screen readers hear only what changed
-    bar.hidden = !has() || d.open || !(s.running || (run.at && !run.hide));
+    bar.hidden = !has() || d.open || !(s.running ? !quiet : run.at && !run.hide);
     D.body.classList.toggle('rbar', !bar.hidden);
     put(bar.children[0], s.running ? txt('正在取', { 内容: step(s.step, s.year) }) : news());
     put(bar.children[1], now ? now.join(' / ') : '');
     put(bar.children[2], txt('详情'));
-    bar.children[3].hidden = s.running;
     bar.children[3].setAttribute('aria-label', txt('关闭'));
     bar.style.setProperty('--p', now?.[1] ? now[0] / now[1] : 0);
     q('kf').hidden = !!s.running;
     q('k').required = !key;
     q('k').placeholder = key ? txt('Key 还在') : '';
-    q('kc').textContent = has() ? txt(s.running ? '关闭' : '先不更新') : en() ? '中文' : 'English';
+    q('kc').textContent = has() ? txt('关闭') : en() ? '中文' : 'English';
     q('kx').hidden = !web || !has() || s.running;
     q('st').innerHTML = [0, 1, 2, 3, 4, 5, 6]
       .map((k) => {
@@ -131,6 +132,9 @@
   const begin = async (noweb) => {
     const r = await post('api/start', { key, noweb });
     if (r.ok) {
+      quiet = false;
+      run.next = gap() ? Date.now() + gap() * 36e5 : 0; // if the page is closed or refreshed halfway, a remembered key does not start again at once
+      store.set('wr-run', run);
       s = { running: true, step: 0, msg: '正在取书架', steps: run.steps, year: run.year };
       paint();
       poll();
@@ -142,15 +146,16 @@
     if (key && !s.running && gap() && next && Date.now() >= next) begin();
   }, 2e4);
   const draw = () => {
-    d.innerHTML = `<form class="set"><h2>${X(has() ? '更新标题' : '第一次标题')}</h2>
+    d.innerHTML = `<form class="set"><div class="hd"><h2>${X(has() ? '更新标题' : '第一次标题')}</h2><button type="button" id="kc"></button></div>
 <div id="kf"><ol><li>${X('第一步').replace('{链接}', `<a href="https://weread.qq.com/r/weread-skills" target="_blank" rel="noopener">${X('链接文字')}</a>`)}</li><li>${X('第二步')}</li></ol>
 <label for="k">API Key<span class="kv"><input id="k" type="password" autocomplete="current-password" spellcheck="false" autofocus><button type="button" id="ks" aria-pressed="false">${X('显示')}</button></span></label>
+<label class="ck"><input id="kr" type="checkbox"${store.get('wr-key', '') ? ' checked' : ''}>${X('记住 Key')}</label>
 ${has() ? '' : `<label class="ck"><input id="nw" type="checkbox" checked>${X('不列网文')}</label>`}
 <p class="sub">${X(web ? '填 Key 说明网页版' : '填 Key 说明')}</p>
 <button class="go">${X('开始取')}</button><p class="er" id="er" role="alert"></p></div>
 <p id="pm" aria-live="polite"></p><ol class="stp" id="st"></ol>
 <label class="ag" for="ag">${X('自动继续')}<select id="ag">${[2, 4, 8, 0].map((h) => `<option value="${h}">${h ? X('每几小时', { n: h }) : X('不自动')}</option>`).join('')}</select></label>
-<div class="bar3"><button type="button" id="kc"></button><button type="button" id="kx">${X('清除数据')}</button></div></form>`;
+<button type="button" id="kx">${X('清除数据')}</button></form>`;
     btn.textContent = txt('更新标题');
     q('ag').value = gap();
     q('ag').onchange = (e) => {
@@ -158,6 +163,7 @@ ${has() ? '' : `<label class="ck"><input id="nw" type="checkbox" checked>${X('�
       if (run.at && !s.running) plan();
       paint();
     };
+    q('kr').onchange = (e) => store.set('wr-key', e.target.checked ? key : '');
     q('ks').onclick = () => {
       const show = q('k').type === 'password';
       q('k').type = show ? 'text' : 'password';
@@ -183,8 +189,8 @@ ${has() ? '' : `<label class="ck"><input id="nw" type="checkbox" checked>${X('�
       key = q('k').value.trim() || key;
       q('k').value = '';
       const r = await begin(q('nw') ? q('nw').checked : null);
-      if (r.ok) return;
-      key = '';
+      if (r.ok) return store.set('wr-key', q('kr').checked ? key : '');
+      key = store.get('wr-key', '');
       paint();
       q('er').textContent = say(r.error || ['错：没开始']);
     };
@@ -198,9 +204,30 @@ ${has() ? '' : `<label class="ck"><input id="nw" type="checkbox" checked>${X('�
   };
   btn.onclick = bar.children[2].onclick = open;
   bar.children[3].onclick = () => {
-    run.hide = 1;
-    store.set('wr-run', run);
+    if (s.running) quiet = true;
+    else {
+      run.hide = 1;
+      store.set('wr-run', run);
+    }
     paint();
+  };
+  // “导出网页” in the save window; app.js draws the button and passes it on, with the line below it
+  window.onExport = async (b, p) => {
+    b.disabled = true;
+    try {
+      if (!window.Export) await script('export.js');
+      const [file, bare] = await Export.page((n, all) => (p.textContent = txt('正在放封面', { 第几: n, 张数: all }))),
+        a = D.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = `reading-${new Date().toLocaleDateString('sv')}.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
+      p.textContent = lines(txt('导出好了', { 大小: Math.ceil(file.size / 1e6) }), bare && of('几本没封面', bare));
+    } catch (e) {
+      console.error(e);
+      p.textContent = txt('没导出');
+    }
+    b.disabled = false;
   };
   const attach = () => {
     if (!has()) return;
@@ -217,6 +244,7 @@ ${has() ? '' : `<label class="ck"><input id="nw" type="checkbox" checked>${X('�
     attach();
   });
   d.addEventListener('close', paint);
+  d.addEventListener('click', (e) => e.target === d && has() && d.close());
   d.addEventListener('cancel', (e) => has() || e.preventDefault());
   if (!has()) {
     D.documentElement.lang = LANGS[LANG][0];
