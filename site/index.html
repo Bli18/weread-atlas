@@ -17,14 +17,15 @@
   <div class="side"><figure class="chart c"><svg id="china" role="img" data-aria="中国分省地图"></svg><figcaption id="cnote"></figcaption></figure><div class="now" id="now" aria-live="polite"></div></div>
  </div>
  <div class="tl"><div class="dots" id="dots"></div><input type="range" id="rng" data-aria="时间轴"><div class="ticks" id="ticks"></div></div>
- <div class="ctl"><button class="play" id="play"></button><p class="state"><span id="state"></span> <small id="long"></small></p><button class="dl" data-dl="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span data-text="保存"></span></button></div>
+ <div class="ctl"><button class="play" id="play"></button><p class="state"><span id="state"></span></p></div>
 </div></section>
 <div id="body"></div>
 </main>
 <main id="p-shelf" hidden>
-<section><div class="in"><div class="hh"><h1 data-text="书架"></h1><p id="ss"></p></div>
-<div class="tools"><div class="seg" id="fs" role="group" data-aria="状态"></div><input id="q" type="search" data-aria="搜索框"><select id="fg" data-aria="国家"></select><select id="fc" data-aria="分类"></select><select id="fo" data-aria="排列"><option value="y" data-text="按读完年份"></option><option value="g" data-text="按作者国家"></option><option value="u" data-text="按最近阅读"></option><option value="n" data-text="按笔记多少"></option></select></div>
-<p id="cnt" class="sub" aria-live="polite"></p>
+<section><div class="in"><div class="hh"><h1 data-text="书架"></h1><div class="tools"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" data-aria="搜索框"></label><button id="bf" popovertarget="fp" data-aria="筛选"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span data-text="筛选"></span></button><button id="bo" popovertarget="op"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14m-3-3 3 3 3-3M13 7h8M13 12h6M13 17h4"/></svg><span id="on"></span></button></div></div>
+<div class="dc" id="fp" popover></div><div class="dc" id="op" popover></div>
+<div class="sw" id="fs" role="group" data-aria="状态"></div><div class="chips" id="chips"></div>
+<p id="cnt" aria-live="polite"></p>
 <div id="books"></div></div></section>
 </main>
 <footer class="in" id="foot"></footer>

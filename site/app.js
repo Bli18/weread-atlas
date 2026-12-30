@@ -1288,7 +1288,6 @@ if (window.WR && Object.keys(WR).length) {
       after(W);
     } else year(W);
     notch();
-    buttons();
   };
   // The year in the middle of the header: arrows to the years beside it, and a pop-up with all of them
   const yearBar = () => {
@@ -1317,6 +1316,7 @@ if (window.WR && Object.keys(WR).length) {
     if (location.hash === '#shelf') location.hash = '#year';
     show(y === 'all' ? y : +y);
   };
+  const root = document.documentElement;
   // Shelf: covers only; titles show on hover and in the dialog
   const ST = [
       [3, '读完'],
@@ -1326,39 +1326,19 @@ if (window.WR && Object.keys(WR).length) {
       [4, '有声书'],
       [-1, '全部'],
     ],
+    SO = [
+      ['y', '按读完年份'],
+      ['g', '按作者国家'],
+      ['u', '按最近阅读'],
+      ['n', '按笔记多少'],
+    ],
     F = { s: 3, o: 'y', ...store.get('wr-shelf2', {}) },
-    cnt = (s) => SHELF.filter((b) => s < 0 || b.st === s).length,
-    by = (k) =>
-      Object.entries(
-        SHELF.reduce((m, b) => {
-          if (b[k]) m[b[k]] = (m[b[k]] || 0) + 1;
-          return m;
-        }, {}),
-      ).sort((a, b) => b[1] - a[1]);
+    P = { g: '', c: '' }, // the country and category picked; both are open again on the next visit
+    whole = new Set(); // lists opened to the end
   const tools = () => {
     if (F.s === 4 && !S.audio) F.s = 3;
-    $('ss').textContent = txt('书架说明', { 总数: SHELF.length - cnt(4), 读完: cnt(3) });
+    ['g', 'c'].forEach((k) => SHELF.some((b) => b[k] === P[k]) || (P[k] = ''));
     $('q').placeholder = txt('搜索框');
-    const kg = $('fg').value,
-      kc = $('fc').value;
-    $('fg').innerHTML =
-      `<option value="">${X('全部国家')}</option>` +
-      by('g')
-        .map((c) => `<option value="${E(c[0])}">${E(count(txt(c[0]), c[1]))}</option>`)
-        .join('');
-    $('fc').innerHTML =
-      `<option value="">${X('全部分类')}</option>` +
-      by('c')
-        .map((c) => `<option value="${E(c[0])}">${E(count(txt(c[0]), c[1]))}</option>`)
-        .join('');
-    $('fs').innerHTML = ST.filter((s) => s[0] !== 4 || cnt(4))
-      .map((s) => `<button data-s="${s[0]}">${X(s[1])} ${cnt(s[0])}</button>`)
-      .join('');
-    $('fo').value = F.o;
-    $('fg').value = kg;
-    $('fc').value = kc;
-    if ($('fg').selectedIndex < 0) $('fg').value = '';
-    if ($('fc').selectedIndex < 0) $('fc').value = '';
     const no = [!S.web && txt('网络小说'), !S.audio && txt('有声书'), !S.priv && txt('私密书')].filter(Boolean),
       np = new Set(
         ys
@@ -1374,15 +1354,42 @@ if (window.WR && Object.keys(WR).length) {
   };
   const shelf = () => {
     const q = $('q').value.trim().toLowerCase(),
-      g = $('fg').value,
-      c = $('fc').value,
-      o = (F.o = $('fo').value),
-      a = SHELF.filter((b) => (F.s < 0 || b.st === F.s) && (!g || b.g === g) && (!c || b.c === c) && (!q || hay(b).includes(q))).sort(
-        (x, y) => (o === 'n' ? y.n - x.n : y.u.localeCompare(x.u)),
-      );
-    document.querySelectorAll('#fs button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.s === F.s));
+      o = F.o,
+      // every number counts the books its button would show, so each group leaves its own choice (`but`) out
+      hit = (b, but) =>
+        (but === 's' || F.s < 0 || b.st === F.s) &&
+        ['g', 'c'].every((k) => k === but || !P[k] || b[k] === P[k]) &&
+        (!q || hay(b).includes(q)),
+      a = SHELF.filter((b) => hit(b)).sort((x, y) => (o === 'n' ? y.n - x.n : y.u.localeCompare(x.u))),
+      at = document.activeElement.dataset.f,
+      btn = (k, v, on, name, n) =>
+        `<button data-f="${k}:${E(v)}" aria-pressed="${on}"><span>${E(name)}</span>${n == null ? '' : `<small>${n}</small>`}</button>`,
+      left = SHELF.filter((b) => hit(b, 's')),
+      list = (k, title) => {
+        const m = new Map(P[k] ? [[P[k], 0]] : []);
+        SHELF.forEach((b) => b[k] && hit(b, k) && m.set(b[k], (m.get(b[k]) || 0) + 1));
+        const l = [...m].sort((x, y) => y[1] - x[1]),
+          top = whole.has(k) || l.length < 9 ? l : l.filter((x, i) => i < 7 || x[0] === P[k]);
+        return `<div role="group" aria-label="${X(title)}"><h3>${X(title)}</h3>${btn(k, '', !P[k], txt('全部'))}${top.map(([v, n]) => btn(k, v, v === P[k], txt(v), n)).join('')}${top.length < l.length ? `<button data-f="m:${k}"><small>${X('还有几个', { n: l.length - top.length })}</small>${arrow('M5 9l7 7 7-7')}</button>` : ''}</div>`;
+      };
     store.set('wr-shelf2', F);
-    $('cnt').textContent = !a.length ? txt('没找到') : q || g || c ? txt('找到', { 本数: a.length }) : '';
+    $('fs').innerHTML = ST.filter(([v]) => v !== 4 || SHELF.some((b) => b.st === 4))
+      .map(([v, k]) => btn('s', v, v === F.s, txt(k), v < 0 ? left.length : left.filter((b) => b.st === v).length))
+      .join('');
+    $('fp').innerHTML = list('g', '国家') + list('c', '分类');
+    $('op').innerHTML = SO.map(([v, k]) => btn('o', v, v === o, txt(k))).join('');
+    $('on').textContent = txt(SO.find((x) => x[0] === o)[1]);
+    $('bo').setAttribute('aria-label', comma(txt('排列'), $('on').textContent));
+    $('chips').innerHTML = ['g', 'c']
+      .filter((k) => P[k])
+      .map((k) => `<button data-f="${k}:" aria-pressed="true">${X(P[k])}${arrow('M6 6l12 12M18 6L6 18')}</button>`)
+      .join('');
+    $('cnt').textContent = !a.length ? txt('没找到') : q || P.g || P.c ? txt('找到', { 本数: a.length }) : '';
+    $('cnt').className = a.length ? 'vh' : 'sub'; // the number is already on the tabs
+    if (at) {
+      const e = [...document.querySelectorAll('#p-shelf [data-f]')].find((e) => e.dataset.f === at && e.offsetParent);
+      (e || $('bf')).focus({ preventScroll: true });
+    }
     const m = new Map();
     a.forEach((b) => {
       const k =
@@ -1405,17 +1412,30 @@ if (window.WR && Object.keys(WR).length) {
       )
       .join('');
   };
-  ['q', 'fg', 'fc', 'fo'].forEach((i) => $(i).addEventListener('input', shelf));
-  $('fs').onclick = (e) => {
-    const b = e.target.closest('button');
-    if (b) {
-      F.s = +b.dataset.s;
-      shelf();
-    }
-  };
+  $('q').addEventListener('input', shelf);
+  $('p-shelf').addEventListener('click', (e) => {
+    const f = e.target.closest('[data-f]')?.dataset.f;
+    if (!f) return;
+    const [k, v] = [f[0], f.slice(2)];
+    if (k === 'm') whole.add(v);
+    else if (k in P) P[k] = v;
+    else F[k] = k === 's' ? +v : v;
+    if (k === 'o') $('op').hidePopover();
+    shelf();
+    if (k === 'm') $('fp').querySelectorAll(`[data-f^="${v}:"]`)[8]?.focus();
+  });
+  // Both panels open under the buttons, at the right edge
+  $('p-shelf').addEventListener(
+    'beforetoggle',
+    (e) => {
+      const r = $('bo').getBoundingClientRect();
+      e.target.style.top = r.bottom + scrollY + 6 + 'px';
+      e.target.style.right = root.clientWidth - $('fs').getBoundingClientRect().right + 'px';
+    },
+    true,
+  );
   // Settings panel
   const RAMP = ['灰绿', '灰蓝', '灰粉', '灰紫', '灰褐', '灰黑'],
-    root = document.documentElement,
     sd = $('sd'),
     xd = $('xd');
   const look = () => {
@@ -1616,7 +1636,6 @@ if (window.WR && Object.keys(WR).length) {
       put('hid', { ...S.hid, [d.h]: +!hid(d.h) });
       if (dlg.open) dlg.close();
     } else if ('x' in d) b.closest('dialog').close();
-    else if (d.dl) openShot(d.dl);
   });
   [sd, xd].forEach((d) =>
     d.addEventListener('click', (e) => {
@@ -1650,14 +1669,6 @@ if (window.WR && Object.keys(WR).length) {
             document.head.append(s);
           });
   const phoneOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
-  const buttons = () =>
-    document.querySelectorAll('#p-year section[id]:not(.only):not(#map):not(#poster)>.in:first-child').forEach((e) => {
-      if (!e.querySelector('.dl') && e.querySelector('h1,h2')?.textContent)
-        e.insertAdjacentHTML(
-          'beforeend',
-          `<button class="dl" data-dl="${e.parentNode.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span data-text="保存">${X('保存')}</span></button>`,
-        );
-    });
   // A canvas side is at most 32767 px, and iPhones also cap the total. Measure first: shrink down to `lo` if one picture then fits, otherwise split by section
   const fits = (w, k) => (phoneOS ? Math.min(16e3 / k, 16e6 / (w * k * k)) : 32e3 / k);
   // Square pictures: narrowest and widest layout in px, and a list that may be cut short (never one whose title gives a number)
@@ -1865,11 +1876,11 @@ if (window.WR && Object.keys(WR).length) {
       NINE.filter((i) => N.some((n) => n[0] === i) && (i !== 'pick' || S.xq || picks.some((p) => p.k === 't'))).slice(0, 9);
     xids = id ? [id] : sh ? null : nine || N.map((n) => n[0]);
     const pv = (sh ? SHELF : cur === 'all' ? ys.flatMap((y) => WR[y].fin) : WR[cur]?.fin || []).filter((b) => b.sec).length;
-    xd.innerHTML = `<div class="hd"><h2 id="xt">${one ? X('保存') + (en() ? ': ' : '：') + E(id ? N.find((n) => n[0] === id)[1] : txt('书架')) : X('保存长图')}</h2><button data-x>${X('关闭')}</button></div><div class="xg"><div class="ops">${sl(
+    xd.innerHTML = `<div class="hd"><h2 id="xt">${sh ? X('保存') + (en() ? ': ' : '：') + X('书架') : X('保存长图')}</h2><button data-x>${X('关闭')}</button></div><div class="xg"><div class="ops">${sh ? '' : `<label class="li">${X('放哪些')}<select id="xw"><option value="">${X('全部板块')}</option>${N.map((n) => `<option value="${n[0]}"${n[0] === id ? ' selected' : ''}>${E(n[1])}</option>`).join('')}</select></label>`}${sl(
       'xl',
       '排版',
       [['m', '手机'], ['w', '电脑'], ...(sh ? [] : [['s', one ? '方图' : '九张方图']])],
-    )}${sh ? '' : sw('xq', '放划线')}${pv ? sw('xv', '放私密书', S.priv ? X('放私密书说明', { 本数: pv }) : '') : ''}${one ? '' : `<details><summary>${X('放哪些')}</summary>${N.map((n) => `<label class="ck"><input type="checkbox" data-id="${n[0]}"${xids.includes(n[0]) ? ' checked' : ''}>${E(n[1])}</label>`).join('')}</details>`}<div id="xs"${web && !dl ? ' hidden' : ''}></div><p id="xe" class="er" role="alert"></p>${!one && window.onExport ? `<div class="xh"><button type="button" id="xh">${X('导出网页')}</button><p class="sub" id="xhs" role="status">${X('导出说明')}</p></div>` : ''}</div><div class="ph" id="xp" tabindex="0" aria-label="${X('预览')}" aria-live="polite"></div></div>`;
+    )}${sh ? '' : sw('xq', '放划线')}${pv ? sw('xv', '放私密书', S.priv ? X('放私密书说明', { 本数: pv }) : '') : ''}${one ? '' : `<details><summary>${X('自己挑')}</summary>${N.map((n) => `<label class="ck"><input type="checkbox" data-id="${n[0]}"${xids.includes(n[0]) ? ' checked' : ''}>${E(n[1])}</label>`).join('')}</details>`}<div id="xs"${web && !dl ? ' hidden' : ''}></div><p id="xe" class="er" role="alert"></p>${!sh && window.onExport ? `<div class="xh"><button type="button" id="xh">${X('导出网页')}</button><p class="sub" id="xhs" role="status">${X('导出说明')}</p></div>` : ''}</div><div class="ph" id="xp" tabindex="0" aria-label="${X('预览')}" aria-live="polite"></div></div>`;
     sync();
     if (!xd.open) xd.showModal();
     xd.scrollTop = 0;
@@ -1918,6 +1929,10 @@ if (window.WR && Object.keys(WR).length) {
   };
   xd.addEventListener('change', (e) => {
     const t = e.target;
+    if (t.id === 'xw') {
+      openShot(t.value);
+      return $('xw').focus();
+    }
     if (t.dataset.o) put(t.dataset.o, t.type === 'checkbox' ? +t.checked : t.value);
     if (t.dataset.o === 'xl' && xids?.length !== 1) return openShot('');
     if (t.dataset.id) xids = [...xd.querySelectorAll('[data-id]:checked')].map((i) => i.dataset.id);

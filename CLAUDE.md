@@ -67,7 +67,7 @@ npx wrangler deploy                 # put it online
 - **An author:** one place per line in `site/authors.txt`; English names of authors and their books in `site/names.txt`.
 - **A country:** `site/places.js` for name, code, continent and English name; `DEF` in `site/stamps.js` for its own stamp. Without one it gets the stamp of its continent. Name tags are in `BRACKET`, in both `weread.py` and `site/build.js`.
 - **A new API call:** add it to `CALLS` in `web/worker.js` too; the worker refuses everything not listed. A new outside address also needs the Content-Security-Policy there and a line under Privacy in both READMEs.
-- **A section:** give it a save button like the others and check the saved picture. `.exp` in `style.css` is the look while a picture is drawn, `.sq` the one for squares. `SQ` in `app.js` holds how wide a square may get and which list may be cut short; never cut one whose title gives a number.
+- **A section:** it needs an id and a heading; then it is listed under **Save pictures**, the only place to save from, where one section can be picked. Check the saved picture. `.exp` in `style.css` is the look while a picture is drawn, `.sq` the one for squares. `SQ` in `app.js` holds how wide a square may get and which list may be cut short; never cut one whose title gives a number.
 - **README:** `README.md` and `README.zh-CN.md` change together. Screenshots come from demo data only.
 
 ## Limits that are not obvious from the code
@@ -93,6 +93,7 @@ These were settled with the maintainer; ask before changing them.
 - The date picker for “on this day” has no weekdays, because it stands for the same date in every year.
 - Pace: comics are left out (WeRead's category, or under 100 characters a minute, since some are filed elsewhere), and so are books read for less than 30 minutes.
 - The bookshelf shows covers only. Covers must stay sharp: 250×360 in the sprite sheets.
+- Bookshelf controls: search, filter and order as quiet buttons beside the title (icons on a phone, where search takes the title's place while in use), the reading states as underlined tabs below, the country and category picked as chips. Every number is what a click on it would show, with the other choices kept.
 - Header: pages on the left, one year in the middle with arrows and a panel of all years, actions on the right as quiet buttons. Below 1200px the actions are icons with names for screen readers; on a phone the update and language buttons are only in Settings.
 - Every window has a close button that stays in sight while scrolling (`dialog .hd`, `.x`), and closes with Esc and a click outside. Two exceptions: the first visit, when there is no page behind it, and the text editor, where a stray click would lose edits. Check on a phone, where a window can fill the screen.
 - During a replay each book stays for at least 1 second.

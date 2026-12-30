@@ -253,12 +253,6 @@ const Atlas = (() => {
   };
   const btn = () => {
     $('play').textContent = txt(playing ? '停下' : pos && pos < bk.length ? '接着放' : many ? '重放多年' : '重放一年');
-    const from = pos < bk.length ? pos : 0,
-      s = Math.max(1, Math.round(bk.slice(from).reduce((n, _, i) => n + gone(from + i) + hold, 600) / 1e4)) * 10;
-    $('long').textContent =
-      bk.length && !playing
-        ? txt('要放多久', { 时间: [s >= 60 && of('几分钟', Math.floor(s / 60)), s % 60 && of('几秒', s % 60)].filter(Boolean).join(' ') })
-        : '';
   };
   const stop = () => {
     run++;

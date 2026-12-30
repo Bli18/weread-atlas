@@ -51,7 +51,6 @@
 重放多年 = Replay all years
 停下 = Stop
 接着放 = Continue
-要放多久（可用 {时间}） = About {时间}
 点亮方式 = Light up with
 只点亮 = Color only
 光点 = Moving dot
@@ -216,7 +215,6 @@
 没写想法 = No thoughts written.
 
 [Shelf]
-书架说明（可用 {总数} {读完}） = {总数|book|books}, {读完} finished
 搜索框 = Search title or author
 找到（可用 {本数}） = {本数|book|books} found
 没找到 = Nothing found.
@@ -227,8 +225,8 @@
 国家 = Country
 分类 = Category
 排列 = Order
-全部国家 = All countries
-全部分类 = All categories
+筛选 = Filter
+还有几个（可用 {n}） = {n} more
 按读完年份 = By year finished
 按作者国家 = By author's country
 按最近阅读 = By last read
@@ -309,6 +307,8 @@
 放私密书 = Privately read books
 放私密书说明（可用 {本数}） = {本数|book|books}; if left out, totals leave them out too
 放哪些 = Sections
+全部板块 = All
+自己挑 = Choose several
 存第几张（可用 {第几} {张数}） = Save image {第几} of {张数}
 正在生成 = Making the image
 没生成 = That did not work. Check your connection and try again.
@@ -324,7 +324,6 @@
 几个月（可用 {n}） = {n|month|months}
 几小时（可用 {n}） = {n} h
 几分钟（可用 {n}） = {n} min
-几秒（可用 {n}） = {n} s
 几条（可用 {n}） = {n|note|notes}
 几字（可用 {n}） = {n} characters
 几字母（可用 {n}） = {n} letters

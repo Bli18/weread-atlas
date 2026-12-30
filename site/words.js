@@ -31,7 +31,6 @@ const listed = (a) => a.join(en() ? ', ' : '、');
 const comma = (...a) => a.filter(Boolean).join(en() ? ', ' : '，');
 const lines = (...a) => a.filter(Boolean).join(en() ? ' ' : ''); // sentences in a row
 const quoted = (t) => (en() ? `“${t}”` : `《${t}》`);
-const count = (name, n) => (en() ? `${name} (${n})` : `${name}（${n}）`);
 const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const month = (m) => (en() ? MONTHS[m - 1] : m + ' 月');
 // dates are 'YYYY-MM-DD' strings

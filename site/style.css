@@ -1845,36 +1845,166 @@ h3 + .tops {
   margin-top: 18px;
 }
 
-/* Shelf: covers only */
+::-webkit-search-cancel-button {
+  filter: grayscale(1);
+}
+
+/* Shelf: search, filter and order beside the title, tabs below, then covers only */
+#p-shelf .hh {
+  align-items: center;
+  flex-wrap: nowrap;
+  margin-bottom: 6px;
+}
 .tools {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
   align-items: center;
-  margin-top: 8px;
+  gap: 4px;
+  margin-right: -10px;
+}
+.tools svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.tools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 230px;
+  margin-right: 10px;
+  color: var(--mute);
+  border-bottom: 1px solid var(--bar);
+}
+.tools label:focus-within {
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 0 1px var(--ink);
 }
 .tools input {
-  flex: 1 1 200px;
-}
-.tools select {
-  flex: 0 1 auto;
-  max-width: 100%;
-}
-.seg {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.seg button {
-  border-color: transparent;
+  flex: 1;
+  width: 100%;
+  border: 0;
+  padding: 0;
   background: none;
-  padding: 0 12px;
+  color: var(--ink);
 }
-.seg button[aria-pressed='true'] {
+.tools input:focus-visible {
+  outline: 0; /* the line below it turns dark instead */
+}
+.tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.tools button:hover,
+.hh:has(~ #fp:popover-open) #bf,
+.hh:has(~ #op:popover-open) #bo {
+  background: var(--pale);
+  color: var(--ink);
+}
+#fs {
+  margin-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+#fs button {
+  border-bottom: 2px solid transparent;
+}
+#fs button[aria-pressed='true'] {
+  text-decoration: none;
+  border-color: var(--ink);
+}
+#fs small {
+  margin-left: 5px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mute);
+}
+#fp {
+  width: min(500px, 100vw - 32px);
+  max-height: min(70vh, 560px);
+  overflow: auto;
+}
+#fp:popover-open {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+#fp h3 {
+  font-size: 17px;
+  padding: 4px 10px 8px;
+}
+#fp button,
+#op button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 15px;
+  text-align: left;
+  white-space: normal;
+}
+#fp :is(small, svg) {
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 400;
+}
+#fp svg {
+  width: 14px;
+}
+:is(#fp, #op) button[aria-pressed='true'] {
   background: var(--pale);
   color: var(--ink);
   font-weight: 600;
   border-color: transparent;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+.chips button[aria-pressed='true'] {
+  background: var(--pale);
+  color: var(--ink);
+  border-color: transparent;
+}
+.chips button[aria-pressed]:hover {
+  border-color: var(--ink);
+}
+.chips svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.vh {
+  position: absolute;
+  clip-path: inset(50%);
 }
 .covers {
   display: grid;
@@ -1904,12 +2034,11 @@ h3 + .tops {
   margin-left: 8px;
 }
 
-/* Top buttons and the save button on each section */
+/* Top buttons */
 .acts svg,
 .ybar svg,
 #dp svg,
-.dc svg,
-.dl svg {
+.dc svg {
   width: 18px;
   height: 18px;
   fill: none;
@@ -1919,35 +2048,6 @@ h3 + .tops {
   stroke-linejoin: round;
   flex: none;
 }
-.dl {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  position: absolute;
-  top: -4px;
-  right: max(4vw, 16px);
-  font-size: 14px;
-  padding: 0 12px;
-  border-color: var(--line);
-  color: var(--mute);
-  background: none;
-}
-.dl:hover {
-  color: var(--ink);
-}
-.open .dl,
-.ctl .dl {
-  position: static;
-}
-.in:has(> .dl) > h2,
-.in:has(> .dl) > div:first-child > h2 {
-  padding-right: 92px;
-}
-.chap .dl {
-  top: 8px;
-}
-
 /* Settings: drawer on the right */
 #sd {
   margin: 0 0 0 auto;
@@ -2256,7 +2356,6 @@ h3 + .tops {
 }
 .exp
   :is(
-    .dl,
     #unf,
     .zoom,
     .ctl,
@@ -2270,6 +2369,7 @@ h3 + .tops {
     #dp svg,
     .tq > button,
     .tools,
+    .chips svg,
     #cnt,
     .hint
   ) {
@@ -2902,6 +3002,56 @@ footer {
   }
   .stamps.pv {
     --w: 98px;
+  }
+  /* search is an icon until it is used, then it takes the place of the title */
+  .tools {
+    gap: 0;
+    margin-right: -13px;
+  }
+  .tools button {
+    padding: 0;
+  }
+  .tools button span {
+    display: none;
+  }
+  .tools label {
+    position: relative;
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    margin: 0;
+    border-color: transparent;
+  }
+  .tools input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  #p-shelf .hh:has(#q:focus, #q:not(:placeholder-shown)) h1 {
+    display: none;
+  }
+  #p-shelf .hh:has(#q:focus, #q:not(:placeholder-shown)) :is(.tools, label) {
+    flex: 1;
+  }
+  #p-shelf .hh:has(#q:focus, #q:not(:placeholder-shown)) label {
+    border-color: var(--bar);
+  }
+  #p-shelf .hh:has(#q:focus, #q:not(:placeholder-shown)) input {
+    position: static;
+    opacity: 1;
+  }
+  #fs {
+    gap: 0 13px;
+  }
+  #fs button {
+    font-size: 15px;
+  }
+  #fs small {
+    margin-left: 3px;
+    font-size: 12px;
+  }
+  :is(#fp, #op) button {
+    min-height: 44px;
   }
   .covers {
     grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
