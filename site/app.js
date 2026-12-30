@@ -1233,12 +1233,7 @@ if (window.WR && Object.keys(WR).length) {
   const show = (y) => {
     cur = y;
     store.set('wr-year', y);
-    $('ysel').value = y;
-    document.querySelectorAll('#yrs button').forEach((b) => {
-      const on = b.dataset.y === String(y);
-      b.setAttribute('aria-pressed', on);
-      if (on) $('yrs').scrollLeft = b.offsetLeft - $('yrs').offsetLeft - 60;
-    });
+    yearBar();
     const all = ys.flatMap((k) => WR[k].fin).sort((a, b) => (a.d || a.y + '-12-31').localeCompare(b.d || b.y + '-12-31')),
       nx = ys[0] + 1,
       W =
@@ -1295,23 +1290,32 @@ if (window.WR && Object.keys(WR).length) {
     notch();
     buttons();
   };
+  // The year in the middle of the header: arrows to the years beside it, and a pop-up with all of them
   const yearBar = () => {
-    $('yrs').innerHTML =
-      `<button class="nx" data-y="${ys[0] + 1}">${ys[0] + 1}</button>` +
-      ys.map((y) => `<button data-y="${y}">${y}</button>`).join('') +
-      `<button data-y="all">${X('全部年份')}</button>`;
-    $('ysel').innerHTML = [ys[0] + 1, ...ys, 'all'].map((y) => `<option value="${y}">${y === 'all' ? X('全部年份') : y}</option>`).join('');
+    const line = [...ys].reverse().concat(ys[0] + 1),
+      k = line.indexOf(cur),
+      name = (y) => (y === 'all' ? txt('全部年份') : y),
+      sum = (y) =>
+        y > ys[0] ? X('还没开始') : X('那年本数', { 本数: y === 'all' ? ys.reduce((n, x) => n + WR[x].fin.length, 0) : tot(WR[y]) });
+    [
+      ['yp', k - 1],
+      ['yx', k + 1],
+    ].forEach(([i, j]) => {
+      const y = k < 0 ? '' : line[j] || '';
+      if (!y && document.activeElement === $(i)) $('yb').focus();
+      $(i).disabled = !y;
+      $(i).dataset.y = $(i).title = y;
+      $(i).setAttribute('aria-label', y);
+    });
+    $('yn').textContent = name(cur);
+    $('ym').innerHTML = [...line].reverse().concat('all').map((y) => `<button data-y="${y}"${y === cur ? ' aria-current="true" autofocus' : ''}><b>${E(name(y))}</b><small>${sum(y)}</small></button>`).join(''); // prettier-ignore
   };
-  $('ysel').onchange = (e) => {
+  $('yr').onclick = (e) => {
+    const y = e.target.closest('[data-y]')?.dataset.y;
+    if (!y) return;
+    $('ym').hidePopover();
     if (location.hash === '#shelf') location.hash = '#year';
-    show(e.target.value === 'all' ? 'all' : +e.target.value);
-  };
-  $('yrs').onclick = (e) => {
-    const b = e.target.closest('button');
-    if (b) {
-      if (location.hash === '#shelf') location.hash = '#year';
-      show(b.dataset.y === 'all' ? 'all' : +b.dataset.y);
-    }
+    show(y === 'all' ? y : +y);
   };
   // Shelf: covers only; titles show on hover and in the dialog
   const ST = [
@@ -1954,12 +1958,12 @@ if (window.WR && Object.keys(WR).length) {
     document.title = txt('网页标题');
     document.querySelectorAll('[data-text]').forEach((e) => (e.textContent = txt(e.dataset.text)));
     document.querySelectorAll('[data-aria]').forEach((e) => e.setAttribute('aria-label', txt(e.dataset.aria)));
+    document.querySelectorAll('.acts [data-aria]').forEach((e) => (e.title = txt(e.dataset.aria))); // narrow headers show icons only
     const o = en() ? 'zh' : 'en';
     $('lg').textContent = en() ? '中文' : 'EN';
     $('lg').dataset.lg = o;
     $('lg').lang = LANGS[o][0];
     $('lg').setAttribute('aria-label', LANGS[o][1]);
-    yearBar();
     panel();
     sync();
     document.dispatchEvent(new Event('words'));

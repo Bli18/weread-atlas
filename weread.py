@@ -8,9 +8,11 @@ Standard library only.
   python3 weread.py --sheets     same, and pack covers into sprite sheets (for static hosting; needs Pillow)
   python3 weread.py --share      same as --sheets, but books hidden in Settings are really left out of the files
   python3 weread.py --import F   add what a page exported from the hosted version holds to data/
+  python3 weread.py --background stay open and update by itself as often as the page says (macOS)
 
-This program never writes the key to disk. The browser keeps it only if you tick “remember”."""
-import sys, json, time, re, csv, math, ssl, gzip, base64, pathlib, threading, webbrowser, collections
+This program never writes the key to a file. The browser keeps it only if you tick “remember”; with --background it is in
+the macOS Keychain."""
+import sys, json, subprocess, time, re, csv, math, ssl, gzip, base64, pathlib, threading, webbrowser, collections
 import datetime as dt, urllib.request, urllib.error
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
@@ -604,7 +606,131 @@ STATE = {'running': False, 'msg': '', 'title': '', 'year': '', 'step': 0, 'steps
 LOCK = threading.Lock()
 
 
+# ---------- the log: what each round brought ----------
+def snap():
+    books = lambda f: {b['bookId']: b for b in load(D / f, {}).get('books') or []}
+    return books('shelf.json'), books('notebooks.json'), load(D / 'years.json', {}), {f.stem: load(f) for f in B.glob('*.json')} if B.exists() else {}
+
+
+def changes(was, now):
+    """Compare two snaps: minutes read, books opened, notes written and books finished in between, and older items filled in."""
+    (S0, N0, Y0, O0), (S1, N1, Y1, O1) = was, now
+    noweb, fin_at = settings()['noweb'], page_set()['fin']
+    listed = lambda i: not (noweb and is_web(S1.get(i) or {}))
+    name = lambda i: (S1.get(i) or (O1.get(i, {}).get('info') or {}).get('data') or {}).get('title') or ''
+    more = lambda i, k: max(0, ((N1.get(i) or {}).get(k) or 0) - ((N0.get(i) or {}).get(k) or 0)) if S0 else 0
+    size = lambda o, k, inner: len(((o.get(k) or {}).get('data') or {}).get(inner) or [])
+    known = [y for y in Y1 if y in Y0 or Y0 and y > max(Y0)]      # a year fetched for the first time only now is not news
+
+    def done(S, N, Y, O):
+        return {i for i, b in S.items() if b.get('finishReading') or (progress(i, S, N, O.get(i) or {}) or 0) >= fin_at} | {
+            i for y in known for i in ((Y.get(y) or {}).get('shareInfo') or {}).get('finishReadingBookIds') or []}
+
+    when = lambda S, i: (S.get(i) or {}).get('readUpdateTime') or 0
+    opened = sorted((i for i in S1 if i in S0 and when(S1, i) > when(S0, i)), key=lambda i: -when(S1, i))
+    old = {}
+    for i, o in O1.items():
+        o0 = O0.get(i) or {}
+        for k in o:
+            if k in ('highlights', 'thoughts'):
+                n = size(o, k, 'updated' if k == 'highlights' else 'reviews') - size(o0, k, 'updated' if k == 'highlights' else 'reviews') - more(i, 'noteCount' if k == 'highlights' else 'reviewCount')
+            else:
+                n = i not in opened and o[k].get('stamp') != (o0.get(k) or {}).get('stamp')
+            if n > 0:
+                a = old.setdefault(k, [0, 0])
+                a[0], a[1] = a[0] + 1, a[1] + n
+    return {'min': round(sum((Y1[y].get('totalReadTime') or 0) - ((Y0.get(y) or {}).get('totalReadTime') or 0) for y in known) / 60),
+            'read': [[i, name(i), progress(i, S0, N0, O0.get(i) or {}), progress(i, S1, N1, O1.get(i) or {})] for i in opened if listed(i)],
+            'new': [sum(more(i, k) for i in N1 if listed(i)) for k in ('noteCount', 'reviewCount')],
+            'fin': [[i, name(i)] for i in sorted(done(*now) - done(*was)) if S0 and listed(i)], 'old': old}
+
+
+def log(e):
+    """Put an entry on top, or replace the one with the same start."""
+    save(D / 'log.json', [e] + [x for x in load(D / 'log.json', []) if x['at'] != e['at']][:499])
+
+
+# A program that imports this file can put its own functions here. before() and after() run around each round;
+# after() returns the names of what it could not update, places() the other copies: [{zh, en, at, by: {zh, en}}]
+before = after = places = lambda: []
+
+
+# ---------- updating by itself, with --background ----------
+AUTO = False                                              # settings.json says how often: {every: hours, time: 'HH:MM'}
+EVERY = (24, 4, 8, 72, 168, 0)                            # first one = default, 0 = never by itself
+
+
+def auto_set(q=None):
+    q = q if isinstance(q, dict) else settings().get('auto') or {}
+    return {'every': q['every'] if q.get('every') in EVERY and type(q['every']) is int else EVERY[0],
+            'time': q['time'] if re.fullmatch(r'([01]\d|2[0-3]):[0-5]\d', str(q.get('time'))) else '09:00'}
+
+
+def due():
+    """When the next round starts by itself, in seconds; None if it waits for the reader."""
+    a, last = auto_set(), next(iter(load(D / 'log.json', [])), None)
+    if not a['every']:
+        return None
+    if not last:
+        return 0
+    t, why = last['at'] / 1000, (last.get('error') or [''])[0]
+    if why in ('错：Key', '错：没有 Key'):
+        return None
+    if why in ('错：太频繁', '错：没回复'):
+        return t + 3600 * (3 if why == '错：太频繁' else 1)
+    if a['every'] < 24:
+        return t + 3600 * a['every']
+    n = dt.datetime.fromtimestamp(t).replace(hour=int(a['time'][:2]), minute=int(a['time'][3:]), second=0, microsecond=0)
+    if a['every'] > 24:
+        n += dt.timedelta(days=a['every'] // 24)
+    elif n.timestamp() <= t:
+        n += dt.timedelta(days=1)
+    return max(n.timestamp(), t + 7200)      # rounds stay two hours apart
+
+
+def keychain(key=''):
+    """The key kept in the macOS Keychain; given one, keep it there first. It goes through stdin, so it never shows up in the process list."""
+    if key:
+        subprocess.run(['/usr/bin/security', '-i'], input=f'add-generic-password -U -a weread -s weread-atlas -w {key}\n', capture_output=True, text=True)
+    return subprocess.run(['/usr/bin/security', 'find-generic-password', '-a', 'weread', '-s', 'weread-atlas', '-w'], capture_output=True, text=True).stdout.strip()
+
+
+def tick():
+    n = due()
+    if n is None or time.time() < n or STATE['running']:
+        return
+    key = keychain()
+    if key:
+        begin(key)
+    else:
+        STATE.update(error=['错：没有 Key', {}], at=int(time.time() * 1000))
+        log({'at': STATE['at'], 'error': STATE['error'], 'left': None})
+
+
+def ticker():
+    while True:      # short steps instead of one long sleep: a computer that was asleep catches up once it wakes
+        try:
+            tick()
+        except Exception as e:
+            print(time.strftime('%F %T'), type(e).__name__, e)
+        time.sleep(20)
+
+
+def begin(key, noweb=None):
+    with LOCK:
+        if STATE['running']:
+            return False
+        STATE.update(running=True, msg='正在取书架', title='', step=0, steps=[], left=None, error='')
+        if noweb is not None:
+            save(D / 'settings.json', {**settings(), 'noweb': bool(noweb)})
+    threading.Thread(target=job, args=(key,), daemon=True).start()
+    return True
+
+
 def job(key):
+    e = {'at': int(time.time() * 1000)}
+    was = had = other = None
+
     def draw():
         if all((D / f).exists() for f in ('shelf.json', 'notebooks.json', 'years.json')):
             COVERS.clear()
@@ -616,15 +742,34 @@ def job(key):
         if new:
             draw()
     try:
+        had = AUTO and keychain()
+        other = had and had != key and ((load(D / 'log.json', []) or [{}])[0].get('error') or [''])[0] != '错：Key'      # typed to replace one that still works
+        before()
+        was = snap()
         STATE['left'] = fetch(key, say)
-    except Stop as e:
-        STATE['error'] = ['错：次数用完', {}] if str(e) == 'limit' else e.msg
-    except Exception as e:                       # never carry the key or a whole reply onto the page
-        STATE['error'] = ['错：别的', {'类型': type(e).__name__}]
+    except Stop as x:
+        STATE['error'] = ['错：次数用完', {}] if str(x) == 'limit' else x.msg
+    except Exception as x:                       # never carry the key or a whole reply onto the page
+        STATE['error'] = ['错：别的', {'类型': type(x).__name__}]
     try:
         draw()
-    except Exception as e:
-        STATE['error'] = STATE['error'] or ['错：生成', {'类型': type(e).__name__}]
+    except Exception as x:
+        STATE['error'] = STATE['error'] or ['错：生成', {'类型': type(x).__name__}]
+    if other and STATE['error'][:1] == ['错：Key']:      # nothing was fetched and the old key stays, so this round leaves no trace
+        return STATE.update(running=False, at=e['at'], error=['错：新 Key', {}])
+    steps = STATE['steps']
+    e.update(error=STATE['error'], steps=steps, left=sum(b - a for a, b in filter(None, steps)) if steps else None)
+    try:
+        if was:
+            e.update(changes(was, snap()))
+        log(e)                                   # before after(): if that is cut short, the round still counts as done
+        if AUTO and steps and had != key:
+            keychain(key)                        # typed into the page, and WeRead answered it
+        STATE.update(msg='正在更新别处', title='')
+        e['miss'] = after()
+        log(e)
+    except Exception as x:
+        STATE['error'] = STATE['error'] or ['错：别的', {'类型': type(x).__name__}]
     STATE.update(running=False, at=int(time.time() * 1000))
 
 
@@ -652,7 +797,11 @@ class Web(BaseHTTPRequestHandler):
             return self.reply(403)
         p = urllib.request.unquote(self.path.split('?')[0]).lstrip('/') or 'index.html'
         if p == 'api/status':
-            return self.reply(200, json.dumps({**STATE, 'edit': EDITOR.exists()}, ensure_ascii=False).encode())
+            return self.reply(200, json.dumps({**STATE, 'edit': EDITOR.exists(), 'auto': AUTO and {**auto_set(), 'next': due()}}, ensure_ascii=False).encode())
+        if p == 'api/log':
+            f = D / 'data.js'
+            here = [{'zh': '本机网页', 'en': 'This page', 'at': int(f.stat().st_mtime * 1000)}] if f.exists() else []
+            return self.reply(200, json.dumps({'log': load(D / 'log.json', []), 'places': here + places()}, ensure_ascii=False).encode())
         if p == 'api/text':
             return self.reply(200, json.dumps({n: copy_rows(n) for n in LANGS}, ensure_ascii=False).encode()) if EDITOR.exists() else self.reply(404)
         if p == 'text.js':
@@ -673,7 +822,7 @@ class Web(BaseHTTPRequestHandler):
         self.reply(200, b, ctype + ('; charset=utf-8' if ctype.startswith('text') else ''))
 
     def do_POST(self):
-        if not self.ours() or not self.headers.get('Origin') or self.path not in ('/api/start', '/api/text', '/api/set'):
+        if not self.ours() or not self.headers.get('Origin') or self.path not in ('/api/start', '/api/text', '/api/set', '/api/auto', '/api/clear'):
             return self.reply(403)
         if self.path == '/api/set':
             return self.save_set()
@@ -681,18 +830,28 @@ class Web(BaseHTTPRequestHandler):
             return self.save_text()
         try:
             q = json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 4096)))
-            key = str(q['key']).strip()
-        except (ValueError, KeyError, TypeError):
+            key = str(q.get('key') or '').strip()
+        except (ValueError, AttributeError):
             return self.reply(400)
-        if not re.fullmatch(r'[\w-]{12,200}', key):
-            return self.fail(400, '错：Key 样子')
-        with LOCK:
+        if self.path == '/api/clear':            # the last round stays: it says when the next one is due
             if STATE['running']:
                 return self.fail(409, '错：正在更新')
-            STATE.update(running=True, msg='正在取书架', title='', step=0, left=None, error='')
-        noweb = settings()['noweb'] if q.get('noweb') is None else bool(q['noweb'])
-        save(D / 'settings.json', {**settings(), 'noweb': noweb})
-        threading.Thread(target=job, args=(key,), daemon=True).start()
+            save(D / 'log.json', load(D / 'log.json', [])[:1])
+            return self.reply(200, b'{}')
+        if self.path == '/api/auto':
+            if not AUTO:
+                return self.reply(404)
+            with LOCK:
+                save(D / 'settings.json', {**settings(), 'auto': auto_set(q)})
+            return self.reply(200, b'{}')
+        if AUTO and not key:
+            key = keychain()
+            if not key:
+                return self.fail(400, '错：没有 Key')
+        if not re.fullmatch(r'[\w-]{12,200}', key):
+            return self.fail(400, '错：Key 样子')
+        if not begin(key, q.get('noweb')):
+            return self.fail(409, '错：正在更新')
         self.reply(202, b'{}')
 
     def save_set(self):
@@ -716,17 +875,27 @@ class Web(BaseHTTPRequestHandler):
         self.fail(400, *err[:1], **err[1]) if err else self.reply(200, b'{}')
 
 
-def serve():
+def serve(background=False):
+    global AUTO
     ThreadingHTTPServer.request_queue_size = 64      # the default of 5 drops connections when several pages load at once
-    for port in (8765, 8766, 8767, 0):
-        try:
-            s = ThreadingHTTPServer(('127.0.0.1', port), Web)
-            break
-        except OSError:
-            continue
+    if background:
+        if sys.platform != 'darwin':
+            sys.exit('--background needs the macOS Keychain. 后台更新要用 macOS 的钥匙串，这台电脑用不了。')
+        AUTO = True
+        threading.Thread(target=ticker, daemon=True).start()
+    s = None
+    while not s:
+        for port in (8765,) if background else (8765, 8766, 8767, 0):      # in the background always the same address; wait until it is free
+            try:
+                s = ThreadingHTTPServer(('127.0.0.1', port), Web)
+                break
+            except OSError:
+                continue
+        else:
+            time.sleep(10)
     url = f'http://127.0.0.1:{s.server_port}/'
-    print('Open 网页地址：', url, '\nClose this window when you are done. 用完关掉这个窗口就行。')
-    if '--no-browser' not in sys.argv:
+    print('Open 网页地址：', url, '' if background else '\nClose this window when you are done. 用完关掉这个窗口就行。')
+    if not background and '--no-browser' not in sys.argv:
         webbrowser.open(url)
     try:
         s.serve_forever()
@@ -757,4 +926,4 @@ if __name__ == '__main__':
             print(y, 'finished', len(w['fin']), '| title unknown', w['unknown'], '| no date', sum(not e['d'] for e in w['fin']), '| no country', sum(not e['g'] for e in w['fin']), '| unfinished', len(w['road']))
         print('shelf', len(shelf))
     else:
-        serve()
+        serve('--background' in flags)

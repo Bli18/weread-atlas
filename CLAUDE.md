@@ -11,6 +11,7 @@ python3 weread.py --demo            # open the page with made-up data (port 8765
 python3 weread.py --demo --build    # rebuild demo data and site/text.js, offline, no server
 python3 weread.py --build           # rebuild data/data.js from replies already fetched
 python3 weread.py --no-browser      # local page without opening a browser
+python3 weread.py --background      # stay open on port 8765 and update by itself (macOS)
 python3 weread.py --import FILE     # merge a page exported from the hosted version into data/
 python3 test_weread.py              # all checks, offline
 npx wrangler dev                    # try the hosted version
@@ -27,6 +28,8 @@ npx wrangler deploy                 # put it online
 **Raw replies are kept, everything else is derived.** `fetch()` saves WeRead's replies unchanged in `data/` (`shelf.json`, `notebooks.json`, `years.json`, `books/<id>.json`). `build()` turns them into `data/data.js`, which defines `window.WR` (one object per year, plus finished and in-progress books), `SHELF`, `YEARS` and `META`. Changing the page or the build never needs a new fetch.
 
 **Fetching goes in seven steps, latest year first:** shelf and the latest year's totals (4 requests, then the page can be drawn), that year's finishing dates, earlier years' totals, the latest year's thoughts, highlights and book lengths, its unfinished books, then the same for earlier years. `plan()` lists what is still missing after every request, so a round can stop anywhere and the next one goes on from there. `rev` in the status goes up when there is something new; `setup.js` then swaps the data and fires `data`, and `app.js` redraws without a reload, unless a dialog is open or a replay is running. `setup.js` also starts the next round by itself (`wr-gap` hours, `wr-run` remembers the last one, both in `localStorage`).
+
+**The log and updating by itself exist only on the reader's own computer.** `job()` in `weread.py` takes a `snap()` before and after a round, and `changes()` turns the two into an entry of `data/log.json`, latest first: minutes from WeRead's yearly totals, books whose `readUpdateTime` moved, new notes from WeRead's own counts, and older items filled in. `/api/log` serves it, `story()` in `setup.js` draws it. With `--background` (`AUTO`), `ticker()` starts a round when `due()` says so, which it works out from the log and from `auto` in `data/settings.json`, so a restart or a sleeping computer loses nothing. That is why `/api/clear` leaves the latest entry: with an empty log the next round starts at once. The page then leaves its own timer alone (`s.auto`). A program that imports `weread` can replace `before()`, `after()` and `places()` to do things around a round and to list other copies of the page.
 
 **Two hosts, one page.** The logic exists twice and must stay in step:
 
@@ -70,7 +73,7 @@ npx wrangler deploy                 # put it online
 ## Limits that are not obvious from the code
 
 - WeRead starts refusing after about 100 requests in a row. Keep 60 per round, 5 s apart, rounds 2 hours apart (3 after a refusal), and the full stop at the first 401, 403 or 499. Never test against the real API in a loop; `test_weread.py` has fake replies.
-- The key is only in memory (of the open page, and of `weread.py` during a round) and in the `Authorization` header, so a refresh loses it. The one exception is the reader ticking “记住 Key”, off by default: then it is in `localStorage` as `wr-key` until unticked, refused with 401 or cleared. It must never reach an exported file, and the tests look for it in every file `weread.py` writes. Request logs on the worker stay off.
+- The key is only in memory (of the open page, and of `weread.py` during a round) and in the `Authorization` header, so a refresh loses it. The one exception is the reader ticking “记住 Key”, off by default: then it is in `localStorage` as `wr-key` until unticked, refused with 401 or cleared. It must never reach an exported file, and the tests look for it in every file `weread.py` writes. With `--background` the key is in the macOS Keychain (`keychain()`), where a key typed into the page goes once WeRead has answered it with data. A refused one leaves the old key, the log and the schedule alone (`错：新 Key`), unless the old one had been refused too; it is passed through stdin, never as an argument. Request logs on the worker stay off.
 - The local server answers only its own host and origin. Keep that check on every new route.
 - Totals for hours and days are WeRead's own and include web novels and audiobooks, whatever Settings hides. They cannot be split. The characters read in a year (`finishReadingWordCount`, `w` in `YEARS`) include web novels too and leave out books the reader imported (ids starting with `CB_`). The page shows that total only until every finished book has its own length (`z`), then adds those up.
 - `/book/info` is documented with a `wordCount` but does not return one. `/book/chapterinfo` does, per chapter; without imported books the sums come within 0.3% of WeRead's yearly totals. Only the sum is kept (`words`). In English books it counts letters, so they are never mixed with Chinese ones: no place in the total or in the stacks by length and pace, but a list of their own below.
@@ -90,6 +93,7 @@ These were settled with the maintainer; ask before changing them.
 - The date picker for “on this day” has no weekdays, because it stands for the same date in every year.
 - Pace: comics are left out (WeRead's category, or under 100 characters a minute, since some are filed elsewhere), and so are books read for less than 30 minutes.
 - The bookshelf shows covers only. Covers must stay sharp: 250×360 in the sprite sheets.
+- Header: pages on the left, one year in the middle with arrows and a panel of all years, actions on the right as quiet buttons. Below 1200px the actions are icons with names for screen readers; on a phone the update and language buttons are only in Settings.
 - Every window has a close button that stays in sight while scrolling (`dialog .hd`, `.x`), and closes with Esc and a click outside. Two exceptions: the first visit, when there is no page behind it, and the text editor, where a stray click would lose edits. Check on a phone, where a window can fill the screen.
 - During a replay each book stays for at least 1 second.
 - New sections are sketched and agreed on before they are built. Sections do not repeat each other. The order: opening, where authors come from (map, stamps, authors), when (totals, calendar, hours), what (finished books, highlights, timelines, in progress), on this day, poster. White and grey grounds alternate.

@@ -171,6 +171,87 @@ assert hit('/api/set', json.dumps({'col': '灰蓝', 'web': 1, 'hid': {'3': 1}}).
 P = w.load(w.D / 'settings.json')
 assert P['noweb'] is False and P['page']['col'] == '灰蓝' and P['page']['hid'] == {'3': 1}
 assert '灰蓝' in hit('/')[1].decode() and w.page_set()['web'] == 1
+# The log: what a round brought, against the state before it
+def state(mins, u, note, prog, shelf=('0', '1', '3'), last=str(YEAR), **one):
+    return ({i: dict(bookId=i, title='书' + i, category=BOOKS[int(i)]['category'], readUpdateTime=u) for i in shelf}, {'0': dict(bookId='0', noteCount=note, reviewCount=1, readingProgress=prog)},
+            {last: dict(totalReadTime=mins * 60, shareInfo=dict(finishReadingBookIds=['1'] if u > 1 else []))}, one)
+
+
+H = lambda n: dict(highlights=dict(stamp=n, data=dict(updated=[{}] * n)))
+was, now = state(10, 1, 2, 40, **{'0': H(2)}), state(47, 2, 5, 43, **{'0': H(5), '1': {**H(4), 'progress': dict(stamp=9, data={})}})
+w.save(w.D / 'settings.json', {**w.settings(), 'noweb': True})
+c = w.changes(was, now)
+assert (c['min'], c['new'], c['fin']) == (37, [3, 0], [['1', '书1']]), c
+assert c['read'] == [['0', '书0', 40, 43], ['1', '书1', None, None]], ('web novels stay out while they are hidden', c['read'])
+assert c['old'] == {'highlights': [1, 4]}, ('new highlights are not old ones', c['old'])
+c = w.changes(({}, {}, {}, {}), now)
+assert (c['min'], c['read'], c['new'], c['fin']) == (0, [], [0, 0], []) and c['old']['highlights'] == [2, 9], ('the first round has no news', c)
+c = w.changes(was, (*now[:2], {**was[2], str(YEAR - 1): dict(totalReadTime=99999, shareInfo=dict(finishReadingBookIds=['0']))}, now[3]))
+assert c['min'] == 0 and not c['fin'], ('an older year fetched only now is not news', c)
+L = w.load(w.D / 'log.json')
+assert len(L) == 1 and L[0]['left'] == 0 and not L[0]['error'] and L[0]['miss'] == [] and json.loads(hit('/api/log')[1])['log'] == L, L
+
+# Updating by itself: when the next round is due
+AT = lambda s: time.mktime(time.strptime(s, '%Y-%m-%d %H:%M'))
+
+
+def next_after(at, every, clock='09:00', error=None):
+    w.save(w.D / 'log.json', [{'at': AT(at) * 1000, 'error': error}])
+    w.save(w.D / 'settings.json', {**w.settings(), 'auto': {'every': every, 'time': clock}})
+    n = w.due()
+    return n and time.strftime('%m-%d %H:%M', time.localtime(n))
+
+
+assert next_after('2025-03-20 09:05', 24) == '03-21 09:00' and next_after('2025-03-20 02:00', 24) == '03-20 09:00'
+assert next_after('2025-03-20 08:30', 24) == '03-20 10:30', 'rounds stay two hours apart'
+assert next_after('2025-03-20 09:05', 72) == '03-23 09:00' and next_after('2025-03-30 21:10', 168, '20:30') == '04-06 20:30' and next_after('2025-03-20 09:05', 72, '20:30') == '03-23 20:30'
+assert next_after('2025-03-20 09:05', 4) == '03-20 13:05' and next_after('2025-03-20 09:05', 0) is None
+assert next_after('2025-03-20 09:05', 24, error=['错：太频繁', {}]) == '03-20 12:05' and next_after('2025-03-20 09:05', 24, error=['错：没回复', {}]) == '03-20 10:05'
+assert next_after('2025-03-20 09:05', 4, error=['错：Key', {}]) is None and next_after('2025-03-20 09:05', 0, error=['错：太频繁', {}]) is None
+assert w.auto_set({'every': 5, 'time': '25:00'}) == w.auto_set({'every': True}) == {'every': 24, 'time': '09:00'}
+
+# The background mode takes the key from the Keychain, keeps one typed into the page there, and never in a file
+E = b'{"every":8,"time":"07:30"}'
+assert hit('/api/auto', E, Origin=U)[0] == 404 and hit('/api/start', b'{}', Origin=U)[0] == 400
+ring, real_ring = [], w.keychain
+w.keychain = lambda key='': (ring.append(key) if key else None, ring[-1] if ring else '')[1]
+
+
+def rest():
+    for _ in range(200):
+        if not w.STATE['running']:
+            return w.load(w.D / 'log.json')
+        time.sleep(.05)
+
+
+w.AUTO = True
+assert hit('/api/auto', E)[0] == 403 and hit('/api/auto', E, Origin='https://evil.example')[0] == 403
+assert hit('/api/auto', E, Origin=U)[0] == 200 and {**json.loads(hit('/api/status')[1])['auto'], 'next': 0} == {'every': 8, 'time': '07:30', 'next': 0}
+assert hit('/api/start', b'{}', Origin=U)[0] == 400
+(w.D / 'log.json').unlink()
+w.tick()
+assert rest()[0]['error'][0] == '错：没有 Key' and w.due() is None
+time.sleep(.01)      # entries are told apart by the millisecond they started
+assert hit('/api/start', K, Origin=U)[0] == 202 and not rest()[0]['error'] and ring == ['wrk-test-000000'], ring
+assert len(rest()) == 2 and w.due() > time.time()
+w.tick()
+assert not w.STATE['running'] and len(rest()) == 2, 'nothing starts before it is due'
+w.save(w.D / 'log.json', [{'at': 1, 'error': ''}])
+w.after = lambda: [{'zh': '别处', 'en': 'elsewhere'}]
+calls.clear(); w.tick()
+assert rest()[0]['miss'][0]['en'] == 'elsewhere' and len(calls) == 4 and len(w.load(w.D / 'log.json')) == 2
+fail.update({1: 401}); calls.clear(); ring[:] = ['wrk-test-old000']
+w.save(w.D / 'log.json', [{'at': 1, 'error': ['错：Key', {}]}])
+assert hit('/api/start', K, Origin=U)[0] == 202 and rest()[0]['error'][0] == '错：Key' and ring == ['wrk-test-old000'], 'a refused key is not kept'
+assert rest()[0]['left'] is None and not [f for f in T.rglob('*') if f.is_file() and b'wrk-test' in f.read_bytes()], 'the key was written to a file'
+w.save(w.D / 'log.json', [{'at': 2, 'error': ''}, {'at': 1, 'error': ''}]); calls.clear()
+assert hit('/api/start', K, Origin=U)[0] == 202 and [x['at'] for x in rest()] == [2, 1] and w.STATE['error'][0] == '错：新 Key' and ring == ['wrk-test-old000'], 'a mistyped new key must not stop the updates'
+fail.clear(); fail.update({1: 500, 2: 500}); calls.clear()
+assert hit('/api/start', K, Origin=U)[0] == 202 and rest()[0]['error'][0] == '错：没回复' and ring == ['wrk-test-old000'], 'a key WeRead never answered is not kept'
+fail.clear(); w.AUTO, w.after, w.keychain = False, lambda: [], real_ring
+assert hit('/api/clear', b'{}')[0] == 403 and hit('/api/clear', b'{}', Origin='https://evil.example')[0] == 403
+top = rest()[0]
+assert hit('/api/clear', b'{}', Origin=U)[0] == 200 and rest() == [top], 'the last round has to stay, or the next one starts at once'
 # Words: only a computer with the marker file can edit them, only from its own page, and bad braces are refused
 J = lambda k, v, lang='zh': json.dumps({'lang': lang, 'rows': {k: v}}).encode()
 w.COPY = T / 'copy'
@@ -196,6 +277,9 @@ rules = [' '.join(r.split()) for r in re.findall(r'([^{}]+)\{[^{}]*\}', flat)]
 twice = {r for r in rules if rules.count(r) > 1}
 assert len(rules) > 200 and not twice, f'styled twice: {twice}'
 
+# A required field that is hidden and empty stops the key form without a word
+assert ' required' not in (SITE / 'setup.js').read_text(encoding='utf-8')
+
 # The two languages match: same keys, same placeholders, everything the code asks for exists, text.js is up to date
 w.COPY = w.ROOT / 'copy'
 if w.COPY.exists():
@@ -207,6 +291,8 @@ if w.COPY.exists():
     src = ''.join((SITE / f).read_text(encoding='utf-8') for f in ('app.js', 'who.js', 'map.js', 'setup.js', 'stamps.js', 'words.js', 'web.js', 'index.html'))
     used = set(re.findall(r"\b(?:X|txt|of|unit)\(\s*'([^'$]+)'", src)) | set(re.findall(r'data-(?:text|aria)="([^"]+)"', src)) | set(re.findall(r"'(错：[^']+|正在[^' ]+)'", (w.ROOT / 'weread.py').read_text(encoding='utf-8')))
     assert not used - zh.keys(), used - zh.keys()
+    parts = set(re.findall(r"'(info|detail|words|thoughts|highlights|progress)', '/", (w.ROOT / 'weread.py').read_text(encoding='utf-8')))
+    assert len(parts) == 6 and not {'补 ' + k for k in parts} - zh.keys(), 'the log has no words for a part'
     old = (SITE / 'text.js').read_text(encoding='utf-8')
     w.copy_js()
     assert (w.O / 'text.js').read_text(encoding='utf-8') == old, 'site/text.js is out of date: run python3 weread.py --demo --build'

@@ -74,6 +74,14 @@ rest arrives. One round fetches up to 60 items in about 5 minutes. If you have m
 it goes on by itself every 2 hours (you can change that) and tells you how much is left. Everything fetched so far
 is kept when you close it. The key is not, unless you tick **Remember**.
 
+The **Update** window keeps a log of what each round brought: time read, books opened, new notes, books finished. It is
+in `data/log.json`; **Clear log** deletes all but the latest entry.
+
+**Let it update by itself (macOS only):** run `python3 weread.py --background` and leave it open. You paste the key once
+and it stays in the Keychain of your Mac. Pick how often in the **Update** window, from every 4 hours to every week, or
+only when you press **Update now**. Nothing is fetched while the computer sleeps; it catches up on waking. **Change key**
+tries a new key first and keeps the old one if WeRead refuses it.
+
 No git? Use **Code → Download ZIP** on this page.
 
 ## What Is on the Page
@@ -121,7 +129,8 @@ No git? Use **Code → Download ZIP** on this page.
 
 - **The key** is held in the open page's memory, so that later rounds can start by themselves, and is gone when
   you close or refresh it. Tick **Remember** and your browser keeps it, readable by anyone who uses that browser, until
-  you untick it. It is sent only to WeRead's own server, `i.weread.qq.com`, and never becomes part of a saved file.
+  you untick it. With `--background` it is in the macOS Keychain instead; to remove it, delete the entry `weread-atlas`
+  in Keychain Access. It is sent only to WeRead's own server, `i.weread.qq.com`, and never becomes part of a saved file.
 - **Your data** stays in the `data/` folder, which git ignores.
 - **The local page** listens on your computer only and refuses requests from other websites.
 - **Outside requests:** covers come from the addresses WeRead gives, fonts from Google Fonts and jsDelivr, and
