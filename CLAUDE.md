@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Keep this file short: change the sentence that is no longer true instead of adding one below it, and leave history to git.
+Keep this file short: change the sentence that is no longer true, and leave history to git.
 
 WeRead Passport turns a WeChat Reading (微信读书) history into a bilingual page: a review of each year, all years together, the notes and the bookshelf. It runs in two ways from the same `site/` folder: on the reader's own computer through `weread.py`, and as a website through a Cloudflare Worker where visitors paste their own key.
 
@@ -61,7 +61,7 @@ npx wrangler deploy                 # put it online
 
 **What waits to be seen.** `app.js` puts `anim` on `<html>` unless the reader wants less motion. Under it a section hides what will move until it gets `seen`, and `go` runs the motion (`enter()`, last block of `style.css`). `anim` is off while a picture is saved, so hide things only under `.anim`. A section starts when the top of what moves in it (`mover()`) gets to about the middle of the window (`eye`), and starts over if the reader leaves before the end; rows still below the window wait as `later`. Within a section the picture comes first and its numbers after it (`.cols em`, `.ax small`, `.nm small` and so on): a new number needs a rule in both lists. `turn()` turns the blank covers of the opening over, slowly, fast, slowly (`beat()`), while `title()` counts along; `turned()` ends that early, so call it before anything reads the title. `fall()` lets the covers of the year fly to the timeline while scrolling, `swap()` moves the finished books from one view to another, `contents()` draws the list at the side from `NAMES`: a new section goes in there too.
 
-**Screens and browsers.** Windows laptops at 125% or 150% leave the page only 585 to 730 px of height, a Mac about 790, iPhones 550 to 660. Whatever has to be seen at once is sized with `svh`: the year of the opening takes the same share of the window on every computer, and the maps get lower so that they fit below the timeline during a replay. `watch()` starts a section in a low window as soon as it fills the screen. The top of `words.js` rewrites the style sheet for browsers without `light-dark()` and popovers (iPhones before iOS 17.5, several Chinese browsers) and stands in for popovers; `@supports not` at the end of `style.css` covers those without `color-mix()`. Use `POP` instead of `:popover-open` in scripts. Try a change at 1280×585, 1366×633, 1440×790, 390×664 and 375×553, and with real data too, whose timeline is taller than the demo's.
+**Screens and browsers.** Windows laptops at 125% or 150% leave the page only 585 to 730 px of height, a Mac about 790, iPhones 550 to 660. Whatever has to be seen at once is sized with `svh`: the year of the opening takes the same share of the window on every computer, and the maps get lower so that they fit below the timeline during a replay. `watch()` starts a section in a low window as soon as it fills the screen. The top of `words.js` rewrites the style sheet for browsers without `light-dark()` and popovers (iPhones before iOS 17.5, several Chinese browsers) and stands in for popovers; `@supports not` at the end of `style.css` covers those without `color-mix()`. Use `POP` instead of `:popover-open` in scripts. Try a change at 1280×585, 1366×633, 1440×790, 390×664 and 375×553, and with real data, whose timeline is taller.
 
 **Playing.** `play()` moves the page itself (`glide()`), section by section, and starts what moves only when the page has come to rest: hundreds of small elements starting during a scroll drop frames. `run` is the start time of the current run and 0 while paused; every wait gives up when it changes. The bar (`bar()`) has a button for every section and is only redrawn when the year or the language changes.
 
@@ -93,7 +93,7 @@ npx wrangler deploy                 # put it online
 
 ## Design rules
 
-These were settled with the maintainer; ask before changing them.
+Settled with the maintainer; ask before changing them.
 
 ### Settled questions and numbers
 
@@ -113,29 +113,30 @@ These were settled with the maintainer; ask before changing them.
 
 - Every section moves in its own way, once, and slowly enough to follow (calendar cells 3.25 ms apart, columns 49 ms). Nothing loops, and nothing starts before it is about mid-screen. First nothing, then the chart, then its numbers.
 - Playing stays on the page, never full screen, at a calm pace. Scrolling, a click or a key pauses it.
-- During a replay each book stays for at least 1 second. No length of the replay beside the button: people took it for the time spent reading.
+- During a replay each book stays for at least 1 second. Its length is not shown: people took it for the time spent reading.
 
 ### Year in review
 
 - New sections are sketched and agreed on before they are built. Sections do not repeat each other. The order: opening, where authors come from (map, stamps, authors), when (totals, calendar, hours), what (finished books, highlights, timelines, in progress), on this day. The poster is in the export window. White and grey grounds alternate.
+- Whatever lights up or is listed opens the books behind it, with their dates.
 - Finished books: covers all the same size in every view, stacked on a line that stays where it is, the view chosen by the reader. On a change the covers line up above the shelf first and then come down stack by stack; nothing drawn on top of a cover. Empty cells of the opening and the poster are blank covers in the chart hue. An ink outline around every digit makes the year readable; the poster and the pictures draw the same one.
 - Authors read more than once: their books side by side on one shelf, those of earlier years faded, all on one screen on a computer.
 - “On this day” has the same size for every date: a calendar sheet and one row for every earlier year, empty or not. Nothing may move while turning.
-- The date picker has no weekdays, because it stands for the same date in every year.
-- Books in progress: the cover has its colour up to where the reading has got. No bars, no stripes.
+- The date picker has no weekdays: they differ from year to year.
+- Books in progress: the cover is in colour up to where the reading got. No bars, no stripes.
 - The timeline stands above the maps, so that the covers leaving the year and their landing are in sight together, on a phone too.
 - The map stays plain: no water lines, no full-width version.
 
 ### Bookshelf, header and windows
 
 - Four pages at most: review, all years, notes, bookshelf. No goals, streaks or scores on any of them.
-- The bookshelf shows covers only, standing on thin lines with the year or group at the left. Finished books taken off it stand there too. Every state has its own order: in progress by how far, unopened by authors already read. Covers must stay sharp: 250×360 in the sprite sheets.
-- Notes: one note in a pale box with a button for another, below it the books and the notes of one. A passage a thought quotes is shown once.
-- All years: the finished books of every year in a stack, the months, and the countries and provinces by the year they lit up. A click on a year opens it.
+- The bookshelf shows only covers, on thin lines with the year or group at the left. Finished books taken off it stand there too. Every state has its own order: in progress by how far, unopened by authors already read. Covers must stay sharp: 250×360 in the sprite sheets.
+- Notes: one in a pale box with a button for another, below it the books and the notes of one. A quoted passage is shown once.
+- All years: the finished books of every year in a stack, the months, and the countries and provinces by the year they lit up. A click on a year opens it, on a month its books; those of a place stand beside the map (`beside()`).
 - Bookshelf controls: search, filter and order as quiet buttons beside the title (icons on a phone, where search takes the title's place while in use), the reading states as underlined tabs below, the country and category picked as chips. Every number is what a click on it would show, with the other choices kept.
 - Header: pages on the left, on the review one year in the middle with arrows and a panel of all years, actions on the right as quiet buttons. Below 1200px the actions are icons with names for screen readers; on a phone the update and language buttons are only in Settings, and there is no playing.
-- Every window has a close button that stays in sight while scrolling (`dialog .hd`, `.x`), and closes with Esc and a click outside. Two exceptions: the first visit, when there is no page behind it, and the text editor, where a stray click would lose edits. Check on a phone, where a window can fill the screen.
+- Every window has a close button that stays in sight while scrolling (`dialog .hd`, `.x`), and closes with Esc and a click outside. Except the first visit, with no page behind it, and the text editor, where a stray click would lose edits. Check on a phone, where a window can fill the screen.
 
 ## Before pushing
 
-This repository is public and the maintainer's real reading data sits next to the code. `data/`, `demo-data/` and `copy/.editor` are git-ignored. Look through the diff for real book titles, book ids, thoughts, keys, email addresses and home-folder paths, in screenshots as well.
+This repository is public and the maintainer's real reading data sits next to the code. `data/`, `demo-data/` and `copy/.editor` are git-ignored. Look through the diff and the screenshots for real titles, book ids, thoughts, keys, email addresses and home-folder paths.

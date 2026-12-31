@@ -28,7 +28,7 @@ Click a picture to open that page in the demo.
 <table>
 <tr>
 <td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#open"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/review-en-dark.webp"><img src="docs/screenshots/review-en.webp" alt="Review"></picture><br><b>Review</b></a><br><sub>One year at a time: where the authors come from, when you read, what you finished</sub></td>
-<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#years"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/years-en-dark.webp"><img src="docs/screenshots/years-en.webp" alt="Years"></picture><br><b>Years</b></a><br><sub>The books of every year in one stack each, and the year each country and province lit up</sub></td>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#years"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/years-en-dark.webp"><img src="docs/screenshots/years-en.webp" alt="Years"></picture><br><b>Years</b></a><br><sub>The books of every year in one stack each, and the year each country and province lit up, with its books one click away</sub></td>
 </tr>
 </table>
 

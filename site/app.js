@@ -214,7 +214,7 @@ if (window.WR && Object.keys(WR).length) {
   };
   // The list a book was opened from; the arrows go through it
   let row = [];
-  const LISTS = '.yy, .heap, .tops, .aus, .far, #books, .wall, .sp, .gant, .bks, .mini, .now, .sky, .mates';
+  const LISTS = '.yy, .heap, .tops, .aus, .far, #books, .wall, .sp, .gant, .bks, .mini, .now, .sky, .wl, .mates';
   const flip = (d) => {
     const n = row.length;
     if (n < 2) return;
@@ -307,13 +307,9 @@ if (window.WR && Object.keys(WR).length) {
     `<section id="${id}" class="chap${body ? '' : ' only'}"><div class="in"><h2>${X(k)}</h2>${body}</div></section>`;
   const tot = (W) => W.fin.length + (W.unknown || 0);
   const lvl = (b) => b.r * 2 + b.n;
-  const tiles = (l) =>
-    l
-      .map(
-        (b) =>
-          `<button data-b="${b.i}">${cv(b)}<span class="t">${E(b.t)}</span><small>${b.d ? b.d.replace(/-/g, '.') : X('没有日期')}</small></button>`,
-      )
-      .join('');
+  const dots = (b) => (b.d ? b.d.replace(/-/g, '.') : X('没有日期'));
+  const tiles = (l, sm = dots) =>
+    l.map((b) => `<button data-b="${b.i}">${cv(b)}<span class="t">${E(b.t)}</span><small>${sm(b)}</small></button>`).join('');
   // Opening: each digit of the year is a 3×5 grid, one book per cell in the order finished; if there are too many books, keep those with the most notes
   const DG = {
     0: '111101101101111',
@@ -2249,7 +2245,13 @@ if (window.WR && Object.keys(WR).length) {
     }
   });
   // All years side by side: the books in stacks, the hours of every month, and the year each country and province was first lit up
-  const LIT = {}; // for each of the two maps: the places new in every year, what lights them, and the start of its replay or 0
+  const LIT = {}; // for each of the two maps: the places new in every year, the books of each ('' for those without), the one picked, what lights them, the start of its replay or 0
+  const ym = (y, m) => (en() ? `${month(m)} ${y}` : `${y} 年 ${month(m)}`);
+  // What the pointer is told about a place: how many books, and the one that lit it up
+  const litBy = (id, n) => {
+    const a = LIT[id].at.get(n);
+    return [`${txt(n)}　${of('几本', a.length)}`, txt('点亮于', { 日期: a[0].d ? full(a[0].d) : a[0].y, 书名: a[0].t })];
+  };
   const years = () => {
     if (!PAGE.includes('years')) return;
     const Y = [...ys].reverse(),
@@ -2260,14 +2262,18 @@ if (window.WR && Object.keys(WR).length) {
       to = (y, s) => (PAGE.includes('year') ? `<button data-y="${y}">${s}</button>` : `<b>${s}</b>`),
       was = all('#p-years .seen').map((e) => e.id);
     let k = 0;
-    // of: the place of a book; no: how many books lack one
-    const map = (id, cls, of, title, label, no) => {
-      const had = new Set(),
-        first = Y.map((y) => [y, [...new Set(WR[y].fin.map(of))].filter((g) => g && !had.has(g) && had.add(g))]).filter((x) => x[1].length);
-      LIT[id] = { first };
+    // where: the place of a book; none: the books that lack one
+    const map = (id, cls, where, title, label, none = []) => {
+      const at = new Map();
+      l.forEach((b) => where(b) && at.set(where(b), [...(at.get(where(b)) || []), b]));
+      const n = at.size,
+        first = Y.map((y) => [y, [...at.keys()].filter((g) => at.get(g)[0].y === y)]).filter((x) => x[1].length),
+        pick = LIT[id]?.pick;
+      if (none.length) at.set('', none);
+      LIT[id] = { first, at, pick: at.has(pick) ? pick : null };
       return (
-        first.length &&
-        `<section id="${id}"${cls}><div class="in"><div class="hh"><h2>${title(had.size)}</h2>${first.length > 1 ? `<button data-again="${id}"></button>` : ''}</div><div class="wd"><svg role="img" aria-label="${X(label)}"></svg><div><dl>${first.map(([y, g]) => `<div><dt>${y}</dt><dd>${E(listed(g.map((x) => txt(x))))}</dd></div>`).join('')}</dl>${no ? `<p>${X('省份没标', { 本数: no })}</p>` : ''}</div></div></div></section>`
+        n &&
+        `<section id="${id}"${cls}><div class="in"><div class="hh"><h2>${title(n)}</h2>${first.length > 1 ? `<button data-again="${id}"></button>` : ''}</div><div class="wd"><svg role="img" aria-label="${X(label)}"></svg><div><div class="wy"><dl>${first.map(([y, g]) => `<div><dt>${y}</dt><dd>${listed(g.map((x) => `<button data-pl="${E(x)}" ${tip(...litBy(id, x))}>${E(txt(x))}</button>`))}</dd></div>`).join('')}</dl>${none.length ? `<p><button data-pl="">${X('省份没标', { 本数: none.length })}</button></p>` : ''}</div><div class="wb"></div></div></div></div></section>`
       );
     };
     $('p-years').innerHTML = [
@@ -2276,9 +2282,9 @@ if (window.WR && Object.keys(WR).length) {
           `<div class="sy"><p>${WR[y].fin.map((b) => `<button data-b="${b.i}" style="--n:${k++}" aria-label="${E(b.t)}" ${tip(b.t, b.d ? full(b.d) : y)}>${cv(b)}</button>`).join('')}<i></i></p><div style="--n:${k}">${to(y, y)}<span>${of('几本', WR[y].fin.length)}</span>${H[y] == null ? '' : `<span>${of('几小时', N(Math.round(H[y])))}</span>`}</div></div>`,
       ).join('')}</div></div></section>`,
       hours &&
-        `<section id="ymon" class="pale"><div class="in"><h2>${X('每个月')}</h2><p class="sub">${X('每个月说明')}</p><div class="mos"><span></span>${Array.from({ length: 12 }, (_, m) => `<span>${en() ? month(m + 1).replace(/^./, '$&<i>') + '</i>' : m + 1 + '<i> 月</i>'}</span>`).join('')}<span>${X('小时')}</span>${Y.map((y, r) => `<b>${y}</b>${WR[y].months.map((v, m) => `<u class="${v < 0.5 ? '' : v < 20 ? 'l0' : v < 45 ? 'l1' : 'l2'}" style="--n:${r * 3 + m}" ${tip(of('几小时', v), en() ? `${month(m + 1)} ${y}` : `${y} 年 ${month(m + 1)}`)}></u>`).join('')}<em style="--n:${r * 3 + 12}">${N(Math.round(H[y] || 0))}</em>`).join('')}</div></div></section>`,
+        `<section id="ymon" class="pale"><div class="in"><h2>${X('每个月')}</h2><p class="sub">${X('每个月说明')}</p><div class="mos"><span></span>${Array.from({ length: 12 }, (_, m) => `<span>${en() ? month(m + 1).replace(/^./, '$&<i>') + '</i>' : m + 1 + '<i> 月</i>'}</span>`).join('')}<span>${X('小时')}</span>${Y.map((y, r) => `<b>${y}</b>${WR[y].months.map((v, m) => `<${v ? `button data-ym="${y}-${m + 1}" aria-label="${E(ym(y, m + 1))}"` : 'u'} class="${v < 0.5 ? '' : v < 20 ? 'l0' : v < 45 ? 'l1' : 'l2'}" style="--n:${r * 3 + m}" ${tip(of('几小时', v), ym(y, m + 1))}></${v ? 'button' : 'u'}>`).join('')}<em style="--n:${r * 3 + 12}">${N(Math.round(H[y] || 0))}</em>`).join('')}</div></div></section>`,
       map('ylit', '', (b) => b.g, (n) => X('哪年点亮标题', { 国家数: n }), '世界地图'), // prettier-ignore
-      map('ycn', ' class="pale"', (b) => b.g === '中国' && b.p, (n) => X('哪年点亮省份', { 省份数: n }), '中国分省地图', l.filter((b) => b.g === '中国' && !b.p).length), // prettier-ignore
+      map('ycn', ' class="pale"', (b) => b.g === '中国' && b.p, (n) => X('哪年点亮省份', { 省份数: n }), '中国分省地图', l.filter((b) => b.g === '中国' && !b.p)), // prettier-ignore
     ]
       .filter(Boolean)
       .join('');
@@ -2300,7 +2306,7 @@ if (window.WR && Object.keys(WR).length) {
     }
     s.style.setProperty('--c', c);
   };
-  // The maps with the places of the first n years, all of them without n. A saved picture gives its own width w
+  // The maps with the places of the first n years, all of them without n. A saved picture gives its own width w and always shows the years
   const lit = (w) => {
     for (const [id, m] of Object.entries(LIT)) {
       const s = $(id)?.querySelector('svg'),
@@ -2308,7 +2314,10 @@ if (window.WR && Object.keys(WR).length) {
       m.replay = 0;
       if (!s || !W) continue;
       m.glow = Atlas.still(s, W, id === 'ycn' && Math.min(W * 0.72, w ? 470 : Math.min(470, innerHeight * 0.6)));
+      const pick = m.pick;
+      if (w) m.pick = null;
       upTo(id);
+      m.pick = pick;
     }
   };
   const upTo = (id, n = LIT[id].first.length, ring) => {
@@ -2316,12 +2325,53 @@ if (window.WR && Object.keys(WR).length) {
     glow(first.slice(0, n).flatMap((x) => x[1]), ring ? first[n - 1][1] : []); // prettier-ignore
     all(`#${id} dl > div`).forEach((e, i) => e.classList.toggle('wait', i >= n));
     document.querySelector(`#${id} .wd p`)?.classList.toggle('wait', n < first.length);
+    all(`#${id} svg [data-pl]`).forEach((e) => ([e.dataset.tip, e.dataset.lab] = litBy(id, e.dataset.pl)));
     const b = document.querySelector(`[data-again=${id}]`);
     if (b) b.textContent = txt(replay ? '停下' : '重放多年');
+    beside(id);
+  };
+  // The books of the place picked take the place of the years
+  const beside = (id) => {
+    const { at, pick } = LIT[id],
+      a = at.get(pick),
+      w = document.querySelector(`#${id} .wd`);
+    w.classList.toggle('pk', !!a);
+    w.querySelector('svg').classList.toggle('dim', !!(a && pick));
+    all('svg [data-pl]', w).forEach((e) => e.classList.toggle('me', e.dataset.pl === pick));
+    w.querySelector('.wb').innerHTML = !a
+      ? ''
+      : `<div class="wh2"><h3>${pick ? E(txt(pick)) : X('没标省份')}</h3><span>${of('几本', a.length)}</span><button data-pl="${E(pick)}">${X('全部年份')}</button></div><div class="wl">${a.map((b, i) => `<button data-b="${b.i}"><b>${a[i - 1]?.y === b.y ? '' : b.y}</b>${cv(b)}<span>${E(b.t)}<small>${E(b.a)}<i>${dots(b)}</i></small></span></button>`).join('')}</div>`;
+  };
+  const choose = (id, n, keys) => {
+    const m = LIT[id],
+      was = m.pick;
+    m.pick = was === n ? null : n;
+    m.replay = 0;
+    upTo(id);
+    $('tip').hidden = true;
+    const w = $(id).querySelector('.wd');
+    // what was pressed is gone now; only someone on the keyboard needs the focus somewhere else
+    if (keys)
+      (m.pick === null ? all('.wy [data-pl]', w).find((e) => e.dataset.pl === was) : w.querySelector('.wh2 button')).focus({
+        preventScroll: true,
+      });
+    if (!calm && m.pick !== null) w.querySelector('.wb').animate([{ opacity: 0 }, {}], 260);
+  };
+  // A month: what was finished in it, and what else was read
+  const inMonth = (y, m) => {
+    const k = `${m}`.padStart(2, '0') + '-',
+      done = WR[y].fin.filter((b) => b.d?.startsWith(`${y}-${k}`)),
+      had = new Set(done.map((b) => b.i));
+    if (!IDX) index();
+    const more = [...new Set(Object.keys(IDX).filter((d) => d.startsWith(k)).sort().flatMap((d) => Object.keys(IDX[d][y]?.b || {})))].filter((i) => !had.has(i)).map((i) => ALL[i]); // prettier-ignore
+    $('dc').innerHTML =
+      `<div class="bd one"><div><h2 id="dt">${E(ym(y, m))}</h2><p>${of('几小时', WR[y].months[m - 1])}</p></div></div><div class="th">${done.length ? `<h3>${X('弹窗本数', { 本数: done.length })}</h3><div class="wall">${tiles(done)}</div>` : ''}${more.length ? `<h3>${X('翻过没读完', { 本数: more.length })}</h3><div class="wall">${tiles(more, (b) => (b.d ? X('卡片读完日期', { 日期: b.d.replace(/-/g, '.') }) : b.pg ? `${X('读到')} ${b.pg}%` : '&nbsp;'))}</div>` : ''}${done.length + more.length ? '' : `<p>${X('这个月没有书')}</p>`}</div>`;
+    pane(false);
   };
   const relive = async (id) => {
     const m = LIT[id],
       me = (m.replay = performance.now());
+    m.pick = null;
     upTo(id, 0);
     for (let n = 1; n <= m.first.length; n++) {
       await new Promise((r) => setTimeout(r, n > 1 ? 1300 : 500));
@@ -2344,8 +2394,12 @@ if (window.WR && Object.keys(WR).length) {
   });
   $('p-years').addEventListener('click', (e) => {
     const y = e.target.closest('[data-y]')?.dataset.y;
-    const m = e.target.dataset.again;
+    const m = e.target.dataset.again,
+      at = e.target.closest('[data-pl]'),
+      mo = e.target.closest('[data-ym]');
     if (m) LIT[m].replay ? rest(m) : relive(m);
+    if (at) choose(at.closest('section').id, at.dataset.pl, !e.detail);
+    if (mo) inMonth(...mo.dataset.ym.split('-').map(Number));
     if (!y) return;
     show(+y);
     location.hash = '#year';

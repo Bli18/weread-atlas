@@ -487,8 +487,10 @@ const Atlas = (() => {
     const c = s.append('g').selectAll('path').data(cn ? P : [...W, ...P]).join('path').attr('d', d3.geoPath(proj)).style('--c', (f) => f.c || 'var(--as)'), // prettier-ignore
       v = { w, k: 1, world: !cn, proj, mv: s.append('g'), lb: s.append('g') };
     return (names, fresh) => {
-      c.attr('class', (f) => 'ct' + (names.includes(!cn && PP[f.n] ? '中国' : f.n) ? ' b' : ''));
+      const at = (f) => [!cn && PP[f.n] ? '中国' : f.n].find((n) => names.includes(n));
+      c.attr('class', (f) => 'ct' + (at(f) ? ' b' : '')).attr('data-pl', (f) => at(f) ?? null);
       labels(v, Object.fromEntries(names.map((n) => [n, 0])));
+      v.lb.selectAll('g').attr('data-pl', (d) => d[0]);
       fresh.forEach((n) => ring(v, pt[n], Stamps.ink(cn ? '中国' : n)));
     };
   };
