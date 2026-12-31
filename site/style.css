@@ -4492,6 +4492,10 @@ footer {
 
 /* The first time a section is seen. Until then (:not(.seen)) what will move is not there yet; .go runs the motion.
    Always the picture first, then the numbers that belong to it */
+/* stamps still in the air are larger and would widen the page of a phone */
+.anim #pass {
+  overflow-x: clip;
+}
 .anim #pass:not(.seen) :is(.stamps:not(.pv) > button, .cn > button, .fold),
 .anim #cal:not(.seen) :is(.cal i, .sub),
 .anim #when:not(.seen) .big :is(b, b + p),
