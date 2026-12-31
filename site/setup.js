@@ -173,6 +173,7 @@
       !has() ||
       (![...D.querySelectorAll('dialog[open]')].some((x) => x !== d) &&
         !Atlas.busy() &&
+        !D.documentElement.matches('.show') && // presenting
         (d.open || !D.activeElement?.matches('input, select'))),
     script = (src) => new Promise((onload, onerror) => D.body.append(Object.assign(D.createElement('script'), { src, onload, onerror })));
   const fresh = async () => {

@@ -55,6 +55,10 @@ npx wrangler deploy                 # put it online
 
 **Hidden is not removed.** Marked and hidden books stay in `data.js`, and the page filters them. Only `--share` leaves them out. It keeps every highlight, and private books too while they are switched on. For showing the page to others there is `pare()` in `export.js`: a new field in `data.js` that says something private has to be left out there, and `web/test.mjs` checks it.
 
+**What waits to be seen.** `app.js` puts `anim` on `<html>` unless the reader wants less motion. Under it a section hides what will move until it gets `seen`, and `go` runs the motion (`enter()`, last block of `style.css`). A saved picture takes `anim` off its copy of the page, so a new effect must hide things only under `.anim`. `fall()` lets the covers of the year fly to the timeline while scrolling, `present()` shows one section a screen, `contents()` draws the list at the side from `NAMES`: a new section goes in there too.
+
+**Windows.** A book opens beside the page (`pane(true)`), stamps and lists in the middle, all in `#dlg`. The arrows go through the list the book was opened from (`LISTS`). On touch screens an open window has an entry in the history, so the back gesture closes it; the observer that does this covers every `dialog`.
+
 **Views of a section.** `part(id, views)` in `app.js` draws the switch of the finished books, the hours and the timelines, and remembers the choice in `wr-view`. A view that cannot be drawn is not offered, for example lengths while more than a third of the books have none. Saved pictures show the view on screen.
 
 **Author origin is not in WeRead's API.** Order: set by hand in the page (`own`) > `data/authors.csv` > `site/authors.txt` > a tag such as `[美]` in front of the name > Wikidata (`wiki`).
@@ -68,7 +72,7 @@ npx wrangler deploy                 # put it online
 - **An author:** one place per line in `site/authors.txt`; English names of authors and their books in `site/names.txt`.
 - **A country:** `site/places.js` for name, code, continent and English name; `DEF` in `site/stamps.js` for its own stamp. Without one it gets the stamp of its continent. Name tags are in `BRACKET`, in both `weread.py` and `site/build.js`.
 - **A new API call:** add it to `CALLS` in `web/worker.js` too; the worker refuses everything not listed. A new outside address also needs the Content-Security-Policy there and a line under Privacy in both READMEs.
-- **A section:** it needs an id and a heading; then it is listed under **Save pictures**, the only place to save from, where one section can be picked. Check the saved picture. `.exp` in `style.css` is the look while a picture is drawn, `.sq` the one for squares. `SQ` in `app.js` holds how wide a square may get and which list may be cut short; never cut one whose title gives a number.
+- **A section:** it needs an id and a heading; then it is listed under **Export**, the only place to save from, where one section can be picked. That window has a page each for pictures, the poster, the friends' page and the full page (`openOut()`). Check the saved picture: html2canvas sizes `::before` and `::after` by the window on screen, not by the picture, so use elements or backgrounds for anything whose size depends on the width. `.exp` in `style.css` is the look while a picture is drawn, `.sq` the one for squares. `SQ` in `app.js` holds how wide a square may get and which list may be cut short; never cut one whose title gives a number.
 - **README:** `README.md` and `README.zh-CN.md` change together, section by section. What a visitor can try comes first, long text is folded below. Screenshots come from the live demo only: `docs/screenshots/<name>-en.webp` and `-zh.webp`, 840 px wide; `docs/social.png` is the card shown when a link is shared.
 
 ## Limits that are not obvious from the code
@@ -90,15 +94,19 @@ These were settled with the maintainer; ask before changing them.
 - Saved pictures match the page: same sections, same numbers, privately read books included unless switched off.
 - Say where the author comes from (“作者来自”), never that the reader visited a country.
 - Show, do not judge: numbers and dates, no comments on how much someone read. Short sentences, no explanations nobody needs, nothing that fits only one reader.
-- Finished books: covers all the same size, stacked on a line, the view chosen by the reader; nothing drawn on top of a cover. Empty cells of the opening and the poster are blank covers in the chart hue.
-- The date picker for “on this day” has no weekdays, because it stands for the same date in every year.
+- Finished books: covers all the same size, stacked on a line, the view chosen by the reader; nothing drawn on top of a cover. Empty cells of the opening and the poster are blank covers in the chart hue. An ink outline around every digit makes the year readable; the poster and the pictures draw the same one.
+- “On this day” has the same size for every date: a calendar sheet and one row for every earlier year, empty or not. Nothing may move while turning.
+- The date picker has no weekdays, because it stands for the same date in every year.
+- Books in progress: the cover has its colour up to where the reading has got. No bars, no stripes.
+- The map stays plain: no water lines, no full-width version.
+- Every section moves in its own way, once, and slowly enough to follow (calendar cells 3.25 ms apart, columns 49 ms). Nothing loops.
 - Pace: comics are left out (WeRead's category, or under 100 characters a minute, since some are filed elsewhere), and so are books read for less than 30 minutes.
 - The bookshelf shows covers only. Covers must stay sharp: 250×360 in the sprite sheets.
 - Bookshelf controls: search, filter and order as quiet buttons beside the title (icons on a phone, where search takes the title's place while in use), the reading states as underlined tabs below, the country and category picked as chips. Every number is what a click on it would show, with the other choices kept.
-- Header: pages on the left, one year in the middle with arrows and a panel of all years, actions on the right as quiet buttons. Below 1200px the actions are icons with names for screen readers; on a phone the update and language buttons are only in Settings.
+- Header: pages on the left, one year in the middle with arrows and a panel of all years, actions on the right as quiet buttons. Below 1200px the actions are icons with names for screen readers; on a phone the update and language buttons are only in Settings, and there is no presenting.
 - Every window has a close button that stays in sight while scrolling (`dialog .hd`, `.x`), and closes with Esc and a click outside. Two exceptions: the first visit, when there is no page behind it, and the text editor, where a stray click would lose edits. Check on a phone, where a window can fill the screen.
 - During a replay each book stays for at least 1 second.
-- New sections are sketched and agreed on before they are built. Sections do not repeat each other. The order: opening, where authors come from (map, stamps, authors), when (totals, calendar, hours), what (finished books, highlights, timelines, in progress), on this day, poster. White and grey grounds alternate.
+- New sections are sketched and agreed on before they are built. Sections do not repeat each other. The order: opening, where authors come from (map, stamps, authors), when (totals, calendar, hours), what (finished books, highlights, timelines, in progress), on this day. The poster is in the export window. White and grey grounds alternate.
 
 ## Before pushing
 

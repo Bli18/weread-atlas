@@ -12,7 +12,10 @@
 那年本数（可用 {本数}） = {本数} finished
 还没开始 = Not started
 设置 = Settings
-保存长图 = Save pictures
+放映 = Present
+退出 = Exit
+导出 = Export
+目录 = Contents
 
 [Opening]
 开场（可用 {年} {本数}） = {本数|book|books} finished
@@ -27,6 +30,7 @@
 缺读完日期（可用 {本数}） = {本数|book has|books have} no finish date and sit at the end of the year.
 
 [Map]
+地图 = Map
 图例深浅 = Darker = more books finished
 图例往年 = Lightest = earlier years
 图例点击 = Click a country to see its books
@@ -118,6 +122,7 @@
 英文书 = Books in English
 
 [Finished books]
+读完的书 = Finished books
 读完标题（可用 {本数}） = {本数|book|books} finished
 花的时间 = Time spent
 缺数据（可用 {本数}） = {本数|book|books} without data left out.
@@ -154,7 +159,7 @@
 下个月 = Next month
 那年没有 = Nothing recorded on this day in earlier years.
 那年时长（可用 {时长}） = {时长}
-还有想法（可用 {条数}） = {条数|more thought|more thoughts}
+今天 = Today
 回到今天 = Back to today
 前一天 = Previous day
 后一天 = Next day
@@ -191,7 +196,6 @@
 不带封面 = Without covers
 存成图片 = Save image
 没存成 = That did not save. Please try again.
-导出网页 = Export page
 导出说明 = Saves one HTML file that opens with a double-click. It holds all your data, hidden books included.
 正在放封面（可用 {第几} {张数}） = Adding covers {第几} / {张数}
 导出好了（可用 {大小}） = Saved, {大小} MB.
@@ -209,10 +213,12 @@
 全不选 = Clear all
 给朋友放进去（可用 {书} {条}） = Also going in: {书|book|books}, {条|note|notes}
 给朋友划线 = These are the ones on show for each year. The ones you picked are already ticked. Books left out are not listed here.
-给朋友导出 = Export
+选书导出 = Choose books, then export
 给朋友存好了（可用 {大小} {位置}） = Saved, {大小} MB, at {位置}.
 
 [One book]
+上一本 = Previous
+下一本 = Next
 开始 = Started
 花了 = Time spent
 读了 = Read on
@@ -308,7 +314,10 @@
 恢复默认 = Reset settings
 设置没存上 = Not saved. The local program may have been closed.
 
-[Save as image]
+[Export]
+图片 = Pictures
+给朋友看的网页 = Page for friends
+完整网页 = Full page
 保存 = Save
 排版 = Layout
 手机 = Phone

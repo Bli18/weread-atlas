@@ -294,7 +294,7 @@ if w.COPY.exists():
     for d in (zh, en):
         assert not [k for k, (ph, v) in d.items() if w.bad_braces(v, ph)], 'unknown placeholder'
     assert not [k for k in zh if zh[k][0] != en[k][0]], 'placeholders differ'
-    src = ''.join((SITE / f).read_text(encoding='utf-8') for f in ('app.js', 'who.js', 'map.js', 'setup.js', 'stamps.js', 'words.js', 'web.js', 'index.html'))
+    src = ''.join((SITE / f).read_text(encoding='utf-8') for f in ('app.js', 'who.js', 'map.js', 'setup.js', 'export.js', 'stamps.js', 'words.js', 'web.js', 'index.html'))
     used = set(re.findall(r"\b(?:X|txt|of|unit)\(\s*'([^'$]+)'", src)) | set(re.findall(r'data-(?:text|aria)="([^"]+)"', src)) | set(re.findall(r"'(错：[^']+|正在[^' ]+)'", (w.ROOT / 'weread.py').read_text(encoding='utf-8')))
     assert not used - zh.keys(), used - zh.keys()
     parts = set(re.findall(r"'(info|detail|words|thoughts|highlights|progress)', '/", (w.ROOT / 'weread.py').read_text(encoding='utf-8')))

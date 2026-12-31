@@ -6,7 +6,10 @@ if (window.WR && Object.keys(WR).length) {
     E = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'),
     N = (n) => n.toLocaleString(LANGS[LANG][0]);
   // Everything taken from data.js. While an update runs, setup.js puts new data in place and fires 'data'
-  let RAW, ys, POOL;
+  let RAW,
+    ys,
+    POOL,
+    FIN = []; // the finished books of the year on screen, in the order of the timeline
   const take = () => {
     RAW = window.WR;
     ys = Object.keys(RAW)
@@ -22,6 +25,11 @@ if (window.WR && Object.keys(WR).length) {
     ];
   };
   take();
+  const root = document.documentElement,
+    calm = matchMedia('(prefers-reduced-motion: reduce)').matches,
+    all = (q, e = document) => [...e.querySelectorAll(q)],
+    clamp = (x) => Math.max(0, Math.min(1, x));
+  if (!calm) root.classList.add('anim'); // what waits to be seen is hidden only under .anim, which pictures leave out
   const tip = (v, l) => `data-tip="${E(v)}" data-lab="${E(l)}"`;
   // Hosted, covers come straight from WeRead's servers, and through our own address when they have to be drawn into a picture
   const pic = (i, draw) => (window.COVER ? COVER(i, draw) : 'cover/' + i);
@@ -161,7 +169,6 @@ if (window.WR && Object.keys(WR).length) {
       i = t.closest('details').dataset.i;
     v ? (nm[k] = v) : delete nm[k];
     put('nm', nm);
-    dlg.close();
     open(i);
   });
   document.addEventListener('change', (e) => {
@@ -174,17 +181,36 @@ if (window.WR && Object.keys(WR).length) {
     const own = { ...S.own };
     x ? (own[Who.key(t.dataset.w)] = [x.g, x.p]) : delete own[Who.key(t.dataset.w)];
     put('own', own);
-    if (dlg.contains(t)) {
-      dlg.close();
-      open(t.dataset.i);
-    } else t.value = place(from(POOL.find((b) => b.i === t.dataset.i)));
+    if (dlg.contains(t)) open(t.dataset.i);
+    else t.value = place(from(POOL.find((b) => b.i === t.dataset.i)));
   });
   const dlg = $('dlg'),
     thought = (t) =>
       `<article>${t.q ? `<blockquote><span>${E(t.q)}</span></blockquote>` : ''}<p class="say">${E(t.c)}</p><small>${full(t.d)}</small></article>`;
+  // One window for three things: a book opens beside the page (side), stamps and lists in the middle
+  const pane = (side) => {
+    dlg.classList.toggle('beside', side);
+    dlg.classList.remove('nx', 'pv');
+    $('db').hidden = !side || row.length < 2;
+    all('.dg .cur').forEach((e) => e.classList.remove('cur'));
+    if (!dlg.open) dlg.showModal();
+    else if (!dlg.contains(document.activeElement)) $('dx').focus({ preventScroll: true });
+    dlg.scrollTop = 0;
+  };
+  // The list a book was opened from; the arrows go through it
+  let row = [];
+  const LISTS = '.yy, .heap, .tops, .aus, .far, #books, .wall, .sp, .gant, .bks, .mini, .now';
+  const flip = (d) => {
+    const n = row.length;
+    if (n < 2) return;
+    open(row[(row.indexOf(dlg.dataset.i) + d + n) % n]);
+    void dlg.offsetWidth;
+    dlg.classList.add(d > 0 ? 'nx' : 'pv');
+  };
   const open = (i) => {
     const b = ALL[i];
     if (!b) return;
+    dlg.dataset.i = i;
     const F = [
       b.s && ['开始', full(b.s)],
       b.d && b.pg == null && ['读完', full(b.d)],
@@ -208,22 +234,41 @@ if (window.WR && Object.keys(WR).length) {
             ? `<div class="th"><p>${b.r ? X('想法没取到', { 条数: b.r }) : X('没写想法')}</p></div>`
             : ''
       }`;
-    dlg.showModal();
-    dlg.scrollTop = 0;
+    pane(true);
+    $('dn').textContent = `${row.indexOf(i) + 1} / ${row.length}`;
+    all(`#yy [data-b="${CSS.escape(i)}"]`).forEach((e) => e.classList.add('cur'));
   };
   const group = (k, n, l) => {
     $('dc').innerHTML =
       `<div class="bd" style="grid-template-columns:150px minmax(0,1fr)">${Stamps.svg(n, l.length, l.find((b) => b.d)?.d, k === 'p')}<div><h2 id="dt">${X(n)}</h2><p>${X('弹窗本数', { 本数: l.length })}</p></div></div><div class="th"><div class="wall">${tiles(l)}</div></div>`;
-    dlg.showModal();
-    dlg.scrollTop = 0;
+    pane(false);
   };
   $('dx').onclick = () => dlg.close();
   dlg.onclick = (e) => {
     if (e.target === dlg) dlg.close();
+    const t = e.target.closest('[data-t]');
+    if (t) flip(+t.dataset.t);
   };
+  dlg.addEventListener('close', () => all('.dg .cur').forEach((e) => e.classList.remove('cur')));
+  dlg.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!d || !dlg.matches('.beside') || e.target.matches('input')) return;
+    e.preventDefault();
+    flip(d);
+  });
+  let tx = 0;
+  dlg.addEventListener('touchstart', (e) => (tx = e.touches[0].clientX), { passive: true });
+  dlg.addEventListener('touchend', (e) => {
+    const d = e.changedTouches[0].clientX - tx;
+    if (dlg.matches('.beside') && Math.abs(d) > 60) flip(d < 0 ? 1 : -1);
+  });
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-b]');
-    if (b) open(b.dataset.b);
+    const b = e.target.closest('[data-b]'),
+      i = b?.dataset.b;
+    if (!b) return;
+    const l = b.closest(LISTS);
+    row = !l ? [i] : l.matches('.now') ? FIN.map((x) => x.i) : [...new Set(all('[data-b]', l).map((x) => x.dataset.b))];
+    open(i);
   });
   // Card beside the map
   Atlas.onPick((s) => {
@@ -237,11 +282,7 @@ if (window.WR && Object.keys(WR).length) {
   const cols = (a) => {
     const x = Math.max(...a.map((r) => r.v), 1),
       o = a.map((r) => r.v).sort((p, q) => p - q);
-    return `<div class="cols">${a.map((r) => `<div tabindex="0" ${tip(r.t ?? of('几小时', r.v), r.l)}><em>${r.s ?? (r.v >= 1 ? Math.round(r.v) : '')}</em><b style="height:${(r.v / x) * 88}%;background:var(--g${Math.floor((o.indexOf(r.v) * 3) / o.length)})"></b></div>`).join('')}</div><div class="ax">${a.map((r) => `<span>${r.x}<small>${!r.f ? '' : en() && a.length > 6 ? r.f : of('几本', r.f)}</small></span>`).join('')}</div>`;
-  };
-  const bar = (a, c) => {
-    const x = Math.max(...a.map((r) => r.v), 1);
-    return `<div class="rows">${a.map((r) => `<${r.i ? `button data-b="${r.i}"` : 'div'} class="row${c ? '' : ' nc'}">${c ? cv(r.b) : ''}<span><span class="n">${E(r.n)}</span><span class="br" style="width:${(r.v / x) * 100}%"></span></span><span class="v">${r.s}</span></${r.i ? 'button' : 'div'}>`).join('')}</div>`;
+    return `<div class="cols">${a.map((r, i) => `<div tabindex="0" ${tip(r.t ?? of('几小时', r.v), r.l)}><em>${r.s ?? (r.v >= 1 ? Math.round(r.v) : '')}</em><b style="--n:${i};height:${(r.v / x) * 88}%;background:var(--g${Math.floor((o.indexOf(r.v) * 3) / o.length)})"></b></div>`).join('')}</div><div class="ax">${a.map((r) => `<span>${r.x}<small>${!r.f ? '' : en() && a.length > 6 ? r.f : of('几本', r.f)}</small></span>`).join('')}</div>`;
   };
   const sec = (id, cls, h, sub, body) =>
     `<section id="${id}" class="${cls}"><div class="in"><h2>${h}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</div></section>`;
@@ -282,22 +323,123 @@ if (window.WR && Object.keys(WR).length) {
           .slice(0, n)
           .sort((a, b) => (a.d || '9').localeCompare(b.d || '9'));
   };
+  // .pl holds an ink plate behind every cell in use: the outline that makes the digits readable
   const digits = (y, fin) => {
     const s = slots(y, fin);
     let i = 0;
     return [...String(y)]
       .map(
         (c) =>
-          `<div class="dg">${[...DG[c]]
+          `<div class="dg">${['pl sh', 'pl'].map((k) => `<div class="${k}">${[...DG[c]].map((v) => `<u${v === '0' ? '' : ' class="on"'}></u>`).join('')}</div>`).join('')}${[
+            ...DG[c],
+          ]
             .map((v) => {
               if (v === '0') return '<s></s>';
               const b = s[i++];
-              return b ? `<i data-b="${b.i}" ${tip(b.t, md(b.d))} style="--d:${i * 22}ms">${cv(b)}</i>` : '<i class="e"></i>';
+              return b ? `<i data-b="${b.i}" style="--t:${640 + (i - 1) * 27}ms">${cv(b)}</i>` : '<i class="e"></i>';
             })
             .join('')}</div>`,
       )
       .join('');
   };
+  // Blank covers first, which then turn over in the order the books were finished
+  let turned;
+  const turn = () => {
+    if (calm) return;
+    const y = $('yy');
+    y.classList.remove('turn');
+    void y.offsetWidth;
+    y.classList.add('turn');
+    clearTimeout(turned);
+    turned = setTimeout(() => y.classList.remove('turn'), 1340 + all('i[data-b]', y).length * 27);
+  };
+  // The line under the year says which book the pointer is on
+  {
+    const y = $('yy'),
+      box = y.parentNode,
+      on = (e) => e.pointerType !== 'touch' && e.target.closest('i[data-b]');
+    y.addEventListener('pointerover', (e) => {
+      const i = on(e),
+        b = i && ALL[i.dataset.b];
+      box.classList.toggle('on', !!b);
+      if (!b) return;
+      const at = b.g === '中国' && b.p ? b.p : b.g;
+      $('rd').innerHTML =
+        `<b>${E(b.t)}</b><span>${E(comma(b.a, at && txt(at), b.d && txt('卡片读完日期', { 日期: md(b.d) }), b.m && txt('那年时长', { 时长: hm(b.m) })))}</span>`;
+    });
+    y.addEventListener('pointerleave', () => box.classList.remove('on'));
+    y.addEventListener('pointermove', (e) => {
+      const i = on(e);
+      if (!i || calm) return;
+      const r = i.getBoundingClientRect(),
+        x = clamp((e.clientX - r.left) / r.width),
+        z = clamp((e.clientY - r.top) / r.height);
+      i.style.setProperty('--ry', (x - 0.5) * 18 + 'deg');
+      i.style.setProperty('--rx', (0.5 - z) * 14 + 'deg');
+      i.style.setProperty('--mx', x * 100 + '%');
+      i.style.setProperty('--my', z * 100 + '%');
+    });
+  }
+  // On the way down to the map every cover leaves the year and lands on its day of the timeline; on the way up it flies back
+  let FA = null,
+    due = 0;
+  const fall = () => {
+    const box = $('fall');
+    box.innerHTML = '';
+    FA = null;
+    all('.gone, .wait').forEach((e) => e.classList.remove('gone', 'wait'));
+    if (calm || $('open').hidden || $('p-year').hidden || root.matches('.still, .show')) return;
+    // done when the map is at the top. Where the timeline is still out of sight then, as on a phone, covers would hang over the map
+    const top = $('map').getBoundingClientRect().top + scrollY - 111,
+      line = $('dots').getBoundingClientRect().bottom + scrollY - innerHeight + 40;
+    if (line > top + 120) return;
+    const at = (e) => {
+        const r = e.getBoundingClientRect();
+        return [r.left + scrollX, r.top + scrollY, r.width];
+      },
+      day = new Map(all('#dots i').map((d) => [FIN[d.dataset.x]?.i, d]));
+    const l = all('#yy i[data-b]')
+      .map((from, k) => {
+        const to = day.get(from.dataset.b);
+        if (!to) return;
+        const c = document.createElement('i'),
+          a = at(from);
+        c.innerHTML = from.innerHTML;
+        c.style.width = a[2] + 'px';
+        box.append(c);
+        return { from, to, c, a, z: at(to), k, st: -1 };
+      })
+      .filter(Boolean);
+    FA = { l, n: l.length, end: Math.max(top, line) };
+    step();
+  };
+  const soon = () => {
+    cancelAnimationFrame(due);
+    due = requestAnimationFrame(() => (due = requestAnimationFrame(fall)));
+  };
+  const step = () => {
+    if (!FA) return;
+    const P = clamp((scrollY - 24) / (FA.end - 24));
+    FA.l.forEach((o) => {
+      const p = clamp(P * 1.6 - 0.6 * (o.k / FA.n)),
+        e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2,
+        st = p <= 0 ? 0 : p >= 1 ? 2 : 1;
+      if (st !== o.st) {
+        o.st = st;
+        o.from.classList.toggle('gone', st > 0);
+        o.to.classList.toggle('wait', st < 2);
+        o.c.style.visibility = st === 1 ? 'visible' : 'hidden';
+      }
+      if (st !== 1) return;
+      const [x, y, w] = o.a,
+        z = o.z,
+        r = Math.sin(Math.PI * e) * ((o.k % 5) - 2) * 4;
+      o.c.style.transform = `translate(${x + (z[0] - x) * e}px, ${y + (z[1] - y) * e}px) scale(${1 + (z[2] / w - 1) * e}) rotate(${r}deg)`;
+    });
+  };
+  addEventListener('scroll', step, { passive: true });
+  addEventListener('resize', () => matchMedia('(pointer: fine)').matches && soon()); // a phone's address bar resizes the window all the time
+  new MutationObserver(soon).observe($('dots'), { childList: true });
   // Cover images for the poster
   const imgs = {},
     img = (s) =>
@@ -315,12 +457,12 @@ if (window.WR && Object.keys(WR).length) {
     const m = await img(pic(b.i, true));
     return m && [m, 0, 0, m.naturalWidth, m.naturalHeight];
   };
-  // Poster: always light, saved as a 1080×1620 picture
+  // Poster: always light, saved as a 1080×1620 picture. It has a page of its own in the export window
   let pc = 1,
     dl = null;
   const web = !!window.claude?.use;
-  const posterSec = (y) =>
-    `<section id="poster" class="pale"><div class="in"><h2>${X('海报标题')}</h2><div class="po"><canvas id="pv" width="1080" height="1620" role="img"></canvas><i class="e" id="pb" hidden></i><div class="pctl"><div class="opt" role="group" aria-label="${X('海报标题')}"><button data-pc="1">${X('带封面')}</button><button data-pc="0">${X('不带封面')}</button></div><button class="play" id="ps"${web && !dl ? ' hidden' : ''}>${X('存成图片')}</button><p id="pe" class="sub" role="status"></p></div></div></div></section>`;
+  const posterBox = () =>
+    `<div class="po"><canvas id="pv" width="1080" height="1620" role="img"></canvas><i class="e" id="pb" hidden></i><div class="pctl"><div class="opt" role="group" aria-label="${X('海报标题')}"><button data-pc="1">${X('带封面')}</button><button data-pc="0">${X('不带封面')}</button></div><button class="play" id="ps"${web && !dl ? ' hidden' : ''}>${X('存成图片')}</button><p id="pe" class="sub" role="status"></p></div></div>`;
   let pr = 0;
   const drawPoster = async (W) => {
     const id = ++pr,
@@ -328,9 +470,9 @@ if (window.WR && Object.keys(WR).length) {
       x = c.getContext('2d'),
       y = W.year,
       s = slots(y, W.fin),
-      w = 93,
-      h = 134,
-      g = 8,
+      w = 96,
+      h = 138,
+      g = 3,
       G = 48,
       x0 = 84,
       y0 = 84,
@@ -349,29 +491,42 @@ if (window.WR && Object.keys(WR).length) {
       document.fonts.load(`900 92px ${serif}`, '0123456789'),
       document.fonts.load(`400 28px ${sans}`, R.flat().join('')),
     ]).catch(() => {});
-    if (id !== pr) return;
+    if (id !== pr || !c.isConnected) return;
     const blank = ['backgroundColor', 'borderLeftColor'].map((k) => getComputedStyle($('pb'))[k]);
     x.fillStyle = '#f4f4f2';
     x.fillRect(0, 0, 1080, 1620);
-    let i = 0;
-    [...String(y)].forEach((ch, k) =>
-      [...DG[ch]].forEach((v, j) => {
-        if (v === '0') return;
-        const px = x0 + (k % 2) * (3 * w + 2 * g + G) + (j % 3) * (w + g),
-          py = y0 + (k >> 1) * (5 * h + 4 * g + G) + Math.floor(j / 3) * (h + g),
-          q = i++;
-        if (q >= s.length) {
-          x.fillStyle = blank[0];
-          x.fillRect(px, py, w, h);
-          x.fillStyle = blank[1];
-          x.fillRect(px, py, 7, h);
-          return;
-        }
-        x.fillStyle = pc ? '#c9c9c4' : '#1b1b1a';
-        x.fillRect(px, py, w, h);
-        if (cs[q]) x.drawImage(...cs[q], px, py, w, h);
-      }),
+    const cells = [...String(y)].flatMap((ch, k) =>
+      [...DG[ch]].flatMap(
+        (v, j) =>
+        v === '0' ? [] : [[x0 + (k % 2) * (3 * w + 2 * g + G) + (j % 3) * (w + g), y0 + (k >> 1) * (5 * h + 4 * g + G) + Math.floor(j / 3) * (h + g)]], // prettier-ignore
+      ),
     );
+    // the same ink outline as on the page: plates a little larger than the covers, all of them before the first cover
+    const plates = () =>
+      cells.forEach(([px, py]) => {
+        x.beginPath();
+        x.roundRect(px - 4, py - 4, w + 8, h + 8, 5);
+        x.fill();
+      });
+    x.fillStyle = '#1b1b1a';
+    if (pc) {
+      Object.assign(x, { shadowColor: 'rgb(0 0 0 / 0.18)', shadowBlur: 24, shadowOffsetY: 10 });
+      plates();
+      x.shadowColor = 'transparent';
+      plates();
+    }
+    cells.forEach(([px, py], q) => {
+      if (q >= s.length) {
+        x.fillStyle = blank[0];
+        x.fillRect(px, py, w, h);
+        x.fillStyle = blank[1];
+        x.fillRect(px, py, 7, h);
+        return;
+      }
+      x.fillStyle = pc ? '#c9c9c4' : '#1b1b1a';
+      x.fillRect(px, py, w, h);
+      if (cs[q]) x.drawImage(...cs[q], px, py, w, h);
+    });
     let by = 1620 - 84;
     R.reverse().forEach((r) => {
       x.fillStyle = '#1b1b1a';
@@ -391,8 +546,7 @@ if (window.WR && Object.keys(WR).length) {
       .use('downloads')
       .then((d) => {
         dl = d;
-        if (d && $('ps')) $('ps').hidden = false;
-        if (d && $('xs')) $('xs').hidden = false;
+        if (d) all('#ps, #xs').forEach((e) => (e.hidden = false));
       })
       .catch(() => {});
   document.addEventListener('click', async (e) => {
@@ -460,6 +614,7 @@ if (window.WR && Object.keys(WR).length) {
         ? `<blockquote><span>${E(t)}</span></blockquote>`
         : `${t.q ? `<blockquote><span>${E(t.q)}</span></blockquote>` : ''}<p class="say">${E(t.c)}</p>`;
     c.querySelector('.tx').scrollTop = 0;
+    c.style.setProperty('--md', Math.max(0.5, Math.min(1.7, (p.k === 'h' ? t : t.q || '').length * 0.013)) + 's');
     c.querySelector('.ft').style.display = GUEST && a.length < 2 ? 'none' : '';
     c.querySelector('.ft span').textContent = `${p.x + 1} / ${a.length}`;
   };
@@ -476,12 +631,12 @@ if (window.WR && Object.keys(WR).length) {
             `<button data-set="${j},${x}" aria-pressed="${x === p.x}" style="text-align:left;padding:12px 14px;line-height:1.6">${E(p.k === 'h' ? t : t.c.length > 120 ? t.c.slice(0, 120) + '…' : t.c)}</button>`,
         )
         .join('')}</div>`;
-    dlg.showModal();
-    dlg.scrollTop = 0;
+    pane(false);
   };
   const setPick = (j, o) => {
     Object.assign(picks[j], o);
     store.set('wr-pick-' + py, picks);
+    $('pick').classList.add('go');
     drawPick(j);
   };
   document.addEventListener('click', (e) => {
@@ -508,6 +663,8 @@ if (window.WR && Object.keys(WR).length) {
     const c = e.target.closest('[data-pk]');
     if (c && e.target.tagName === 'SELECT') setPick(+c.dataset.pk, fresh(e.target.value));
   });
+  const P4 = ['24%', '46%', '72%', '100%'], // four steps of the chart colour for the minutes of a day
+    lv = (m) => (m < 30 ? 0 : m < 60 ? 1 : m < 120 ? 2 : 3);
   // One year
   const year = (W) => {
     const y = W.year,
@@ -527,17 +684,15 @@ if (window.WR && Object.keys(WR).length) {
         ]
           .map(
             (r) =>
-              `<div><p>${r[0]}</p><b>${N(r[1])}<small>${E(r[2](r[1]))}</small></b>${r[3] != null ? `<p>${X('去年', { 年: y - 1, 数: N(r[3]), 单位: r[2](r[3]) })}</p>` : ''}</div>`,
+              `<div><p>${r[0]}</p><b data-to="${r[1]}">${N(r[1])}<small>${E(r[2](r[1]))}</small></b>${r[3] != null ? `<p>${X('去年', { 年: y - 1, 数: N(r[3]), 单位: r[2](r[3]) })}</p>` : ''}</div>`,
           )
           .join('')}</div>`,
       ),
     );
-    const P = ['24%', '46%', '72%', '100%'],
-      lv = (m) => (m < 30 ? 0 : m < 60 ? 1 : m < 120 ? 2 : 3),
-      fd = {};
-    fin.forEach((b) => b.d && (fd[b.d] ??= []).push(b));
+    const fd = new Set(fin.map((b) => b.d));
     if (has) {
       const mx = W.days.reduce((a, b) => (b[1] > a[1] ? b : a));
+      let n = 0;
       out.push(
         sec(
           'cal',
@@ -547,26 +702,89 @@ if (window.WR && Object.keys(WR).length) {
           `<div class="cal" role="img" aria-label="${y} ${X('日历标题')}">${Array.from(
             { length: 12 },
             (_, m) =>
-              `<div><span>${month(m + 1)}</span>${W.days
+              `<div><span ${tip(of('几小时', W.months[m]), comma(month(m + 1), `${txt('读完')} ${of('几本', fin.filter((b) => +b.d.slice(5, 7) === m + 1).length)}`))}>${month(m + 1)}</span>${W.days
                 .filter((d) => +d[0].slice(5, 7) === m + 1)
                 .map((d) =>
                   d[0] > W.asOf || !d[1]
-                    ? '<i class="off"></i>'
-                    : `<i${fd[d[0]] ? ' class="f"' : ''} style="--p:${P[lv(d[1])]}" ${tip(hm(d[1]), comma(md(d[0]), fd[d[0]] && txt('读完') + ' ' + fd[d[0]].map((b) => quoted(b.t)).join(' ')))}></i>`,
+                    ? `<i class="off" style="--n:${n++}"></i>`
+                    : `<i${fd.has(d[0]) ? ' class="f"' : ''} style="--p:${P4[lv(d[1])]};--n:${n++}" data-day="${d[0]}"></i>`,
                 )
                 .join('')}</div>`,
           ).join(
             '',
-          )}</div><div class="key2">${['不到 30 分钟', '30 到 60 分钟', '1 到 2 小时', '2 小时以上'].map((t, i) => `<span><b style="background:color-mix(in srgb,var(--g2) ${P[i]},var(--paper))"></b>${X(t)}</span>`).join('')}<span><b style="background:var(--done)"></b>${X('日历读完')}</span></div>`,
+          )}</div><div class="key2">${['不到 30 分钟', '30 到 60 分钟', '1 到 2 小时', '2 小时以上'].map((t, i) => `<span><b style="background:color-mix(in srgb,var(--g2) ${P4[i]},var(--paper))"></b>${X(t)}</span>`).join('')}<span><b style="background:var(--done)"></b>${X('日历读完')}</span></div>`,
         ),
       );
     }
-    draw([pass(fin, W), authorSec(y, fin), ...out, timeSec(W), ...books(W, fin), y === ys[0] && daySec(), fin.length && posterSec(y)]);
+    draw([pass(fin, W), authorSec(y, fin), ...out, timeSec(W), ...books(W, fin), y === ys[0] && daySec()]);
     after(W);
   };
-  // Below the highlights the ground alternates, whichever of those sections there are
+  // Pointing at a day lists what was read; `rest` is time in books that are not on the page
+  let DAYS = [0];
+  const dayCard = (i) => {
+    const c = $('dayc'),
+      d = i?.dataset.day;
+    c.classList.toggle('on', !!d);
+    if (!d) return;
+    const W = WR[cur];
+    if (DAYS[0] !== W) {
+      const m = {};
+      new Map(W.fin.concat(W.road).map((b) => [b.i, b])).forEach((b) => (b.w || []).forEach(([n, t]) => (m[n] ??= []).push([b, t])));
+      DAYS = [W, m];
+    }
+    const L = (DAYS[1][doy(d) + 1] || []).sort((a, b) => b[1] - a[1]),
+      sum = W.days.find((x) => x[0] === d)[1],
+      rest = sum - L.slice(0, 5).reduce((s, x) => s + x[1], 0);
+    c.innerHTML = `<h4>${md(d)}<em>${hm(sum)}</em></h4>${L.slice(0, 5)
+      .map(([b, t]) => `<p>${cv(b)}<b>${E(b.t)}</b><em${b.d === d ? ` class="f">${X('读完')}` : `>${hm(t)}`}</em></p>`)
+      .join('')}${rest > 1 ? `<p><span></span><b>${X('其他')}</b><em>${hm(rest)}</em></p>` : ''}`;
+    const r = i.getBoundingClientRect(),
+      h = c.offsetHeight;
+    c.style.left = Math.max(10, Math.min(innerWidth - 280, r.left + r.width / 2 - 135)) + 'px';
+    c.style.top = (r.top - h - 14 > 66 ? r.top - h - 14 : r.bottom + 14) + 'px';
+  };
+  document.addEventListener('pointerover', (e) => dayCard(e.target.closest?.('.cal i')));
+  addEventListener('scroll', () => $('dayc').classList.remove('on'), { passive: true });
+  // The first time a section comes into sight its parts arrive one after another. `seen` ends the wait, `go` runs the motion;
+  // a section drawn again for the same year has had its turn
+  const count = (e) => {
+    const b = e.firstChild,
+      n = +e.dataset.to,
+      k = (e.dataset.to.split('.')[1] || '').length,
+      t0 = performance.now(),
+      f = (t) => {
+        const u = clamp((t - t0) / 950);
+        b.data =
+          u < 1 ? (n * (1 - (1 - u) ** 4)).toLocaleString(LANGS[LANG][0], { minimumFractionDigits: k, maximumFractionDigits: k }) : N(n);
+        if (u < 1) requestAnimationFrame(f);
+      };
+    requestAnimationFrame(f);
+  };
+  const enter = (s) => {
+    s.classList.add('seen');
+    if (calm || root.matches('.still')) return;
+    s.classList.add('go');
+    all('[data-to]', s).forEach(count);
+  };
+  const eye = new IntersectionObserver(
+    (l) =>
+      l.forEach((x) => {
+        if (!x.isIntersecting) return;
+        eye.unobserve(x.target);
+        enter(x.target);
+      }),
+    { rootMargin: '0px 0px -28% 0px' },
+  );
+  let drawn;
   const draw = (a) => {
+    const was = drawn === cur ? all('#body .seen').map((e) => e.id) : [];
+    drawn = cur;
+    eye.disconnect();
     $('body').innerHTML = a.filter(Boolean).join('');
+    all('#body section').forEach((e) => (was.includes(e.id) ? e.classList.add('seen') : eye.observe(e)));
+    even();
+    contents();
+    // Below the highlights the ground alternates, whichever of those sections there are
     let e = $('pick') || $('fin');
     for (let on = !$('pick'); (e = e?.nextElementSibling); on = !on) e.classList.toggle('pale', on);
     fit();
@@ -586,11 +804,27 @@ if (window.WR && Object.keys(WR).length) {
     const b = e.target.closest('[data-v]');
     if (!b) return;
     const id = b.closest('section').id,
-      w = b.closest('.vw');
+      w = b.closest('.vw'),
+      old = new Map(calm ? [] : all('.heap [data-b]', w).map((e) => [e.dataset.b, e.getBoundingClientRect()]));
     V[id] = b.dataset.v;
     store.set('wr-view', V);
     w.innerHTML = PART[id]();
     fit();
+    // the same covers move over to their new stacks
+    all('.heap [data-b]', w).forEach((e, k) => {
+      const a = old.get(e.dataset.b),
+        z = e.getBoundingClientRect(),
+        o = { duration: 620, delay: k * 7, easing: 'cubic-bezier(.3, .9, .3, 1)', fill: 'backwards' };
+      if (a)
+        e.animate(
+          [
+            { transformOrigin: '0 0', transform: `translate(${a.left - z.left}px, ${a.top - z.top}px) scale(${a.width / z.width})` },
+            { transformOrigin: '0 0', transform: 'none' },
+          ],
+          o,
+        );
+      else if (old.size) e.animate([{ opacity: 0, translate: '0 -14px' }, {}], o);
+    });
     w.querySelector('[data-v][aria-pressed="true"]').focus({ preventScroll: true });
   });
   // Hours and characters, by month and by year
@@ -636,7 +870,6 @@ if (window.WR && Object.keys(WR).length) {
     return `<section id="time"><div class="in"><h2>${X(many ? '历年' : '每月和历年')}</h2>${body}</div></section>`;
   };
   // Stamps: one entry stamp per country. Provinces are the breakdown of the China stamp and stay folded under it
-  let FIN = [];
   const by1 = (l, k) => {
     const m = new Map();
     l.forEach((b) => {
@@ -645,7 +878,6 @@ if (window.WR && Object.keys(WR).length) {
     return [...m];
   };
   const pass = (fin, W) => {
-    FIN = fin;
     const G = by1(fin, 'g'),
       Q = by1(fin, 'p');
     const nx = next(W);
@@ -653,7 +885,7 @@ if (window.WR && Object.keys(WR).length) {
     const btn =
       (k) =>
       ([n, l], i) =>
-        `<button data-st="${k}" data-n="${E(n)}" aria-label="${E(comma(txt(n), of('几本', l.length)))}">${Stamps.svg(n, l.length, l.find((b) => b.d)?.d, k === 'p', i)}</button>`;
+        `<button data-st="${k}" data-n="${E(n)}" style="--n:${i}" aria-label="${E(comma(txt(n), of('几本', l.length)))}">${Stamps.svg(n, l.length, l.find((b) => b.d)?.d, k === 'p', i)}</button>`;
     const cn = G.find((g) => g[0] === '中国'),
       un = cn ? cn[1].filter((b) => !b.p).length : 0,
       op = G.length < 3,
@@ -887,22 +1119,26 @@ if (window.WR && Object.keys(WR).length) {
           '',
           X('在读标题', { 本数: W.road.length }),
           lines(X('在读说明', { 从: S.road, 到: S.fin > 100 ? 100 : S.fin }), W.np && X('在读缺进度', { 本数: W.np })),
-          `<div class="two" style="gap:0 64px">${[0, 1]
+          // a cover has its colour up to where the reading has got
+          `<div class="far">${W.road
             .map(
-              (h) =>
-                `<div class="rows">${W.road
-                  .filter((_, i) => i % 2 === h)
-                  .map(
-                    (b) =>
-                      `<button class="row" data-b="${b.i}">${cv(b)}<span><span class="n">${E(b.t)}</span><span class="track"><span class="br" style="width:${b.pg}%"></span></span></span><span class="v">${b.pg}%</span></button>`,
-                  )
-                  .join('')}</div>`,
+              (b, n) =>
+                `<button data-b="${b.i}" style="--p:${b.pg}%;--n:${n}"><span class="pr">${['dim', 'up'].map((c) => cv(b).replace('class="cv', `class="${c} cv`)).join('')}</span><b>${b.pg}%</b><span class="nm">${E(b.t)}</span></button>`,
             )
             .join('')}</div>`,
         ),
       );
     return out;
   };
+  // Rows of about the same length, whatever the number of books and the width
+  const even = (D = document) => {
+    const g = D.querySelector('.far');
+    if (!g) return;
+    const n = g.children.length,
+      most = Math.max(1, Math.floor((g.clientWidth + 16) / 80));
+    g.style.setProperty('--c', Math.max(Math.ceil(n / Math.ceil(n / most)), Math.min(4, most)));
+  };
+  addEventListener('resize', () => even());
   // This year day by day: every book on its own line, with a dot on the day it was finished
   const paraView = (W, fin) => {
     const y = W.year,
@@ -960,9 +1196,9 @@ if (window.WR && Object.keys(WR).length) {
           .filter((r) => r[0] <= b.n),
       dt = (n) => md(new Date(n * 864e5).toISOString().slice(0, 10));
     const rows = big
-      .map((b) => {
+      .map((b, i) => {
         const s = dno(b.s);
-        return `<button class="sr" data-b="${b.i}">${cv(b)}<span class="nm"><strong>${E(b.t)}</strong><small>${X('跨度', { 时间: ago(b.n), 天数: b.q || b.ds.length })}</small></span><span class="tk">${grid}<u style="left:${x(s)}%;width:${(b.n / N) * 100}%"></u>${runs(
+        return `<button class="sr" data-b="${b.i}" style="--n:${i}">${cv(b)}<span class="nm"><strong>${E(b.t)}</strong><small>${X('跨度', { 时间: ago(b.n), 天数: b.q || b.ds.length })}</small></span><span class="tk">${grid}<u style="left:${x(s)}%;width:${(b.n / N) * 100}%"></u>${runs(
           b,
         )
           .map(
@@ -1027,8 +1263,8 @@ if (window.WR && Object.keys(WR).length) {
   // On this day: what was read and written on the same date in earlier years
   const RANK = { 在读: 0, 写了想法: 1, 画了线: 1, 翻开: 2, 读完: 3 },
     iso = (d) => new Date(d * 864e5).toISOString().slice(0, 10);
-  let day = new Date();
-  const more = new Set();
+  let day = new Date(),
+    past = []; // earlier years with any record, latest first: each has its row whatever the day
   const index = () => {
     IDX = {};
     const at = (d) => {
@@ -1062,6 +1298,7 @@ if (window.WR && Object.keys(WR).length) {
       put(b.s, b, '翻开');
       if (b.pg == null) put(b.d, b, '读完');
     });
+    past = [...new Set(Object.values(IDX).flatMap(Object.keys))].filter((y) => +y < new Date().getFullYear()).sort().reverse(); // prettier-ignore
   };
   const daySec = () =>
     sec(
@@ -1069,10 +1306,9 @@ if (window.WR && Object.keys(WR).length) {
       'pale',
       X('那年标题'),
       '',
-      `<div class="dn"><button data-dn="-1" aria-label="${X('前一天')}">←</button><button id="dp" popovertarget="days" aria-label="${X('选日子')}"><b id="dd" aria-live="polite"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3.5V7m8-3.5V7"/></svg></button><button data-dn="1" aria-label="${X('后一天')}">→</button><button data-dn="0" id="d0">${X('回到今天')}</button></div><div class="dc" id="days" popover></div><div id="ty"></div>`,
+      `<div class="oday"><div class="leaf" id="leaf"><div class="bind"></div></div><div class="dn"><button data-dn="-1" aria-label="${X('前一天')}">←</button><button id="dp" popovertarget="days" aria-label="${X('选日子')}"><b id="dd" aria-live="polite"></b></button><button data-dn="1" aria-label="${X('后一天')}">→</button><button data-dn="0" id="d0">${X('回到今天')}</button><button id="d1" aria-label="${X('下一条')}"></button></div><div class="yrs" id="ty"></div></div><div class="dc" id="days" popover></div>`,
     );
-  const dkey = (m, d) => `${m + 1}`.padStart(2, '0') + '-' + `${d}`.padStart(2, '0'),
-    past = (k) => Object.keys(IDX[k] || {}).filter((y) => +y < new Date().getFullYear());
+  const dkey = (m, d) => `${m + 1}`.padStart(2, '0') + '-' + `${d}`.padStart(2, '0');
   // Date picker: one month at a time; its name opens the twelve months. Dots: a book was finished in an earlier year.
   // No weekdays, since they differ from year to year. 2024 is only there for its February 29
   let dayAt = new Date(),
@@ -1088,7 +1324,7 @@ if (window.WR && Object.keys(WR).length) {
           ? `<div class="ms">${Array.from({ length: 12 }, (_, i) => `<button data-mo="${i}" aria-pressed="${i === m}">${month(i + 1)}</button>`).join('')}</div>`
           : `<div class="ds">${Array.from({ length: new Date(2024, m + 1, 0).getDate() }, (_, i) => {
               const k = dkey(m, i + 1),
-                f = past(k).some((y) => Object.values(IDX[k][y].b).includes('读完')),
+                f = past.some((y) => Object.values(IDX[k]?.[y]?.b || {}).includes('读完')),
                 on = m === day.getMonth() && i + 1 === day.getDate(),
                 td = m === now.getMonth() && i + 1 === now.getDate();
               return `<button data-dd="${i + 1}" tabindex="${i + 1 === dayAt.getDate() ? 0 : -1}" class="${f ? 'f' : ''}${td ? ' td' : ''}" aria-pressed="${on}" aria-label="${E(comma(md('0000-' + k), f && txt('日历读完')))}">${i + 1}</button>`;
@@ -1118,11 +1354,12 @@ if (window.WR && Object.keys(WR).length) {
     (e) => {
       if (e.target.id !== 'days' || e.newState !== 'open') return;
       const r = $('dp').getBoundingClientRect(),
+        z = +$('day').querySelector('.in').style.zoom || 1, // enlarged with its section when presenting
         w = Math.min(336, innerWidth - 32);
       dayAt = new Date(day);
       pickM = false;
       drawDates();
-      e.target.style.cssText = `width:${w}px;left:${Math.max(16, Math.min(r.left, innerWidth - w - 16))}px;top:${r.bottom + scrollY + 8}px`;
+      e.target.style.cssText = `width:${w}px;left:${Math.max(16, Math.min(r.left, innerWidth - w * z - 16)) / z}px;top:${(r.bottom + scrollY + 8) / z}px`;
     },
     true,
   );
@@ -1132,40 +1369,65 @@ if (window.WR && Object.keys(WR).length) {
       if (e.target.id !== 'days' || e.newState !== 'open') return;
       e.target.querySelector('[tabindex="0"]').focus({ preventScroll: true });
       const over = e.target.getBoundingClientRect().bottom + 12 - innerHeight;
-      if (over > 0) scrollBy({ top: over, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (over > 0) scrollBy({ top: over, behavior: calm ? 'auto' : 'smooth' });
     },
     true,
   );
-  const drawDay = () => {
+  // The sheet carries the date and something written or marked that day; beside it a row for every earlier year.
+  // The board has the same size for every date, so nothing moves while turning
+  let said = [],
+    ti = 0;
+  const sheetOf = () => {
+    const [b, t, y] = said[ti] || [],
+      now = new Date(),
+      cl = (n, h, c = '') => `<span class="cl${c}" style="--l:${n}">${h}</span>`;
+    return `<div class="pg"><div class="mo"><span>${month(day.getMonth() + 1)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3.5V7m8-3.5V7"/></svg></span></div><div class="num">${day.getDate()}</div><div class="td">${day.getMonth() === now.getMonth() && day.getDate() === now.getDate() ? X('今天') : ''}</div>${b ? `<button class="ex" data-b="${b.i}">${t.q ? cl(t.c ? 3 : 5, `<q>${E(t.q)}</q>`) : ''}${t.c ? cl(t.q ? 2 : 5, E(t.c), ' say') : ''}</button><div class="src"><span>${E(comma(b.t, y))}</span></div>` : ''}</div>`;
+  };
+  const drawDay = (d) => {
     if (!IDX) index();
     const k = dkey(day.getMonth(), day.getDate()),
-      n0 = new Date(),
       v = IDX[k] || {},
-      Y = past(k).sort().reverse(),
-      mx = Math.max(120, ...Y.map((y) => v[y].m));
+      n0 = new Date(),
+      l = (x) => Math.abs((x[1].c || '').length - 60);
+    said = past.flatMap(
+      (y) =>
+      !v[y] ? [] : v[y].t.length ? [...v[y].t].sort((a, c) => l(a) - l(c)).map(([b, t]) => [b, t, y]) : v[y].h.slice(0, 1).map(([b, q]) => [b, { q }, y]), // prettier-ignore
+    );
+    ti = 0;
     $('dd').textContent = md('0000-' + k);
     $('d0').hidden = day.getMonth() === n0.getMonth() && day.getDate() === n0.getDate();
     $('ty').innerHTML =
-      Y.map((y) => {
-        const { m, b, t, h } = v[y],
-          bs = Object.entries(b).sort((a, c) => RANK[c[1]] - RANK[a[1]]),
-          l = (x) => Math.abs((x[1].c || '').length - 60),
-          T = [...t].sort((a, c) => l(a) - l(c)),
-          op = more.has(y + k),
-          sh = op ? T : T.slice(0, 1);
-        return `<div class="ty"><div><b>${y}</b>${m ? `<span class="mb" style="width:${(m / mx) * 100}%"></span><small>${X('那年时长', { 时长: hm(m) })}</small>` : ''}</div><div>${
-          bs.length
-            ? `<div class="bk">${bs
-                .slice(0, op ? 99 : 6)
-                .map(([i, g]) => `<button data-b="${i}">${cv(ALL[i])}<span>${E(ALL[i].t)}<em>${X(g)}</em></span></button>`)
-                .join('')}</div>`
-            : ''
-        }${sh.length ? `<div class="tq">${sh.map(([b, t]) => `<div>${t.q ? `<q>${E(t.q)}</q>` : ''}<p class="say">${E(t.c)}</p><small>${E(b.t)}</small></div>`).join('')}${T.length > 1 && !op ? `<button data-more="${y + k}">${X('还有想法', { 条数: T.length - 1 })}</button>` : ''}</div>` : h.length ? `<div class="tq"><div class="hq"><q>${E(h[0][1])}</q><small>${E(h[0][0].t)}</small></div></div>` : ''}</div></div>`;
-      }).join('') || `<p class="sub">${X('那年没有')}</p>`;
+      past
+        .map((y) => {
+          const { m = 0, b = {} } = v[y] || {},
+            B = Object.entries(b).sort((a, c) => RANK[c[1]] - RANK[a[1]]),
+            f = B.some((x) => x[1] === '读完');
+          return `<div class="y1${v[y] ? '' : ' none'}"><b>${y}</b><i class="${!m ? 'off' : f ? 'f' : ''}" style="--p:${P4[lv(m)]}"></i><small>${m ? X('那年时长', { 时长: hm(m) }) : ''}</small><div class="bks${B.length > 3 ? ' many' : ''}">${B.map(([i, g]) => `<button data-b="${i}" aria-label="${E(comma(ALL[i].t, txt(g)))}" ${tip(ALL[i].t, txt(g))}>${cv(ALL[i])}<span class="nm">${E(ALL[i].t)}<em>${X(g)}</em></span></button>`).join('')}</div></div>`;
+        })
+        .join('') || `<p class="sub">${X('那年没有')}</p>`;
+    const old = all('.pg', $('leaf'));
+    $('leaf').insertAdjacentHTML('beforeend', sheetOf());
+    more();
+    if (!d || calm) return old.forEach((e) => e.remove());
+    // forward: the old sheet is lifted off; back: the earlier one comes down again
+    const on = d > 0 ? old[0] : $('leaf').lastChild,
+      f = [{ transform: 'rotateX(0)' }, { transform: 'rotateX(88deg)', opacity: 0.3 }];
+    on.style.zIndex = 2;
+    on.animate(d > 0 ? f : f.reverse(), {
+      duration: 340,
+      easing: d > 0 ? 'cubic-bezier(.45, 0, .9, .55)' : 'cubic-bezier(.1, .6, .3, 1)',
+    }).onfinish = () => {
+      old.forEach((e) => e.remove());
+      on.style.zIndex = '';
+    };
+    all('.y1 > :not(b)').forEach((e) => e.animate([{ opacity: 0 }, {}], 300));
+  };
+  const more = () => {
+    $('d1').hidden = said.length < 2;
+    $('d1').textContent = `${ti + 1} / ${said.length} →`;
   };
   document.addEventListener('click', (e) => {
     const n = e.target.closest('[data-dn]'),
-      m = e.target.closest('[data-more]'),
       dm = e.target.closest('[data-dm]'),
       dt = e.target.closest('[data-dt]'),
       mo = e.target.closest('[data-mo]'),
@@ -1184,20 +1446,22 @@ if (window.WR && Object.keys(WR).length) {
       drawDates('[tabindex="0"]');
     }
     if (dd) {
+      const k = dkey(day.getMonth(), day.getDate());
       day = new Date(2024, dayAt.getMonth(), +dd.dataset.dd);
       $('days').hidePopover();
-      drawDay();
+      drawDay(dkey(day.getMonth(), day.getDate()).localeCompare(k));
     }
     if (n) {
       if (n.dataset.dn === '0') {
         day = new Date();
         $('days').hidePopover();
       } else day.setDate(day.getDate() + +n.dataset.dn);
-      drawDay();
+      drawDay(+n.dataset.dn || 1);
     }
-    if (m) {
-      more.add(m.dataset.more);
-      drawDay();
+    if (e.target.id === 'd1') {
+      ti = (ti + 1) % said.length;
+      $('leaf').lastChild.outerHTML = sheetOf();
+      more();
     }
   });
   const next = (W) => {
@@ -1232,9 +1496,10 @@ if (window.WR && Object.keys(WR).length) {
   const after = (W) => {
     if ($('day')) drawDay();
     if ($('pk0')) picks.forEach((_, j) => drawPick(j));
-    if ($('pv')) drawPoster(W);
   };
-  let cur = store.get('wr-year', ys[0]);
+  let cur = store.get('wr-year', ys[0]),
+    opened, // the year whose covers have been turned over
+    remap; // puts the map back to the whole year
   const show = (y) => {
     cur = y;
     store.set('wr-year', y);
@@ -1251,6 +1516,7 @@ if (window.WR && Object.keys(WR).length) {
       gs = new Set(fin.map((b) => b.g).filter(Boolean)).size;
     const n = y === 'all' ? fin.length : tot(W);
     const nd = fin.filter((b) => !b.d).length;
+    FIN = fin;
     const op = y === nx || (y !== 'all' && fin.length > 0),
       t2 = gs ? txt('标题第二行', { 国家数: gs }) : '';
     $('open').hidden = !op;
@@ -1258,7 +1524,9 @@ if (window.WR && Object.keys(WR).length) {
       $('yy').innerHTML = digits(y, fin);
       $('yy').setAttribute('aria-label', y);
       $('h1').textContent = y === nx ? '' : txt('开场', { 年: y, 本数: n });
+      if (opened !== y) turn();
     }
+    opened = y;
     $('h2').textContent =
       y === nx
         ? txt('没有读完的书')
@@ -1280,13 +1548,15 @@ if (window.WR && Object.keys(WR).length) {
       .filter((k) => y !== 'all' && k < y)
       .flatMap((k) => WR[k].fin.map((b) => b.g))
       .filter(Boolean);
-    Atlas.load(fin, {
-      from: y === 'all' ? ys.at(-1) + '-01-01' : y + '-01-01',
-      to: y === 'all' ? ys[0] + '-12-31' : y + '-12-31',
-      past: before,
-      many: y === 'all' ? ys.slice().reverse() : null,
-      cv,
-    });
+    remap = () =>
+      Atlas.load(fin, {
+        from: y === 'all' ? ys.at(-1) + '-01-01' : y + '-01-01',
+        to: y === 'all' ? ys[0] + '-12-31' : y + '-12-31',
+        past: before,
+        many: y === 'all' ? ys.slice().reverse() : null,
+        cv,
+      });
+    remap();
     if (y === nx) draw([pass(fin, W)]);
     else if (y === 'all') {
       draw([pass(fin, W), authorSec(y, fin), chap('when', '第二章'), timeSec(W), ...books(W, fin), daySec()]);
@@ -1318,10 +1588,151 @@ if (window.WR && Object.keys(WR).length) {
     const y = e.target.closest('[data-y]')?.dataset.y;
     if (!y) return;
     $('ym').hidePopover();
+    // the section being looked at stays where it is on the screen
+    const id = !$('p-year').hidden && scrollY > 260 && here(),
+      top = id && $(id).getBoundingClientRect().top;
     if (location.hash === '#shelf') location.hash = '#year';
+    root.style.overflowAnchor = 'none';
     show(y === 'all' ? y : +y);
+    if (id && $(id) && !$(id).hidden) {
+      scrollBy(0, $(id).getBoundingClientRect().top - top);
+      if ($(id).closest('#body')) enter($(id));
+    }
+    setTimeout(() => (root.style.overflowAnchor = ''), 400);
   };
-  const root = document.documentElement;
+  // Contents at the side: every section by a short name; on a phone a button that opens them
+  const NAMES = {
+      open: '',
+      map: '地图',
+      pass: '印章标题',
+      au: '作者标题',
+      when: '第二章',
+      cal: '日历标题',
+      time: '每月和历年',
+      fin: '读完的书',
+      pick: '划线标题',
+      span: '翻开标题',
+      road: '在读',
+      day: '那年标题',
+    },
+    parts = () => Object.keys(NAMES).filter((i) => $(i) && !$(i).hidden),
+    here = () =>
+      parts()
+        .filter((i) => $(i).getBoundingClientRect().top <= innerHeight * 0.4)
+        .at(-1) || parts()[0];
+  const contents = () => {
+    $('ix').innerHTML = parts()
+      .map((i) => `<button data-at="${i}"><span>${NAMES[i] ? X(NAMES[i]) : cur}</span><i></i></button>`)
+      .join('');
+    spy();
+  };
+  const spy = () => {
+    const h = here();
+    all('button', $('ix')).forEach((b) =>
+      b.dataset.at === h ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'),
+    );
+    // a short last section may never get high enough to count as seen
+    if (scrollY + innerHeight > root.scrollHeight - 60) all('#body section:not(.seen)').forEach(enter);
+  };
+  addEventListener('scroll', spy, { passive: true });
+  const jump = async (i, still) => {
+    const e = $(i === 'fin' ? 'what' : i),
+      y = i === 'open' ? 0 : e.getBoundingClientRect().top + scrollY - 61;
+    if (still || calm) return scrollTo(0, y);
+    if (Math.abs(y - scrollY) < innerHeight * 2.2) return scrollTo({ top: y, behavior: 'smooth' });
+    // far away: a short fade instead of rushing past everything in between
+    root.classList.add('jump');
+    await new Promise((r) => setTimeout(r, 150));
+    scrollTo(0, y);
+    root.classList.remove('jump');
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-at]'),
+      x = $('ix');
+    if (!b) return x.classList.remove('out');
+    if (innerWidth < 1000 && !x.classList.contains('out')) return x.classList.add('out');
+    x.classList.remove('out');
+    jump(b.dataset.at);
+  });
+  // Presenting: one section a screen, enlarged to fill it. Space, the arrows or a click go on, Esc ends it
+  let deck = [],
+    on = 0;
+  const bare = () =>
+    all('.slide').forEach((s) => {
+      s.classList.remove('slide');
+      s.querySelector('.in').style.zoom = '';
+    });
+  const slide = async (n) => {
+    Atlas.stop();
+    if (deck[on] === 'map') remap();
+    on = Math.max(0, Math.min(deck.length - 1, n));
+    bare();
+    const id = deck[on],
+      s = $(id),
+      box = s.querySelector('.in');
+    s.classList.add('slide');
+    $('pg').innerHTML = `${deck.map((_, i) => `<i${i <= on ? ' class="y"' : ''}></i>`).join('')}<button data-end>${X('退出')}</button>`;
+    if (id === 'map') Atlas.redraw();
+    even(); // it had no width while it was hidden
+    box.style.zoom = Math.min((innerHeight - 110) / box.offsetHeight, (innerWidth - 120) / 1148, 1.4);
+    even();
+    if (id === 'open') turn();
+    else if (id !== 'map') {
+      s.classList.remove('seen', 'go');
+      void s.offsetWidth;
+      enter(s);
+    } else if (!calm) {
+      await new Promise((r) => setTimeout(r, 900));
+      if (root.matches('.show') && deck[on] === 'map' && !Atlas.busy()) $('play').click();
+    }
+  };
+  const present = (go) => {
+    if (go === root.matches('.show')) return;
+    const at = go ? here() : deck[on];
+    root.classList.toggle('show', go);
+    if (go) {
+      deck = parts();
+      on = deck.indexOf(at);
+      root.requestFullscreen?.().catch(() => {}); // not allowed inside every frame; then it fills the window
+      slide(on);
+    } else {
+      Atlas.stop();
+      bare();
+      if (document.fullscreenElement) document.exitFullscreen();
+      if (at === 'map') remap();
+      Atlas.redraw();
+      jump(at, true);
+    }
+    soon();
+  };
+  $('bp').onclick = () => present(true);
+  document.addEventListener('fullscreenchange', () => {
+    if (!root.matches('.show')) return;
+    if (document.fullscreenElement)
+      setTimeout(() => root.matches('.show') && slide(on), 80); // now with the size of the screen
+    else present(false);
+  });
+  addEventListener('keydown', (e) => {
+    if (!root.matches('.show') || document.querySelector('dialog[open], :popover-open')) return;
+    const d = { ArrowRight: 1, ArrowDown: 1, ' ': 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (e.key === 'Escape') present(false);
+    if (!d) return;
+    e.preventDefault();
+    slide(on + d);
+  });
+  document.addEventListener('click', (e) => {
+    if (!root.matches('.show')) return;
+    if (e.target.closest('[data-end]')) present(false);
+    else if (!e.target.closest('button, a, select, input, summary, dialog, [data-b], [popover], svg, .dots'))
+      slide(on + (e.clientX < innerWidth * 0.3 ? -1 : 1));
+  });
+  let idle;
+  addEventListener('pointermove', () => {
+    if (!root.matches('.show')) return;
+    root.classList.add('act');
+    clearTimeout(idle);
+    idle = setTimeout(() => root.classList.remove('act'), 1800);
+  });
   // Shelf: covers only; titles show on hover and in the dialog
   const ST = [
       [3, '读完'],
@@ -1688,7 +2099,7 @@ if (window.WR && Object.keys(WR).length) {
       },
       au: [700, 760, '.ar'],
       road: [540, 1100],
-      day: [540, 640, '.ty'],
+      day: [900, 1100],
     },
     NINE = ['open', 'map', 'pass', 'cal', 'time', 'fin', 'pick', 'span', 'au', 'day', 'road'];
   const snap = async (ids) => {
@@ -1739,6 +2150,7 @@ if (window.WR && Object.keys(WR).length) {
       const fit = () => {
         frame.width = W;
         t.style.width = W + 'px';
+        even(D);
         t.style.setProperty('--u', W / 100 + 'px'); // headings and margins come out the same size in every square
         return e.scrollHeight <= W;
       };
@@ -1750,7 +2162,15 @@ if (window.WR && Object.keys(WR).length) {
       throw Object.assign(Error('plan'), { side: W }); // the size is known only now, and html2canvas wants the scale up front
     };
     const layout = (D, t, part, plan, k) => {
+      D.documentElement.classList.remove('anim'); // everything in its place, seen or not
       D.documentElement.classList.add('exp');
+      all('.gone, .wait, .cur', D).forEach((e) => e.classList.remove('gone', 'wait', 'cur'));
+      all('[data-to]', D).forEach((e) => (e.firstChild.data = N(+e.dataset.to)));
+      even(D);
+      // html2canvas gives a drawing the size it has on the screen; here it has to follow its column
+      all('.st', D).forEach((e) =>
+        ['width', 'height', 'inline-size', 'block-size', 'transform-origin'].forEach((p) => e.style.removeProperty(p)),
+      );
       if (!S.xq) D.documentElement.classList.add('nq');
       t.querySelectorAll('.pick article').forEach((a) => {
         const h = D.createElement('h3');
@@ -1766,12 +2186,12 @@ if (window.WR && Object.keys(WR).length) {
       }
       if (!plan) return;
       const H = (e) => e.getBoundingClientRect().height,
-        all = H(t);
-      if (all <= fits(w, hi)) return;
+        tall = H(t);
+      if (tall <= fits(w, hi)) return;
       const e = Error('plan');
-      if (all <= fits(w, lo) || !part || part.length < 2) {
+      if (tall <= fits(w, lo) || !part || part.length < 2) {
         let q = hi;
-        while (q > 0.3 && all > fits(w, q)) q -= 0.02;
+        while (q > 0.3 && tall > fits(w, q)) q -= 0.02;
         e.plan = [[part, q]];
       } else {
         e.plan = [];
@@ -1818,6 +2238,7 @@ if (window.WR && Object.keys(WR).length) {
         },
       });
     Atlas.stop();
+    all('.go, .turn').forEach((e) => e.classList.remove('go', 'turn')); // or everything would move again when .still goes, and covers still turning would come out blank
     root.classList.add('still'); // .still turns transitions off, or the map is caught halfway through changing colour
     try {
       if (cut) {
@@ -1861,7 +2282,7 @@ if (window.WR && Object.keys(WR).length) {
     xids = null,
     job = 0;
   const names = () =>
-    [...$('p-year').querySelectorAll('section[id]:not(.only):not(#poster)')]
+    [...$('p-year').querySelectorAll('section[id]:not(.only)')]
       .filter((e) => !e.hidden && e.querySelector('h1,h2'))
       .map((e) => [
         e.id,
@@ -1871,6 +2292,23 @@ if (window.WR && Object.keys(WR).length) {
           .slice(0, 2)
           .join(en() ? ', ' : '、'),
       ]);
+  // The export window: a page each for pictures, the poster, the friends' page and the complete page, as far as there is one
+  const openOut = (k) => {
+    const sh = !$('p-shelf').hidden,
+      own = window.onExport && !sh,
+      T = [
+        ['图片', () => openShot('')],
+        !sh && cur !== 'all' && WR[cur]?.fin.length && ['海报标题', () => (($('xo').innerHTML = posterBox()), drawPoster(WR[cur]))],
+        own && ['给朋友看的网页', () => ($('xo').innerHTML = `<p>${X('给朋友说明')}</p><button class="play" id="xf">${X('选书导出')}</button>`)], // prettier-ignore
+        own && ['完整网页', () => ($('xo').innerHTML = `<p>${X('导出说明')}</p><button class="play" id="xh">${X('导出')}</button><p class="sub" id="xhs" role="status"></p>`)], // prettier-ignore
+      ].filter(Boolean);
+    job++;
+    shot = null;
+    xd.innerHTML = `<div class="hd"><h2 id="xt">${X('导出')}${sh ? (en() ? ': ' : '：') + X('书架') : ''}</h2><button data-x>${X('关闭')}</button></div>${T.length > 1 ? `<div class="sw" role="group" aria-label="${X('导出')}">${T.map(([n]) => `<button data-xt="${n}" aria-pressed="${n === k}">${X(n)}</button>`).join('')}</div>` : ''}<div id="xo"></div>`;
+    if (!xd.open) xd.showModal();
+    xd.scrollTop = 0;
+    T.find(([n]) => n === k)[1]();
+  };
   const openShot = (id) => {
     const sh = !$('p-shelf').hidden,
       one = id || sh,
@@ -1881,14 +2319,13 @@ if (window.WR && Object.keys(WR).length) {
       NINE.filter((i) => N.some((n) => n[0] === i) && (i !== 'pick' || S.xq || picks.some((p) => p.k === 't'))).slice(0, 9);
     xids = id ? [id] : sh ? null : nine || N.map((n) => n[0]);
     const pv = (sh ? SHELF : cur === 'all' ? ys.flatMap((y) => WR[y].fin) : WR[cur]?.fin || []).filter((b) => b.sec).length;
-    xd.innerHTML = `<div class="hd"><h2 id="xt">${sh ? X('保存') + (en() ? ': ' : '：') + X('书架') : X('保存长图')}</h2><button data-x>${X('关闭')}</button></div><div class="xg"><div class="ops">${sh ? '' : `<label class="li">${X('放哪些')}<select id="xw"><option value="">${X('全部板块')}</option>${N.map((n) => `<option value="${n[0]}"${n[0] === id ? ' selected' : ''}>${E(n[1])}</option>`).join('')}</select></label>`}${sl(
-      'xl',
-      '排版',
-      [['m', '手机'], ['w', '电脑'], ...(sh ? [] : [['s', one ? '方图' : '九张方图']])],
-    )}${sh ? '' : sw('xq', '放划线')}${pv ? sw('xv', '放私密书', S.priv ? X('放私密书说明', { 本数: pv }) : '') : ''}${one ? '' : `<details><summary>${X('自己挑')}</summary>${N.map((n) => `<label class="ck"><input type="checkbox" data-id="${n[0]}"${xids.includes(n[0]) ? ' checked' : ''}>${E(n[1])}</label>`).join('')}</details>`}<div id="xs"${web && !dl ? ' hidden' : ''}></div><p id="xe" class="er" role="alert"></p>${!sh && window.onExport ? `<div class="xh"><button type="button" id="xh">${X('导出网页')}</button><p class="sub" id="xhs" role="status">${X('导出说明')}</p><button type="button" id="xf">${X('给朋友')}</button><p class="sub">${X('给朋友说明')}</p></div>` : ''}</div><div class="ph" id="xp" tabindex="0" aria-label="${X('预览')}" aria-live="polite"></div></div>`;
+    $('xo').innerHTML =
+      `<div class="xg"><div class="ops">${sh ? '' : `<label class="li">${X('放哪些')}<select id="xw"><option value="">${X('全部板块')}</option>${N.map((n) => `<option value="${n[0]}"${n[0] === id ? ' selected' : ''}>${E(n[1])}</option>`).join('')}</select></label>`}${sl(
+        'xl',
+        '排版',
+        [['m', '手机'], ['w', '电脑'], ...(sh ? [] : [['s', one ? '方图' : '九张方图']])],
+      )}${sh ? '' : sw('xq', '放划线')}${pv ? sw('xv', '放私密书', S.priv ? X('放私密书说明', { 本数: pv }) : '') : ''}${one ? '' : `<details><summary>${X('自己挑')}</summary>${N.map((n) => `<label class="ck"><input type="checkbox" data-id="${n[0]}"${xids.includes(n[0]) ? ' checked' : ''}>${E(n[1])}</label>`).join('')}</details>`}<div id="xs"${web && !dl ? ' hidden' : ''}></div><p id="xe" class="er" role="alert"></p></div><div class="ph" id="xp" tabindex="0" aria-label="${X('预览')}" aria-live="polite"></div></div>`;
     sync();
-    if (!xd.open) xd.showModal();
-    xd.scrollTop = 0;
     make();
   };
   let chain = Promise.resolve();
@@ -1899,7 +2336,7 @@ if (window.WR && Object.keys(WR).length) {
     $('xe').textContent = '';
     $('xp').innerHTML = `<p class="sub">${X('正在生成')}</p>`;
     chain = chain.then(async () => {
-      if (id !== job || !xd.open) return;
+      if (id !== job || !xd.open || !$('xp')) return;
       await new Promise((r) => setTimeout(r, 60));
       try {
         const L = await snap(xids),
@@ -1925,7 +2362,7 @@ if (window.WR && Object.keys(WR).length) {
           )
           .join('');
       } catch (e) {
-        if (id === job) {
+        if (id === job && $('xp')) {
           $('xp').innerHTML = '';
           $('xe').textContent = txt(e?.message === 'none' ? '这节没有内容' : '没生成');
         }
@@ -1944,6 +2381,10 @@ if (window.WR && Object.keys(WR).length) {
     make();
   });
   xd.addEventListener('click', (e) => {
+    if (e.target.dataset.xt) {
+      openOut(e.target.dataset.xt);
+      return xd.querySelector('[data-xt][aria-pressed="true"]').focus();
+    }
     if (e.target.id === 'xh') onExport(e.target, $('xhs'));
     if (e.target.id === 'xf') onFriend();
     const b = e.target.closest('[data-sv]');
@@ -1971,7 +2412,7 @@ if (window.WR && Object.keys(WR).length) {
     shot = null;
     xd.innerHTML = '';
   });
-  $('bl').onclick = () => openShot('');
+  $('bl').onclick = () => openOut('图片');
   if (GUEST) {
     root.classList.add('guest');
     $('bs').remove();
@@ -2031,14 +2472,32 @@ if (window.WR && Object.keys(WR).length) {
   const go = () => {
     const s = location.hash === '#shelf';
     $('p-shelf').hidden = !s;
-    $('p-year').hidden = s;
+    $('p-year').hidden = $('ix').hidden = $('bp').hidden = s;
     document
       .querySelectorAll('nav a')
       .forEach((a) => (a.hash === (s ? '#shelf' : '#year') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     scrollTo(0, 0);
     if (s) Atlas.stop();
     else Atlas.redraw();
+    soon();
   };
+  // On a phone the back gesture closes the window on top instead of leaving the page. An open window has an entry in the
+  // history, and takes it away again when it is closed with its button. This covers the windows of setup.js and export.js too
+  if (matchMedia('(pointer: coarse)').matches) {
+    let held = false;
+    const open = () => all('dialog[open]');
+    new MutationObserver(() => {
+      const n = open().length;
+      if (n && !held) history.pushState({ win: 1 }, '');
+      if (!n && held && history.state?.win) history.back();
+      held = !!n;
+    }).observe(document.body, { subtree: true, attributeFilter: ['open'] });
+    addEventListener('popstate', () => {
+      if (!held) return;
+      held = false; // if another window is still open below, the observer adds a new entry for it
+      open().at(-1)?.close();
+    });
+  }
   if (cur !== 'all' && !WR[cur] && cur !== ys[0] + 1) cur = ys[0];
   look();
   words();
@@ -2070,7 +2529,7 @@ if (window.WR && Object.keys(WR).length) {
     };
   addEventListener('pointermove', (e) => {
     const t = e.target.closest?.('[data-tip]');
-    t && !dlg.open ? st(t, e.clientX, e.clientY) : (T.hidden = true);
+    t && !document.querySelector('dialog[open]') ? st(t, e.clientX, e.clientY) : (T.hidden = true);
   });
   addEventListener('focusin', (e) => {
     const t = e.target.closest('[data-tip]');

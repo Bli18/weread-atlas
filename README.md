@@ -37,13 +37,13 @@
 </table>
 
 Also on the page: the year [spelled out in covers](https://bli18.github.io/weread-passport/#open), [authors](https://bli18.github.io/weread-passport/#au) you came back to, hours and characters [by month and year](https://bli18.github.io/weread-passport/#time),
-[highlights and thoughts](https://bli18.github.io/weread-passport/#pick) you pick yourself, [on this day](https://bli18.github.io/weread-passport/#day) in earlier years, and a poster. English and Chinese, six colors, light and dark.
+[highlights and thoughts](https://bli18.github.io/weread-passport/#pick) you pick yourself, [on this day](https://bli18.github.io/weread-passport/#day) in earlier years. **Present**, at the top of the page, shows it all full screen, one section at a time. English and Chinese, six colors, light and dark.
 
 ## Take it with you
 
 <table>
 <tr>
-<td width="34%" valign="top"><img src="docs/screenshots/nine-en.webp" alt="Nine squares"><br><b>Nine squares</b><br><sub>All the same size, for a post. Or save one section, or the whole page as a long image</sub></td>
+<td width="34%" valign="top"><img src="docs/screenshots/poster-en.webp" alt="Poster"><br><b>Poster</b><br><sub>Or save one section, nine squares, or the whole page as a long image</sub></td>
 <td width="66%" valign="top"><img src="docs/screenshots/phone-en.webp" alt="On a phone"><br><b>On a phone</b><br><sub>The same page, light or dark</sub></td>
 </tr>
 </table>
@@ -119,9 +119,9 @@ tries a new key first and keeps the old one if WeRead refuses it.
 
 - The key travels with each request and is not stored or logged by the code here.
 - Books, thoughts and highlights are fetched, worked out and kept in the visitor's browser. **Clear data** removes them.
-- **Export page**, under **Save pictures**, turns what the browser holds into one HTML file that opens without this
+- **Full page**, under **Export**, turns what the browser holds into one HTML file that opens without this
   site. `python3 weread.py --import` moves such a file into the local version.
-- **Export a page for friends**, in the same place, makes a file to show around. Hidden books stay out. Books you
+- **Page for friends**, in the same place, makes a file to show around. Hidden books stay out. Books you
   uploaded, web novels, private books and audiobooks each have a tab, and go in only if you pick their covers; so do
   highlights and thoughts. What is not picked is not in the file, and there are no Settings. Total hours and days still count all books.
 - What the lists do not know about authors and titles is looked up on Wikidata, straight from the visitor's browser.

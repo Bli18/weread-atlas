@@ -90,7 +90,7 @@ ${tabs
     }</div>`;
   })
   .join('')}<p class="sub" id="fe" hidden>${X('没找到')}</p></div>
-<div class="fb"><p><span id="fs1" role="status"></span><small>${X('给朋友总数')}</small></p><button class="play" id="fo">${X('给朋友导出')}</button></div>`;
+<div class="fb"><p><span id="fs1" role="status"></span><small>${X('给朋友总数')}</small></p><button class="play" id="fo">${X('导出')}</button></div>`;
     // what the open tab shows after searching: covers, or the notes that may go along
     const here = () => all(`[data-p="${tab}"] :is([data-in], .li)`).filter((e) => !e.hidden),
       picked = (e) => (e.dataset.in ? ids.has(e.dataset.in) : yes.has(A[e.control.value]));

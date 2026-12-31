@@ -36,13 +36,13 @@
 </tr>
 </table>
 
-页面里还有：[封面拼成的年份](https://bli18.github.io/weread-passport/#open)、[反复读的作者](https://bli18.github.io/weread-passport/#au)、[每月和历年的时长、字数](https://bli18.github.io/weread-passport/#time)、自己挑的[划线和想法](https://bli18.github.io/weread-passport/#pick)、[那年今日](https://bli18.github.io/weread-passport/#day)和海报。中英文都有，六种颜色，深浅两色。
+页面里还有：[封面拼成的年份](https://bli18.github.io/weread-passport/#open)、[反复读的作者](https://bli18.github.io/weread-passport/#au)、[每月和历年的时长、字数](https://bli18.github.io/weread-passport/#time)、自己挑的[划线和想法](https://bli18.github.io/weread-passport/#pick)、[那年今日](https://bli18.github.io/weread-passport/#day)。点最上面一行的“放映”，全屏一节一节地看。中英文都有，六种颜色，深浅两色。
 
 ## 存下来，发出去
 
 <table>
 <tr>
-<td width="34%" valign="top"><img src="docs/screenshots/nine-zh.webp" alt="九张方图"><br><b>九张方图</b><br><sub>一样大，适合发朋友圈。也可以只存一节，或者存成长图</sub></td>
+<td width="34%" valign="top"><img src="docs/screenshots/poster-zh.webp" alt="海报"><br><b>海报</b><br><sub>也可以只存一节、存成长图，或者存九张方图</sub></td>
 <td width="66%" valign="top"><img src="docs/screenshots/phone-zh.webp" alt="手机上看"><br><b>手机上看</b><br><sub>同一个网页，深浅两色</sub></td>
 </tr>
 </table>
@@ -94,13 +94,13 @@ python3 weread.py
 - **隐藏的书**只是不显示，数据还在文件里。要放到网上，先运行 `python3 weread.py --share`，它会真的去掉这些书。划线是书里的原文，公开前请想一下。
 - **存下的图片**和网页上的书一样，包括私密阅读的。存图面板里可以关掉；划线原文默认不放。
 - **导出的网页**里什么都有，包括隐藏的书和划线原文，发给别人前请想一下。
-- **给朋友看**：用“保存图片”里的“导出给朋友看的网页”。隐藏的书不放；自己上传的书、网文、其他私密书和有声书各有一页，点封面选中才放，划线和想法也是选了才放；没选的不会写进文件，朋友也没有设置可以改。总时长和天数仍按全部的书算。
+- **给朋友看**：用“导出”里的“给朋友看的网页”。隐藏的书不放；自己上传的书、网文、其他私密书和有声书各有一页，点封面选中才放，划线和想法也是选了才放；没选的不会写进文件，朋友也没有设置可以改。总时长和天数仍按全部的书算。
 
 **网页版**
 
 - Key 跟着每次请求走，这里的代码不保存，也不写日志。
 - 书、想法和划线都在对方的浏览器里取、算、存，点“清除数据”就删掉。
-- “保存图片”里的“导出网页”，把浏览器里的数据存成一个 HTML 文件，不用再打开这个网站也能看。运行 `python3 weread.py --import 文件` 可以把它并进本机版。
+- “导出”里的“完整网页”，把浏览器里的数据存成一个 HTML 文件，不用再打开这个网站也能看。运行 `python3 weread.py --import 文件` 可以把它并进本机版。
 - 名单里没有的作者国家和英文名，由对方的浏览器直接去 Wikidata 查。
 - 只接受自己页面发来的请求，只放行页面要用的 8 个只读接口。
 
