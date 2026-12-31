@@ -1,8 +1,10 @@
 """Made-up reading data for `python3 weread.py --demo`, tests and screenshots. Always the same result.
 
 The reader, dates and thoughts are invented. The books are real titles; the only quotations are from works in the
-public domain, in their original language. Covers are drawn here, so nothing is downloaded."""
-import csv, datetime as dt, html, json, random
+public domain, in their original language. Covers are drawn here, so nothing is downloaded.
+
+  python3 demo.py     put the page with this data into dist/, as plain files for any web server"""
+import csv, datetime as dt, html, json, pathlib, random, shutil
 
 CST = dt.timezone(dt.timedelta(hours=8))
 YEARS = (2024, 2025, 2026)
@@ -291,3 +293,43 @@ def make(D):
     dump(D / 'years.json', years)
     with open(D / 'authors.csv', 'w', encoding='utf-8-sig', newline='') as h:
         csv.writer(h).writerows([['author', 'country', 'province', 'books']] + [(x + ',,').split(',')[:3] + [''] for x in PLACED.split('\n')])
+
+
+HOME = 'https://github.com/Bli18/weread-atlas'
+PAGES = 'https://bli18.github.io/weread-atlas/'
+HOSTED = 'https://weread-atlas.bli18.workers.dev/'
+# Both languages are in the file; the page sets lang on <html>, and that shows one of them
+NOTE = f'''<style>.demo{{margin:0;padding:9px 16px;font-size:15px;line-height:1.6;text-align:center;background:var(--ink);color:var(--paper)}}
+.demo a{{color:inherit;margin-left:14px;white-space:nowrap}}html:lang(zh) .demo [lang=en],html:lang(en) .demo [lang=zh]{{display:none}}</style>
+<p class="demo"><span lang="zh">这是示例，数据是虚构的。<a href="{HOSTED}">填 Key 做我的</a><a href="{HOME}/blob/main/README.zh-CN.md">GitHub</a></span><span lang="en">A sample with made-up data. <a href="{HOSTED}">Make mine</a><a href="{HOME}">GitHub</a></span></p>
+'''
+CARD = f'''<meta property="og:title" content="WeRead Atlas · 微信读书年度总结">
+<meta property="og:description" content="把微信读书记录做成一份年度总结。A year in review for WeChat Reading.">
+<meta property="og:url" content="{PAGES}"><meta property="og:image" content="{PAGES}social.png"><meta name="twitter:card" content="summary_large_image">
+'''
+
+
+def site(out):
+    """The sample page as plain files. No key, no fetching: without weread.py or the worker the page only shows."""
+    import weread as w
+    w.use(out.parent / 'demo-data')
+    make(w.D)
+    w.build()
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(w.ROOT / 'site', out, ignore=shutil.ignore_patterns('*.txt', 'setup.js', 'web.js', 'build.js', 'export.js', 'tick.js'))
+    shutil.copy(w.D / 'data.js', out)
+    shutil.copy(w.ROOT / 'docs' / 'social.png', out)
+    (out / 'cover').mkdir()
+    for f in (w.D / 'covers').iterdir():
+        shutil.copy(f, out / 'cover' / f'{f.name}.svg')      # web servers go by the file name
+    page = (out / 'index.html').read_text(encoding='utf-8')
+    for old, new in (('</head>', CARD + '</head>'), ('<header class="top">', NOTE + '<header class="top">'),
+                     ('<script src="data.js">', "<script>window.COVER = (i) => 'cover/' + i + '.svg';</script>\n<script src=\"data.js\">")):
+        assert page.count(old) == 1, old
+        page = page.replace(old, new)
+    (out / 'index.html').write_text(page, encoding='utf-8')
+
+
+if __name__ == '__main__':
+    site(pathlib.Path(__file__).resolve().parent / 'dist')

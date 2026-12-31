@@ -14,6 +14,7 @@ python3 weread.py --no-browser      # local page without opening a browser
 python3 weread.py --background      # stay open on port 8765 and update by itself (macOS)
 python3 weread.py --import FILE     # merge a page exported from the hosted version into data/
 python3 test_weread.py              # all checks, offline
+python3 demo.py                     # put the live demo into dist/, plain files for any web server
 npx wrangler dev                    # try the hosted version
 npx wrangler deploy                 # put it online
 ```
@@ -42,7 +43,7 @@ npx wrangler deploy                 # put it online
 | Settings kept in | `data/settings.json`, given to the page as `window.SET` | `localStorage` key `wr-set` |
 | Recognised by | `window.SET` | `window.API` |
 
-`test_weread.py` fails if the two builds give different output. Nothing compares the two fetch orders, so change `plan()` in both. A third case, the same files on a static host, has neither `window.SET` nor `window.API`: no key panel, no Wikidata lookup.
+`test_weread.py` fails if the two builds give different output. Nothing compares the two fetch orders, so change `plan()` in both. A third case, the same files on a static host, has neither `window.SET` nor `window.API`: no key panel, no Wikidata lookup. That is the live demo at https://bli18.github.io/weread-atlas/: `site()` in `demo.py` packs it, and `pages.yml` publishes it on every push to `main`. `#map`, `#fin` and the other section ids open that section, `#shelf` the shelf; both READMEs link to them.
 
 `index.html` is shared. `weread.py` inserts `window.SET` and `setup.js` while serving; `page()` in `web/worker.js` replaces the data and app scripts with `build.js` and `web.js`. Both do it by matching the script tags as text, so check both when you change those tags.
 
@@ -68,7 +69,7 @@ npx wrangler deploy                 # put it online
 - **A country:** `site/places.js` for name, code, continent and English name; `DEF` in `site/stamps.js` for its own stamp. Without one it gets the stamp of its continent. Name tags are in `BRACKET`, in both `weread.py` and `site/build.js`.
 - **A new API call:** add it to `CALLS` in `web/worker.js` too; the worker refuses everything not listed. A new outside address also needs the Content-Security-Policy there and a line under Privacy in both READMEs.
 - **A section:** it needs an id and a heading; then it is listed under **Save pictures**, the only place to save from, where one section can be picked. Check the saved picture. `.exp` in `style.css` is the look while a picture is drawn, `.sq` the one for squares. `SQ` in `app.js` holds how wide a square may get and which list may be cut short; never cut one whose title gives a number.
-- **README:** `README.md` and `README.zh-CN.md` change together. Screenshots come from demo data only.
+- **README:** `README.md` and `README.zh-CN.md` change together, section by section. What a visitor can try comes first, long text is folded below. Screenshots come from the live demo only: `docs/screenshots/<name>-en.webp` and `-zh.webp`, 840 px wide; `docs/social.png` is the card shown when a link is shared.
 
 ## Limits that are not obvious from the code
 

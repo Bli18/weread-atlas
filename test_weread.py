@@ -337,6 +337,20 @@ for bad in (packed({**raw, 'shelf': {'books': [{**b, 'bookId': 'x' + b['bookId']
 assert w.build() == first
 w.use(src)
 
+# The live demo: every cover is there, nothing that takes a key, and the READMEs lead to sections and pictures that exist
+demo.site(T / 'live' / 'dist')
+live, pics = T / 'live' / 'dist', {f.stem for f in (T / 'live' / 'dist' / 'cover').iterdir()}
+assert pics == {b['bookId'] for b in json.loads((T / 'live' / 'demo-data' / 'shelf.json').read_text(encoding='utf-8'))['books']}
+assert not {'setup.js', 'web.js'} & {f.name for f in live.iterdir()} and 'class="demo"' in (live / 'index.html').read_text(encoding='utf-8')
+code = ''.join((w.O / f).read_text(encoding='utf-8') for f in ('index.html', 'app.js'))
+for f in ('README.md', 'README.zh-CN.md'):
+    s = (w.ROOT / f).read_text(encoding='utf-8')
+    for x in re.findall(r'docs/[\w/.-]+', s):
+        assert (w.ROOT / x).exists(), f'{f}: {x} is missing'
+    for x in set(re.findall(re.escape(demo.PAGES) + r'#(\w+)', s)) - {'shelf'}:
+        assert f'id="{x}"' in code or f"'{x}'" in code, f'{f}: no section {x}'
+w.use(src)
+
 # The hosted version: its forwarder, and the browser's copy of build() must give exactly the same result
 if shutil.which('node'):
     (w.D / 'authors.csv').unlink()                    # the reader's own table exists only on their computer

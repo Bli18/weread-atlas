@@ -1,0 +1,32 @@
+name: Something is broken 报错
+description: The page looks wrong, or an update stops 页面不对，或者取数中断
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste your API key.** Cover private titles in screenshots. 不要贴 API Key；截图里不想公开的书名请遮住。
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where 在哪里
+      options:
+        - Live demo 在线示例
+        - Website 网页版
+        - My own computer 自己电脑上
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and browser 系统和浏览器
+      placeholder: Windows 11, Edge
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened 发生了什么
+      description: What you did, what you saw, what you expected 做了什么，看到什么，本来以为会怎样
+    validations:
+      required: true

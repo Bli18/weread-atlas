@@ -6,32 +6,75 @@
 
 [English](README.md) · **简体中文**
 
+<a href="https://bli18.github.io/weread-atlas/"><img src="docs/buttons/demo-zh.svg" alt="打开在线示例"></a>
+<a href="https://weread-atlas.bli18.workers.dev"><img src="docs/buttons/mine-zh.svg" alt="填 Key 做我的"></a>
+<a href="#在自己电脑上用"><img src="docs/buttons/local-zh.svg" alt="在自己电脑上用"></a>
+
+<sub>示例不用 Key，也不用装东西。示例和截图里的数据都是虚构的。</sub>
+
+[![重放一年：读完一本，点亮作者的国家](docs/screenshots/replay-zh.gif)](https://bli18.github.io/weread-atlas/#map)
+
 [![test](https://github.com/Bli18/weread-atlas/actions/workflows/test.yml/badge.svg)](https://github.com/Bli18/weread-atlas/actions/workflows/test.yml)
 ![Python](https://img.shields.io/badge/python-3.9%2B%20%C2%B7%20%E4%B8%8D%E7%94%A8%E8%A3%85%E5%88%AB%E7%9A%84-5b6e65)
 ![语言](https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-%E4%B8%AD%E6%96%87%20%C2%B7%20English-5b6e65)
 [![许可](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF-MIT-5b6e65)](LICENSE)
 
-![作者地图](docs/screenshots/map-zh.webp)
-
 </div>
 
-> 截图里全是虚构的示例数据。
+## 点一张图，打开那一节
 
-## 怎么用
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#map"><img src="docs/screenshots/map-zh.webp" alt="作者地图"><br><b>作者地图</b></a><br><sub>读完一本，点亮作者的国家；点国家看书，也能重放一整年</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#pass"><img src="docs/screenshots/stamps-zh.webp" alt="印章"><br><b>印章</b></a><br><sub>一个国家一枚，日期是读完第一本的那天</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#fin"><img src="docs/screenshots/finished-zh.webp" alt="读完的书"><br><b>读完的书</b></a><br><sub>七种看法，点一下就换</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#cal"><img src="docs/screenshots/calendar-zh.webp" alt="阅读日历"><br><b>阅读日历</b></a><br><sub>颜色越深读得越久，黑色是读完书的日子</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#span"><img src="docs/screenshots/timeline-zh.webp" alt="翻开到读完"><br><b>翻开到读完</b></a><br><sub>一本书一条线，一条竖线是读过的一天</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#shelf"><img src="docs/screenshots/shelf-zh.webp" alt="书架"><br><b>书架</b></a><br><sub>搜索、筛选、排序</sub></td>
+</tr>
+</table>
 
-**先看看样子，不用 Key：**
+页面里还有：[封面拼成的年份](https://bli18.github.io/weread-atlas/#open)、[反复读的作者](https://bli18.github.io/weread-atlas/#au)、[每月和历年的时长、字数](https://bli18.github.io/weread-atlas/#time)、自己挑的[划线和想法](https://bli18.github.io/weread-atlas/#pick)、[那年今日](https://bli18.github.io/weread-atlas/#day)和海报。中英文都有，六种颜色，深浅两色。
+
+## 存下来，发出去
+
+<table>
+<tr>
+<td width="34%" valign="top"><img src="docs/screenshots/nine-zh.webp" alt="九张方图"><br><b>九张方图</b><br><sub>一样大，适合发朋友圈。也可以只存一节，或者存成长图</sub></td>
+<td width="66%" valign="top"><img src="docs/screenshots/phone-zh.webp" alt="手机上看"><br><b>手机上看</b><br><sub>同一个网页，深浅两色</sub></td>
+</tr>
+</table>
+
+**给朋友看的网页**：存成一个 HTML 文件发出去。自己上传的书、网文、私密书、划线和想法，选了才会放进去。
+
+## 三种用法
+
+| | Key | 数据在哪里 | 适合 |
+|---|---|---|---|
+| **[在线示例](https://bli18.github.io/weread-atlas/)** | 不用 | 没有你的数据，读者是虚构的 | 先看看样子 |
+| **[网页版](https://weread-atlas.bli18.workers.dev)** | 用自己的 | 你的浏览器里 | 不想装东西 |
+| **[自己电脑上](#在自己电脑上用)** | 用自己的 | 你电脑上的文件夹里 | 长期用，定期更新 |
+
+Key 在[微信读书的 Key 页面](https://weread.qq.com/r/weread-skills)领。它要遵守[《微信读书API使用许可及服务协议》](https://weread.qq.com/policy?type=api_agreement)：只能个人使用，不能商用，也不要把 Key 给别人。
+
+### 在自己电脑上用
+
+macOS、Windows、Linux 都行，要有 Python 3.9 或更新的版本，不用装别的。
 
 ```bash
 git clone https://github.com/Bli18/weread-atlas.git
 cd weread-atlas
-python3 weread.py --demo
+python3 weread.py
 ```
 
-**做你自己的：**
+浏览器会打开一个网页，粘贴 Key，点“开始”。不会用 git，可以点本页右上角的 **Code → Download ZIP**；Windows 双击 `start.bat`。想在自己电脑上看示例，运行 `python3 weread.py --demo`。
 
-1. 运行 `python3 weread.py`，Windows 双击 `start.bat`，浏览器会打开一个网页。
-2. 打开[微信读书的 Key 页面](https://weread.qq.com/r/weread-skills)，登录后复制 API Key。
-3. 粘贴到网页里，点“开始”。
+## 更多
+
+<details>
+<summary><b>怎么更新数据</b></summary>
 
 最近一年最先取，大约 20 秒就能看到，其余的边取边补上。一轮取 60 项，约 5 分钟。书多的话别关网页，它每 2 小时自动接着取（间隔可以改），也会写明还剩多少。关掉网页后，取到的都还在；没勾“记住 Key”的话，下次要重新填 Key。
 
@@ -39,32 +82,10 @@ python3 weread.py --demo
 
 **让它自己更新（只支持 Mac）：** 运行 `python3 weread.py --background`，让它一直开着。Key 填一次，存在这台 Mac 的钥匙串里；多久更新一次，在“更新数据”里选，从每 4 小时到每周，也可以关掉自动，只在你点“现在更新”时取。电脑睡着时不取，醒来补上。点“换 Key”可以换新的：先用它取一次，微信读书认了才换掉原来的。
 
-不会用 git，可以点本页右上角的 **Code → Download ZIP**。电脑上要有 Python 3.9 或更新的版本。
+</details>
 
-## 页面里有什么
-
-- **开场**：用今年读完的书的封面拼出年份。
-- **地图**：读完一本，点亮作者的国家，中国作者点亮老家省份。可以缩放、点国家看书、拖时间轴、重放一整年。
-- **印章**：一个国家一枚入境章，日期是读完第一本的那天。有 140 个国家，其余用所在大洲的通用章。
-- **作者**：这些年反复读的人。
-- **日历、时长和字数**：每一天、每个月、每一年。
-- **读完的书**：封面堆成柱子，可以按月份、花的时间、字数、每分钟多少字、划线和想法、翻开到读完、分类来看，点一下就换。
-- **划线和想法**：摆哪一条，自己挑。
-- **翻开到读完**：读了一年以上的书，各占一条时间线；也可以看这一年每天在读哪几本。
-- **那年今日**：往年的今天读了什么、写了什么。
-- **英文书名**：切到英文时，查得到英文名的书和作者会换成英文。
-- **还有**：在读的书、还没点亮的国家、海报，和可以搜索筛选的书架。每一节都能存成图片，也能存长图或九张一样大的方图。
-
-<table>
-<tr>
-<td width="50%"><img src="docs/screenshots/opening-zh.webp" alt="封面拼成的 2026"><br><sub>开场</sub></td>
-<td width="50%"><img src="docs/screenshots/stamps.webp" alt="入境章"><br><sub>印章（英文界面）</sub></td>
-</tr>
-</table>
-
-更多截图在[英文说明](README.md#screenshots)里。
-
-## 隐私
+<details>
+<summary><b>隐私：Key 和数据去了哪里</b></summary>
 
 - **Key** 只放在打开的这一页的内存里，好自动取下一轮，关掉或刷新就没了。勾了“记住 Key”，它会存在这个浏览器里，用这个浏览器的人都能用它，取消勾选就删掉。用 `--background` 时，它存在 macOS 的钥匙串里，要删就在“钥匙串访问”里删掉 weread-atlas 那一条。它只发给微信读书自己的服务器，也不会写进导出的文件。
 - **你的数据**都在 `data/` 文件夹，git 不会提交它。
@@ -75,9 +96,7 @@ python3 weread.py --demo
 - **导出的网页**里什么都有，包括隐藏的书和划线原文，发给别人前请想一下。
 - **给朋友看**：用“保存图片”里的“导出给朋友看的网页”。隐藏的书不放；自己上传的书、网文、其他私密书和有声书各有一页，点封面选中才放，划线和想法也是选了才放；没选的不会写进文件，朋友也没有设置可以改。总时长和天数仍按全部的书算。
 
-## 网页版
-
-`web/worker.js` 能把同一个页面放到网上，打开的人填自己的 Key 就能用，不用装东西。微信读书不让别的网站在浏览器里直接取数据，所以由它转发。
+**网页版**
 
 - Key 跟着每次请求走，这里的代码不保存，也不写日志。
 - 书、想法和划线都在对方的浏览器里取、算、存，点“清除数据”就删掉。
@@ -85,9 +104,10 @@ python3 weread.py --demo
 - 名单里没有的作者国家和英文名，由对方的浏览器直接去 Wikidata 查。
 - 只接受自己页面发来的请求，只放行页面要用的 8 个只读接口。
 
-本机试用：`npx wrangler dev`。放到网上要有自己的 Cloudflare 账号，运行 `npx wrangler deploy`。
+</details>
 
-## 微信读书的规定
+<details>
+<summary><b>微信读书的规定</b></summary>
 
 你的 Key 要遵守[《微信读书API使用许可及服务协议》](https://weread.qq.com/policy?type=api_agreement)，用之前请看一遍。2026 年 12 月 3 日的版本里有这几条：
 
@@ -98,7 +118,10 @@ python3 weread.py --demo
 
 MIT 许可只管这里的代码，不包括微信读书的接口和书的内容。
 
-## 设置和更正
+</details>
+
+<details>
+<summary><b>设置和更正</b></summary>
 
 右上角的“设置”里可以改语言、要不要列网络小说和有声书、隐藏某本书、读到多少算读完、作者来自哪里、图表颜色、深浅色和重放速度。
 
@@ -114,13 +137,108 @@ python3 weread.py --build
 
 **英文书名从哪来？** 微信读书也不提供。`site/names.txt` 里有 799 位作者和 275 本常见的书，其余按书名加作者去 Wikidata 查。拿 84 本示例书试过，不用这份名单时，查到 47 个书名、77 位作者里的 68 位，有几个书名只有拼音或另一种译法。都查不到的照旧显示中文，封面也还是中文版。要改就切到英文，点开那本书，选“Edit English names”；也可以照同样的格式自己写一份 `data/names.txt`。
 
+</details>
+
+<details>
+<summary><b>所有命令</b></summary>
+
+| 命令 | 做什么 |
+|---|---|
+| `python3 weread.py` | 打开网页，更新数据 |
+| `python3 weread.py --demo` | 打开示例 |
+| `python3 weread.py --background` | 一直开着，自己更新（只支持 Mac） |
+| `python3 weread.py --build` | 用取过的数据重新生成，不联网 |
+| `python3 weread.py --sheets` | 同上，并把封面拼好，用来放到静态网站（要装 Pillow） |
+| `python3 weread.py --share` | 同上，并去掉隐藏的书 |
+| `python3 weread.py --import 文件` | 把网页版导出的数据并进来 |
+| `python3 demo.py` | 把在线示例放进 `dist/`，可以放到任何静态网站 |
+
+</details>
+
+<details>
+<summary><b>自己放一份到网上</b></summary>
+
+`web/worker.js` 能把同一个页面放到网上，打开的人填自己的 Key 就能用，不用装东西。微信读书不让别的网站在浏览器里直接取数据，所以由它转发。
+
+本机试用：`npx wrangler dev`。放到网上要有自己的 Cloudflare 账号，运行 `npx wrangler deploy`。
+
+</details>
+
+<details>
+<summary><b>工作原理</b></summary>
+
+```mermaid
+flowchart LR
+  A[微信读书 API] -->|一轮 60 项，每项隔 5 秒| B[weread.py]
+  B --> C[(data/<br>原始回复)]
+  C --> D[data.js]
+  E[authors.txt、authors.csv<br>names.txt] --> D
+  F[copy/zh.txt<br>copy/en.txt] --> G[text.js]
+  D --> H[浏览器里的网页]
+  G --> H
+```
+
+| 位置 | 内容 |
+|---|---|
+| `weread.py` | 取数、生成数据、本机网页的服务 |
+| `site/` | 网页：`app.js` 是各节，`map.js` 是地图和时间轴，`stamps.js` 是印章 |
+| `copy/` | 网页上的每一句话，一种语言一个文件 |
+| `web/`、`wrangler.toml` | 网页版的转发程序和测试 |
+| `site/authors.txt`、`site/names.txt` | 794 位作者来自哪里；作者和书的英文名 |
+| `site/who.js` | 名单里没有的，去 Wikidata 查 |
+| `demo.py` | 示例、测试和截图用的虚构数据 |
+| `test_weread.py` | 测试，不联网 |
+
+微信读书的回复原样存着，改页面不用重新取数。
+
+</details>
+
+<details>
+<summary><b>设计取舍</b></summary>
+
+- **颜色留给读完的书。** 页面是白色和灰色，有颜色的是封面、印章和点亮的国家。
+- **一张图只用一种颜色。** 低饱和，由浅到深三档，六种颜色里选一种。
+- **只给数字和日期，不评价。** 不会说你今年读少了。
+- **读完才点亮。** 很多人几本书同时读，所以地图按读完算。它说的是作者来自哪里，不是故事发生在哪里。
+
+</details>
+
+<details>
+<summary><b>遇到的问题和做法</b></summary>
+
+| 问题 | 做法 |
+|---|---|
+| 连着请求一百次左右，微信读书就开始拒绝 | 排好先后，读完的书先取；每轮有上限，每项之间停一下，被拒一次就停。下一轮只取缺的和变了的 |
+| 同一周读完的书，封面在时间轴上叠在一起 | 每张封面挪到最近的空格，鼠标移上去能看到准确日期 |
+| 长图超出浏览器画布的上限，iPhone 的上限更低 | 先量高度，差一点就缩小，差得多就在两节之间切开 |
+| 两种语言改着改着对不上 | 中文短语当键，英文跟着它。哪边少一句或少一个占位符，测试就不过 |
+| 本机服务收 Key，别的网站可能来碰它 | 只监听 127.0.0.1，每次请求都核对来源 |
+
+</details>
+
+<details>
+<summary><b>测试</b></summary>
+
+```bash
+python3 test_weread.py
+```
+
+用模拟的微信读书回复测，不联网：取数、接着取、被拒、设置、两边生成的数据是否一致、本机服务的访问限制和两种语言。每次推送都会在 Ubuntu、Windows 和 macOS 上跑一遍。
+
+</details>
+
+<details>
+<summary><b>用 Claude Code 做的</b></summary>
+
+方向由我定，每一轮我都在真的网页上看过再决定留什么，代码由 **Claude Code** 写。页面上有几处是推翻重来的：彩虹色的图表改成了一种低饱和的颜色，书脊墙改成了干净的封面，评价我读多读少的话改成了数字。
+
+</details>
+
 ## 参与
 
 - **改文案和翻译**：改 `copy/zh.txt` 或 `copy/en.txt`，运行 `python3 weread.py --demo --build`，然后提 PR。
 - **补作者**：国家写进 `site/authors.txt`，一行一个地方；英文名和英文书名写进 `site/names.txt`。
 - **报错**：说明用的系统和浏览器，不要贴 API Key。用真实 Key 在 Windows 和 Linux 上完整更新一次，目前还没试过。
-
-设计思路、代码结构和测试写在[英文说明](README.md#how-it-works)里。
 
 ## 许可
 
