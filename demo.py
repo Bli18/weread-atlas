@@ -300,7 +300,9 @@ PAGES = 'https://bli18.github.io/weread-passport/'
 HOSTED = 'https://weread-passport.bli18.workers.dev/'
 # Both languages are in the file; the page sets lang on <html>, and that shows one of them
 NOTE = f'''<style>.demo{{margin:0;padding:9px 16px;font-size:15px;line-height:1.6;text-align:center;background:var(--ink);color:var(--paper)}}
-.demo a{{color:inherit;margin-left:14px;white-space:nowrap}}html:lang(zh) .demo [lang=en],html:lang(en) .demo [lang=zh]{{display:none}}</style>
+.demo a{{color:inherit;margin-left:14px;white-space:nowrap}}html:lang(zh) .demo [lang=en],html:lang(en) .demo [lang=zh]{{display:none}}
+/* the opening still fits one screen with this line above it */
+@media(min-width:1000px){{.yy{{width:min(68vw,100%,calc((100svh - 212px)*1.88))}}}}@media(max-width:600px){{.yy{{width:min(100%,calc((100svh - 238px)*.45))}}}}</style>
 <p class="demo"><span lang="zh">这是示例，数据是虚构的。<a href="{HOSTED}">填 Key 做我的</a><a href="{HOME}/blob/main/README.zh-CN.md">GitHub</a></span><span lang="en">A sample with made-up data. <a href="{HOSTED}">Make mine</a><a href="{HOME}">GitHub</a></span></p>
 '''
 CARD = f'''<meta property="og:title" content="WeRead Passport · 微信读书年度总结">
