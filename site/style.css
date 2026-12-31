@@ -18,7 +18,7 @@
   --oc: light-dark(#1291a5, #32b3ae);
   --date: light-dark(#b3261e, #ff8a7a);
   --done: var(--ink); /* reading calendar: a day a book was finished */
-  --serif: 'Noto Serif SC', 'Songti SC', serif;
+  --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STZhongsong, SimSun, serif;
   --out: cubic-bezier(0.2, 0.8, 0.3, 1);
   /* light comes from above: a hairline edge, s1 for what lies on the page, s2 for what is lifted off it */
   --edge: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.12));
@@ -336,7 +336,7 @@ nav a[aria-current] {
 /* Opening: the year spelled out in covers */
 .open {
   background: var(--pale);
-  padding-block: clamp(22px, 3.4vw, 46px);
+  padding-block: clamp(12px, 8svh - 35px, 46px);
   min-height: calc(100svh - 130px);
   display: grid;
   align-items: center;
@@ -344,8 +344,11 @@ nav a[aria-current] {
 .open .in {
   width: 100%;
   display: grid;
-  gap: clamp(18px, 2.6vw, 34px);
+  gap: clamp(12px, 4svh - 8px, 34px);
   justify-items: center;
+}
+.open h1 {
+  font-size: clamp(30px, min(4.2vw, 7svh), 50px);
 }
 .open h1,
 .rd {
@@ -381,7 +384,7 @@ nav a[aria-current] {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: clamp(12px, 2.8vw, 40px);
-  width: min(100%, calc((100svh - 300px) * 1.88));
+  width: min(100%, calc((100svh - 165px) * 1.88));
 }
 .dg {
   position: relative;
@@ -546,7 +549,10 @@ nav a[aria-current] {
 /* Map */
 .hero {
   background: var(--pale);
-  padding-block: clamp(16px, 2.4vw, 30px) clamp(28px, 4vw, 48px);
+  padding-block: clamp(16px, min(2.4vw, 4svh), 30px) clamp(28px, 4vw, 48px);
+}
+.hero h2 {
+  font-size: clamp(30px, min(4.2vw, 7svh), 50px);
 }
 .hh {
   display: flex;
@@ -1026,7 +1032,7 @@ figcaption {
   stroke: none;
 }
 .st text {
-  font-family: 'PingFang SC', 'Noto Sans SC', Arial, sans-serif;
+  font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', Arial, sans-serif;
   font-weight: 700;
 }
 .st .dt {
@@ -1112,8 +1118,12 @@ figcaption {
 .cal i {
   aspect-ratio: 1.35;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--g2) var(--p), var(--paper));
   position: relative;
+}
+.cal i,
+.y1 > i,
+.key2 .lv {
+  background: color-mix(in srgb, var(--g2) var(--p), var(--paper));
 }
 .cal i:not(.off):hover {
   scale: 1.3;
@@ -1559,7 +1569,7 @@ h3 + .tops {
   padding: 3px 2px;
 }
 .say {
-  font-family: 'LXGW WenKai Lite', 'Kaiti SC', 'STKaiti', serif;
+  font-family: 'LXGW WenKai Lite', 'Kaiti SC', STKaiti, KaiTi, serif;
   font-size: 19px;
   line-height: 1.75;
   white-space: pre-line;
@@ -2020,7 +2030,6 @@ h3 + .tops {
 .y1 > i {
   aspect-ratio: 1.35;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--g2) var(--p), var(--paper));
 }
 .y1 > .off {
   background: none;
@@ -3478,11 +3487,12 @@ footer {
   .charts {
     grid-template-columns: minmax(0, 1fr) 352px;
   }
+  /* lower in a low window: the timeline has to be in sight when the map is at the top, or no cover could fly there */
   .chart.w svg {
-    height: 447px;
+    height: clamp(300px, 100svh - 215px, 447px);
   }
   .chart.c svg {
-    height: 256px;
+    height: clamp(109px, 100svh - 406px, 256px);
   }
   .now {
     height: 150px;
@@ -3530,7 +3540,7 @@ footer {
   .yy {
     grid-template-columns: 1fr 1fr;
     gap: 16px;
-    width: min(100%, calc((100svh - 230px) * 0.475));
+    width: min(100%, calc((100svh - 180px) * 0.45));
   }
   .bd {
     grid-template-columns: 88px minmax(0, 1fr);
@@ -3807,6 +3817,11 @@ footer {
     padding-inline: 0; /* the margin beside the page is narrow */
   }
 }
+@media (min-width: 1000px) {
+  .yy {
+    width: min(68vw, 100%, calc((100svh - 165px) * 1.88));
+  }
+}
 @media (min-width: 1560px) {
   .ix [aria-current] span {
     opacity: 1;
@@ -3838,6 +3853,9 @@ footer {
   }
   .ix:not(.out) button:not([aria-current]) {
     display: none;
+  }
+  .ix:not(.out):has([data-at='open'][aria-current]) {
+    visibility: hidden; /* it would cover the title */
   }
   .ix:not(.out) i {
     width: 16px !important;
@@ -4133,5 +4151,34 @@ footer {
   }
   .ring {
     display: none;
+  }
+}
+/* Browsers from before 2023 cannot mix colours: the same steps as transparency. words.js does the rest for them */
+@supports not (color: color-mix(in srgb, red, red)) {
+  .ct:is(.pa, .cn, .a, .b) {
+    fill: var(--c);
+  }
+  .ct.pa {
+    fill-opacity: 0.16;
+  }
+  .ct.cn {
+    fill-opacity: 0.26;
+  }
+  .ct.a {
+    fill-opacity: 0.52;
+  }
+  .ct.b {
+    fill-opacity: 0.76;
+  }
+  :is(.cal i, .y1 > i):not(.f, .off),
+  .key2 .lv {
+    background: var(--g2);
+    opacity: var(--p);
+  }
+  .turn i[data-b],
+  .turn i[data-b]::after,
+  .dg .gone,
+  .e {
+    background: var(--g0);
   }
 }

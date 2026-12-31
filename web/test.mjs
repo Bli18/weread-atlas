@@ -8,6 +8,14 @@ const read = (f) => fs.readFileSync(f, 'utf8'),
   site = new URL('../site/', import.meta.url),
   dir = process.argv[2];
 
+// Old browsers get the style sheet in older words: nothing they don't know may be left over
+{
+  const e = { textContent: read(new URL('style.css', site)) },
+    nope = { CSS: { supports: () => false }, HTMLElement: class {}, addEventListener() {}, document: { querySelectorAll: () => [e], querySelector() {} } };
+  new Function(...Object.keys(nope), read(new URL('words.js', site)).split('// Words, dates and units.')[0])(...Object.values(nope));
+  assert(e.textContent.includes('var(--lt, ') && !/light-dark\(|:popover-open/.test(e.textContent), 'style sheet for old browsers');
+}
+
 // Every script parses
 for (const f of fs.readdirSync(site)) if (f.endsWith('.js')) new vm.Script(read(new URL(f, site)), { filename: f });
 

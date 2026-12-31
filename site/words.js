@@ -1,3 +1,52 @@
+// Browsers from before mid-2024, such as iPhones below iOS 17.5 and several made in China, don't know light-dark(), and older ones no popovers.
+// They get the same style sheet in older words: --lt is empty in the dark, --dk in the light, and .pop marks an open popover
+const POP = 'popover' in HTMLElement.prototype ? ':popover-open' : '.pop';
+if (!CSS.supports('color', 'light-dark(#000, #fff)')) {
+  const say = (l) => (l ? '--lt: initial; --dk: ;' : '--lt: ; --dk: initial;');
+  const old = (s) =>
+    `:root { ${say(1)} } @media (prefers-color-scheme: dark) { :root { ${say(0)} } }` +
+    (POP === '.pop' ? '[popover] { position: absolute; z-index: 70 } [popover]:not(.pop) { display: none !important }' : '') +
+    s
+      .replace(/light-dark\(\s*((?:[^(),]|\([^()]*\))+),\s*((?:[^(),]|\([^()]*\))+)\)/g, 'var(--lt, $1) var(--dk, $2)')
+      .replace(/color-scheme: (light|dark);/g, (m, k) => m + say(k === 'light'))
+      .replaceAll(':popover-open', POP);
+  const own = [...document.querySelectorAll('style')].find((e) => e.textContent.includes('light-dark(')), // a page saved as one file
+    link = document.querySelector('link[href$="style.css"]:not([media])');
+  if (own) own.textContent = old(own.textContent);
+  else if (link)
+    fetch(link.href)
+      .then((r) => r.text())
+      .then((s) => link.after(Object.assign(document.createElement('style'), { textContent: old(s) })));
+}
+if (POP === '.pop') {
+  const set = (e, on) => {
+    if (e.matches(POP) === on) return;
+    const tell = (t) => e.dispatchEvent(Object.assign(new Event(t), { newState: on ? 'open' : 'closed' }));
+    tell('beforetoggle');
+    e.classList.toggle('pop', on);
+    // the page gives places counted from its top left corner, but here they count from the section around it
+    const r = e.getBoundingClientRect(),
+      [x, y] = [parseFloat(e.style.left), parseFloat(e.style.top)];
+    if (on && y) e.style.top = 2 * y - scrollY - r.top + 'px';
+    if (on && x) e.style.left = 2 * x - scrollX - r.left + 'px';
+    tell('toggle');
+  };
+  const shut = (but) => document.querySelectorAll(POP).forEach((e) => but?.(e) || set(e, false));
+  HTMLElement.prototype.hidePopover = function () {
+    set(this, false);
+  };
+  addEventListener(
+    'click',
+    (e) => {
+      const to = document.getElementById(e.target.closest('[popovertarget]')?.getAttribute('popovertarget'));
+      shut((p) => p === to || p.contains(e.target));
+      if (to) set(to, !to.matches(POP));
+    },
+    true,
+  );
+  addEventListener('keydown', (e) => e.key === 'Escape' && shut());
+}
+
 // Words, dates and units. Every sentence comes from copy/zh.txt and copy/en.txt (built into text.js).
 // Keys are the Chinese phrases, gettext style; a key with no entry is shown as it is.
 // A page saved as one file (export.js) brings the reader's choices in SAVED. All files on a computer share one localStorage, so it keeps its own names there

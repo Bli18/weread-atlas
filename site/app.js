@@ -389,10 +389,10 @@ if (window.WR && Object.keys(WR).length) {
     FA = null;
     all('.gone, .wait').forEach((e) => e.classList.remove('gone', 'wait'));
     if (calm || $('open').hidden || $('p-year').hidden || root.matches('.still')) return;
-    // done when the map is at the top. Where the timeline is still out of sight then, as on a phone, covers would hang over the map
+    // done when the map is at the top. In a low window a little later, when the timeline is in sight. Where that is far below, as on a phone, covers would hang over the map
     const top = $('map').getBoundingClientRect().top + scrollY - 111,
       line = $('dots').getBoundingClientRect().bottom + scrollY - innerHeight + 40;
-    if (line > top + 120) return;
+    if (line > top + innerHeight * 0.4) return;
     const at = (e) => {
         const r = e.getBoundingClientRect();
         return [r.left + scrollX, r.top + scrollY, r.width];
@@ -714,7 +714,7 @@ if (window.WR && Object.keys(WR).length) {
                 .join('')}</div>`,
           ).join(
             '',
-          )}</div><div class="key2">${['不到 30 分钟', '30 到 60 分钟', '1 到 2 小时', '2 小时以上'].map((t, i) => `<span><b style="background:color-mix(in srgb,var(--g2) ${P4[i]},var(--paper))"></b>${X(t)}</span>`).join('')}<span><b style="background:var(--done)"></b>${X('日历读完')}</span></div>`,
+          )}</div><div class="key2">${['不到 30 分钟', '30 到 60 分钟', '1 到 2 小时', '2 小时以上'].map((t, i) => `<span><b class="lv" style="--p:${P4[i]}"></b>${X(t)}</span>`).join('')}<span><b style="background:var(--done)"></b>${X('日历读完')}</span></div>`,
         ),
       );
     }
@@ -786,7 +786,7 @@ if (window.WR && Object.keys(WR).length) {
     s.classList.add('go');
     all('[data-to]', s).forEach(count);
   };
-  // It starts once half of what moves is above the lower third of the window. Left before the end, it starts again next time
+  // It starts once half of what moves is above the lower third of the window, or as much as a low window can show there. Left before the end, it starts again next time
   const mover = (s) => s.querySelector('.big, .cal, .cols, .stamps, .heap, .pick, .sp, .aus') || s,
     left = (s) =>
       Math.max(
@@ -801,12 +801,16 @@ if (window.WR && Object.keys(WR).length) {
       l.forEach((x) => {
         const s = x.target.closest('section');
         if (!s) return eye.unobserve(x.target); // drawn again in the meantime
-        if (!s.matches('.seen')) return !run && (x.intersectionRatio >= 0.5 || x.intersectionRect.height >= innerHeight * 0.35) && enter(s);
+        if (!s.matches('.seen')) {
+          const room = innerHeight * 0.65 - 61 - (x.boundingClientRect.top - s.getBoundingClientRect().top); // with the heading at the top
+          const need = Math.max(1, Math.min(innerHeight * 0.35, room * 0.9));
+          return !run && (x.intersectionRatio >= 0.5 || x.intersectionRect.height >= need) && enter(s);
+        }
         if (x.isIntersecting) return;
         if (s.matches('.go') && left(s) > 150) s.classList.remove('seen', 'go');
         else eye.unobserve(x.target);
       }),
-    { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], rootMargin: '0px 0px -35% 0px' },
+    { threshold: Array.from({ length: 31 }, (_, i) => i / 50), rootMargin: '0px 0px -35% 0px' },
   );
   const watch = () =>
     all('#body section:not(.seen)').forEach((s) => {
@@ -1896,7 +1900,7 @@ if (window.WR && Object.keys(WR).length) {
   ['wheel', 'touchmove'].forEach((k) => addEventListener(k, hold, { passive: true }));
   document.addEventListener('click', (e) => run && !e.target.closest('#pg, #bp') && hold());
   addEventListener('keydown', (e) => {
-    if (!root.matches('.tour') || document.querySelector('dialog[open], :popover-open')) return;
+    if (!root.matches('.tour') || document.querySelector(`dialog[open], ${POP}`)) return;
     const l = parts(),
       d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (e.key === 'Escape') stop();
