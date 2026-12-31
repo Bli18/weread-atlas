@@ -2893,7 +2893,7 @@ mark {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-#ylit .hh {
+:is(#ylit, #ycn) .hh {
   align-items: center;
 }
 .wd {
@@ -2928,10 +2928,16 @@ mark {
 .wd dd {
   margin: 0;
 }
-.wd :is(dt, dd) {
+.wd p {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--mute);
+}
+.wd :is(dt, dd, p) {
   transition: opacity 0.4s;
 }
-.wd .wait :is(dt, dd) {
+.wd .wait :is(dt, dd),
+.wd p.wait {
   opacity: 0;
 }
 
@@ -3280,7 +3286,7 @@ mark {
     #nn,
     .nb,
     .lead button[data-lead],
-    #yp2,
+    [data-again],
     .hint
   ) {
   display: none !important;
@@ -4505,13 +4511,13 @@ footer {
 .anim #au:not(.seen) :is(.ar button, .ar h3, .wide),
 .anim #ysum:not(.seen) .sy :is(p button, span),
 .anim #ymon:not(.seen) .mos :is(u, em),
-.anim #ylit:not(.seen) :is(.lb, dt, dd) {
+.anim :is(#ylit, #ycn):not(.seen) :is(.lb, dt, dd, .wd p) {
   opacity: 0;
 }
-.anim #ylit:not(.seen) .ct {
+.anim :is(#ylit, #ycn):not(.seen) .ct {
   fill: var(--land);
 }
-.anim #ylit:not(.seen) circle {
+.anim :is(#ylit, #ycn):not(.seen) circle {
   visibility: hidden;
 }
 .anim #time:not(.seen) .cols b {

@@ -28,7 +28,7 @@
 <table>
 <tr>
 <td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#open"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/review-zh-dark.webp"><img src="docs/screenshots/review-zh.webp" alt="年度总结"></picture><br><b>年度总结</b></a><br><sub>一年一份：作者来自哪里，什么时候在读，读完了什么</sub></td>
-<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#years"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/years-zh-dark.webp"><img src="docs/screenshots/years-zh.webp" alt="历年"></picture><br><b>历年</b></a><br><sub>每年读完的书各一摞，每个国家是哪年点亮的</sub></td>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#years"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/years-zh-dark.webp"><img src="docs/screenshots/years-zh.webp" alt="历年"></picture><br><b>历年</b></a><br><sub>每年读完的书各一摞，国家和省份是哪年点亮的</sub></td>
 </tr>
 </table>
 

@@ -277,6 +277,7 @@
 每个月 = Every month
 每个月说明 = The darker, the more hours.
 哪年点亮标题（可用 {国家数}） = {国家数|country|countries}, by the year they lit up
+哪年点亮省份（可用 {省份数}） = {省份数|province|provinces}, by the year they lit up
 
 [Footer]
 页脚（可用 {日期} {进度}） = Data from WeRead as of {日期}. {进度}% read counts as finished. Countries go by the author's nationality, provinces by hometown.

@@ -821,7 +821,7 @@ if (window.WR && Object.keys(WR).length) {
       late.observe(e);
     });
     s.classList.add('go');
-    if (s.id === 'ylit') relive();
+    if (/^y(lit|cn)$/.test(s.id)) relive(s.id);
     all('[data-to]', s).forEach(count);
   };
   // It starts when the top of what moves gets to the middle of the window: half of it is above the lower quarter, or a sixth of the window, or as much
@@ -2248,8 +2248,8 @@ if (window.WR && Object.keys(WR).length) {
       $('lead').querySelector('[data-lead]').focus({ preventScroll: true });
     }
   });
-  // All years side by side: the books in stacks, the hours of every month, and the year each country was first lit up
-  let first = []; // [year, the countries new in it]
+  // All years side by side: the books in stacks, the hours of every month, and the year each country and province was first lit up
+  const LIT = {}; // for each of the two maps: the places new in every year, what lights them, and the start of its replay or 0
   const years = () => {
     if (!PAGE.includes('years')) return;
     const Y = [...ys].reverse(),
@@ -2258,10 +2258,18 @@ if (window.WR && Object.keys(WR).length) {
       l = Y.flatMap((y) => WR[y].fin),
       num = (n) => (en() ? n : (['', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十'][n] ?? n + ' ')),
       to = (y, s) => (PAGE.includes('year') ? `<button data-y="${y}">${s}</button>` : `<b>${s}</b>`),
-      had = new Set(),
       was = all('#p-years .seen').map((e) => e.id);
     let k = 0;
-    first = Y.map((y) => [y, [...new Set(WR[y].fin.map((b) => b.g))].filter((g) => g && !had.has(g) && had.add(g))]).filter((x) => x[1].length); // prettier-ignore
+    // of: the place of a book; no: how many books lack one
+    const map = (id, cls, of, title, label, no) => {
+      const had = new Set(),
+        first = Y.map((y) => [y, [...new Set(WR[y].fin.map(of))].filter((g) => g && !had.has(g) && had.add(g))]).filter((x) => x[1].length);
+      LIT[id] = { first };
+      return (
+        first.length &&
+        `<section id="${id}"${cls}><div class="in"><div class="hh"><h2>${title(had.size)}</h2>${first.length > 1 ? `<button data-again="${id}"></button>` : ''}</div><div class="wd"><svg role="img" aria-label="${X(label)}"></svg><div><dl>${first.map(([y, g]) => `<div><dt>${y}</dt><dd>${E(listed(g.map((x) => txt(x))))}</dd></div>`).join('')}</dl>${no ? `<p>${X('省份没标', { 本数: no })}</p>` : ''}</div></div></div></section>`
+      );
+    };
     $('p-years').innerHTML = [
       `<section id="ysum"><div class="in"><div class="hh"><h1>${X('历年页标题', { 年数: num(Y.length), 本数: l.length })}</h1><p>${E(comma(Y.length > 1 ? txt('从到', { 从: Y[0], 到: Y.at(-1) }) : Y[0], hours && of('几小时', N(Math.round(hours)))))}</p></div><div class="sky" style="--l:${Math.min(40, 2100 / l.length)}ms">${Y.map(
         (y) =>
@@ -2269,8 +2277,8 @@ if (window.WR && Object.keys(WR).length) {
       ).join('')}</div></div></section>`,
       hours &&
         `<section id="ymon" class="pale"><div class="in"><h2>${X('每个月')}</h2><p class="sub">${X('每个月说明')}</p><div class="mos"><span></span>${Array.from({ length: 12 }, (_, m) => `<span>${en() ? month(m + 1).replace(/^./, '$&<i>') + '</i>' : m + 1 + '<i> 月</i>'}</span>`).join('')}<span>${X('小时')}</span>${Y.map((y, r) => `<b>${y}</b>${WR[y].months.map((v, m) => `<u class="${v < 0.5 ? '' : v < 20 ? 'l0' : v < 45 ? 'l1' : 'l2'}" style="--n:${r * 3 + m}" ${tip(of('几小时', v), en() ? `${month(m + 1)} ${y}` : `${y} 年 ${month(m + 1)}`)}></u>`).join('')}<em style="--n:${r * 3 + 12}">${N(Math.round(H[y] || 0))}</em>`).join('')}</div></div></section>`,
-      first.length &&
-        `<section id="ylit"><div class="in"><div class="hh"><h2>${X('哪年点亮标题', { 国家数: had.size })}</h2>${first.length > 1 ? '<button id="yp2"></button>' : ''}</div><div class="wd"><svg id="wlit" role="img" aria-label="${X('世界地图')}"></svg><dl>${first.map(([y, g]) => `<div><dt>${y}</dt><dd>${E(listed(g.map((x) => txt(x))))}</dd></div>`).join('')}</dl></div></div></section>`,
+      map('ylit', '', (b) => b.g, (n) => X('哪年点亮标题', { 国家数: n }), '世界地图'), // prettier-ignore
+      map('ycn', ' class="pale"', (b) => b.g === '中国' && b.p, (n) => X('哪年点亮省份', { 省份数: n }), '中国分省地图', l.filter((b) => b.g === '中国' && !b.p).length), // prettier-ignore
     ]
       .filter(Boolean)
       .join('');
@@ -2292,35 +2300,40 @@ if (window.WR && Object.keys(WR).length) {
     }
     s.style.setProperty('--c', c);
   };
-  // The map with the countries of the first n years, all of them without n
-  let glow, // lights the countries given
-    replay = 0;
+  // The maps with the places of the first n years, all of them without n. A saved picture gives its own width w
   const lit = (w) => {
-    const s = $('wlit');
-    replay = 0;
-    if (!s || !(w || s.clientWidth)) return;
-    glow = Atlas.still(s, w || s.clientWidth);
-    upTo(first.length);
-  };
-  const upTo = (n, ring) => {
-    glow(first.slice(0, n).flatMap((x) => x[1]), ring ? first[n - 1][1] : []); // prettier-ignore
-    all('#ylit dl > div').forEach((e, i) => e.classList.toggle('wait', i >= n));
-    if ($('yp2')) $('yp2').textContent = txt(replay ? '停下' : '重放多年');
-  };
-  const relive = async () => {
-    const me = (replay = performance.now());
-    upTo(0);
-    for (let n = 1; n <= first.length; n++) {
-      await new Promise((r) => setTimeout(r, n > 1 ? 1300 : 500));
-      if (replay !== me) return;
-      upTo(n, true);
+    for (const [id, m] of Object.entries(LIT)) {
+      const s = $(id)?.querySelector('svg'),
+        W = w || s?.clientWidth;
+      m.replay = 0;
+      if (!s || !W) continue;
+      m.glow = Atlas.still(s, W, id === 'ycn' && Math.min(W * 0.72, w ? 470 : Math.min(470, innerHeight * 0.6)));
+      upTo(id);
     }
-    replay = 0;
-    upTo(first.length);
   };
-  const rest = () => {
-    replay = 0;
-    if ($('wlit')?.childNodes.length) upTo(first.length);
+  const upTo = (id, n = LIT[id].first.length, ring) => {
+    const { first, glow, replay } = LIT[id];
+    glow(first.slice(0, n).flatMap((x) => x[1]), ring ? first[n - 1][1] : []); // prettier-ignore
+    all(`#${id} dl > div`).forEach((e, i) => e.classList.toggle('wait', i >= n));
+    document.querySelector(`#${id} .wd p`)?.classList.toggle('wait', n < first.length);
+    const b = document.querySelector(`[data-again=${id}]`);
+    if (b) b.textContent = txt(replay ? '停下' : '重放多年');
+  };
+  const relive = async (id) => {
+    const m = LIT[id],
+      me = (m.replay = performance.now());
+    upTo(id, 0);
+    for (let n = 1; n <= m.first.length; n++) {
+      await new Promise((r) => setTimeout(r, n > 1 ? 1300 : 500));
+      if (m.replay !== me || LIT[id] !== m) return;
+      upTo(id, n, true);
+    }
+    m.replay = 0;
+    upTo(id);
+  };
+  const rest = (id) => {
+    LIT[id].replay = 0;
+    if (LIT[id].glow) upTo(id);
   };
   let wide = innerWidth;
   addEventListener('resize', () => {
@@ -2331,7 +2344,8 @@ if (window.WR && Object.keys(WR).length) {
   });
   $('p-years').addEventListener('click', (e) => {
     const y = e.target.closest('[data-y]')?.dataset.y;
-    if (e.target.id === 'yp2') replay ? rest() : relive();
+    const m = e.target.dataset.again;
+    if (m) LIT[m].replay ? rest(m) : relive(m);
     if (!y) return;
     show(+y);
     location.hash = '#year';
@@ -2617,6 +2631,7 @@ if (window.WR && Object.keys(WR).length) {
       if (page === 'year') Atlas.size();
       if (page === 'years') lit();
       root.classList.remove('still');
+      if (!calm) root.classList.add('anim');
       scrollTo(0, y0);
     };
     // A chapter heading travels with the first selected section of that chapter
@@ -2655,13 +2670,12 @@ if (window.WR && Object.keys(WR).length) {
       throw Object.assign(Error('plan'), { side: W }); // the size is known only now, and html2canvas wants the scale up front
     };
     const layout = (D, t, part, plan, k) => {
-      D.documentElement.classList.remove('anim'); // everything in its place, seen or not
       D.documentElement.classList.add('exp');
       all('.gone, .wait, .cur', D).forEach((e) => e.classList.remove('gone', 'wait', 'cur'));
       all('[data-to]', D).forEach((e) => (e.firstChild.data = N(+e.dataset.to)));
       even(D);
       // html2canvas gives a drawing the size it has on the screen; here it has to follow its column
-      all('.st', D).forEach((e) =>
+      all('.st, .wd svg', D).forEach((e) =>
         ['width', 'height', 'inline-size', 'block-size', 'transform-origin'].forEach((p) => e.style.removeProperty(p)),
       );
       if (!S.xq) D.documentElement.classList.add('nq');
@@ -2731,9 +2745,10 @@ if (window.WR && Object.keys(WR).length) {
         },
       });
     Atlas.stop();
-    rest();
+    Object.keys(LIT).forEach(rest);
     all('.go').forEach((e) => e.classList.remove('go')); // or everything would move again when .still goes
     turned(); // covers still turning would come out blank
+    root.classList.remove('anim'); // everything in its place, seen or not; the copy takes over the colours of the maps from here
     root.classList.add('still'); // .still turns transitions off, or the map is caught halfway through changing colour
     try {
       if (cut) {
@@ -2987,7 +3002,7 @@ if (window.WR && Object.keys(WR).length) {
     if (page === 'years') {
       lay();
       lit();
-    } else rest();
+    } else Object.keys(LIT).forEach(rest);
     if (page === 'year') Atlas.redraw();
     else Atlas.stop();
     soon();

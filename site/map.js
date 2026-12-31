@@ -48,6 +48,7 @@ const Atlas = (() => {
     });
     return m;
   };
+  const conic = () => d3.geoConicEqualArea().parallels([25, 47]).rotate([-105, 0]);
   const view = (id, feats, proj, box, world) => {
     const s = S('#' + id),
       w = s.node().clientWidth || 600,
@@ -381,7 +382,7 @@ const Atlas = (() => {
   const draw = () => {
     const box = P;
     wv = view('world', W, d3.geoNaturalEarth1().rotate([-150, 0]), null, true);
-    cv = view('china', P, d3.geoConicEqualArea().parallels([25, 47]).rotate([-105, 0]), box, false);
+    cv = view('china', P, conic(), box, false);
     strip();
     paint();
   };
@@ -476,20 +477,19 @@ const Atlas = (() => {
     draw();
   };
   // A map to look at, for the page of all years. Returns what lights it up: the countries given, `fresh` ones with a ring
-  const still = (el, w) => {
-    const h = Math.round(w * 0.52),
-      proj = d3
-        .geoNaturalEarth1()
-        .rotate([-150, 0])
-        .fitExtent([[4, 4], [w - 4, h - 4]], { type: 'FeatureCollection', features: W }), // prettier-ignore
+  // cn: the height of a map of China's provinces instead of the world
+  const still = (el, w, cn) => {
+    const h = Math.round(cn || w * 0.52),
+      pt = cn ? PP : PT,
+      proj = (cn ? conic() : d3.geoNaturalEarth1().rotate([-150, 0])).fitExtent([[4, 4], [w - 4, h - 4]], { type: 'FeatureCollection', features: cn ? P : W }), // prettier-ignore
       s = S(el).attr('viewBox', `0 0 ${w} ${h}`);
     s.selectAll('*').remove();
-    const c = s.append('g').selectAll('path').data([...W, ...P]).join('path').attr('d', d3.geoPath(proj)).style('--c', (f) => f.c || 'var(--as)'), // prettier-ignore
-      v = { w, k: 1, world: true, proj, mv: s.append('g'), lb: s.append('g') };
+    const c = s.append('g').selectAll('path').data(cn ? P : [...W, ...P]).join('path').attr('d', d3.geoPath(proj)).style('--c', (f) => f.c || 'var(--as)'), // prettier-ignore
+      v = { w, k: 1, world: !cn, proj, mv: s.append('g'), lb: s.append('g') };
     return (names, fresh) => {
-      c.attr('class', (f) => 'ct' + (names.includes(PP[f.n] ? '中国' : f.n) ? ' b' : ''));
+      c.attr('class', (f) => 'ct' + (names.includes(!cn && PP[f.n] ? '中国' : f.n) ? ' b' : ''));
       labels(v, Object.fromEntries(names.map((n) => [n, 0])));
-      fresh.forEach((n) => ring(v, PT[n], Stamps.ink(n)));
+      fresh.forEach((n) => ring(v, pt[n], Stamps.ink(cn ? '中国' : n)));
     };
   };
   let ww = innerWidth;
