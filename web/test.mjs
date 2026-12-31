@@ -57,7 +57,7 @@ assert.deepEqual(
 // A page for friends holds only what was ticked, and does not say which books were read privately
 const F = run(read(new URL('places.js', site)), read(new URL('who.js', site)), read(new URL('export.js', site)));
 const bk = (i, o) => ({ i, t: 'title-' + i, a: 'author-' + i, hl: ['line-0-' + i, 'line-1-' + i], hd: ['2026-01-01', '2026-01-02'], th: [{ q: '', c: 'thought-' + i, d: '' }], ...o });
-const lib = [bk('open'), bk('yes', { sec: 1 }), bk('no', { sec: 1 }), bk('novel', { web: 1 }), bk('audio', { au: 1 }), bk('hidden')];
+const lib = [bk('open'), bk('yes', { sec: 1 }), bk('no', { sec: 1 }), bk('novel', { web: 1 }), bk('audio', { au: 1 }), bk('hidden'), bk('CB_mine')];
 Object.assign(F, {
   WR: { 2026: { year: 2026, hours: 9, fin: lib.slice(0, 3), road: lib.slice(3), cats: [['secret-category', 1, 1, 0]] } },
   SHELF: lib.map(({ hl, hd, th, ...b }) => b),
@@ -70,7 +70,7 @@ const pared = vm.runInContext("JSON.stringify(Export.pare(new Set(['yes']), new 
 assert.deepEqual(P.SHELF.map((b) => b.i), ['open', 'yes']); // prettier-ignore
 assert.deepEqual([P.WR[2026].fin.map((b) => b.i), P.WR[2026].road, P.WR[2026].hours], [['open', 'yes'], [], 9]);
 assert.deepEqual([P.WR[2026].fin[0].hl, P.WR[2026].fin[0].hd], [['line-1-open'], ['2026-01-02']]);
-assert(!/-no|novel|audio-|hidden|secret|thought|line-0|"sec"/.test(pared), pared);
+assert(!/-no|novel|audio-|hidden|mine|secret|thought|line-0|"sec"/.test(pared), pared);
 
 // Authors looked up on Wikidata: which person of that name, and where they are from
 const W = run(read(new URL('places.js', site)), read(new URL('who.js', site)));

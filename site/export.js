@@ -7,11 +7,13 @@ window.Export = {
     JSON.stringify(raw, (k, v) =>
       /vids?$|^(avatar|nick|user|signature|reviewId)$/i.test(k) || (k === 'author' && typeof v === 'object') ? undefined : v,
     ),
-  // The data for a page made for friends. ids: the private books, web novels and audiobooks that may go along; notes: the
+  // What stays out of a page for friends unless picked: audiobooks, web novels, books the reader uploaded, other private ones
+  kind: (b) => (b.au ? 'au' : b.web ? 'web' : b.i.startsWith('CB_') ? 'up' : b.sec ? 'sec' : ''),
+  // The data for a page made for friends. ids: the books of those kinds that may go along; notes: the
   // highlights and thoughts, as 'id h 3'. Everything else is left out, and nothing says that a book was read privately
   pare: (ids, notes) => {
     const { S, placed, shown } = Mine,
-      ok = (b) => shown(b) && (!(b.sec || b.web || b.au) || ids.has(b.i)),
+      ok = (b) => shown(b) && (!Export.kind(b) || ids.has(b.i)),
       cut = ({ sec, web, ...b }) => {
         const k = '@' + Who.key(b.a),
           has = (t) => (_, x) => notes.has(`${b.i} ${t} ${x}`),
@@ -38,57 +40,120 @@ window.Export = {
       },
     };
   },
-  // The window where the reader ticks what friends may see. send(button, line, data) makes the file and hands it over
+  // The window where the reader picks what friends may see. send(button, line, data) makes the file and hands it over
   friend: (send) => {
     const E = (t) => String(t).replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';'),
       X = (k, o) => E(txt(k, o)),
       B = Mine.books(),
       key = (n) => `${n.i} ${n.k} ${n.t.c ?? n.t}`,
       A = [...Map.groupBy(Mine.notes(), key).values()].map((l) => ({ ...l[0], hand: l.some((n) => n.hand) })),
-      was = store.get('wr-friend', { b: [], n: {} }), // ticks from last time; a note by its words, as its number may change
+      was = store.get('wr-friend', { b: [], n: {} }), // what was picked last time; a note by its words, as its number may change
+      ids = new Set(B.filter((b) => was.b.includes(b.i)).map((b) => b.i)),
+      yes = new Set(A.filter((n) => was.n[key(n)] ?? n.hand)),
+      // a note can go along only if its book does
+      free = () => A.filter((n) => !Export.kind(n.b) || ids.has(n.i)),
+      tabs = [
+        ['up', '给朋友上传'],
+        ['web', '给朋友网文'],
+        ['sec', '给朋友私密'],
+        ['au', '有声书'],
+      ].filter(([k]) => B.some((b) => Export.kind(b) === k)),
       d = document.createElement('dialog'),
       q = (s) => d.querySelector(s),
-      on = (s) => [...d.querySelectorAll(s + ' input:checked')].map((i) => i.value),
-      box = (v, yes, html) =>
-        `<label class="li"><span class="bn">${html}</span><input type="checkbox" value="${E(v)}"${yes ? ' checked' : ''}></label>`;
+      all = (s) => [...d.querySelectorAll(s)],
+      cover = (b) => `<button data-in="${E(b.i)}" title="${E(comma(b.t, b.a))}">${Mine.cv(b)}<span>${E(b.t)}</span></button>`,
+      part = (l, name) =>
+        l.length
+          ? `<div class="fg"><h3>${X(name)}<small>${l.length}</small></h3><div class="covers">${l.map(cover).join('')}</div></div>`
+          : '';
+    if (A.length) tabs.push(['note', '划线标题']);
+    let tab = tabs[0]?.[0];
     d.id = 'fd';
     d.setAttribute('aria-labelledby', 'fdt');
-    d.innerHTML = `<div class="set"><div class="hd"><h2 id="fdt">${X('给朋友')}</h2><button data-x>${X('关闭')}</button></div><p>${X('给朋友总数')}</p>
-${B.length ? `<fieldset id="fb"><legend>${X('默认不放')} <small></small></legend><input type="search" id="fq" aria-label="${X('搜索框')}" placeholder="${X('搜索框')}"><div class="hl">${B.map((b) => box(b.i, was.b.includes(b.i), `${Mine.cv(b)}<span>${E(b.t)}<small>${E(comma(b.state, b.a))}</small></span>`)).join('')}</div></fieldset>` : ''}
-${A.length ? `<fieldset id="fn"><legend>${X('划线标题')} <small></small></legend><p class="sub">${X('给朋友划线')}</p><div class="hl">${A.map((n, j) => box(j, was.n[key(n)] ?? n.hand, `${Mine.cv(n.b)}<span>${n.t.q ? `<small>${E(n.t.q)}</small>` : ''}${E(n.t.c ?? n.t)}<small>${E(comma(quoted(n.b.t), txt(n.k === 'h' ? '划线' : '想法')))}</small></span>`)).join('')}</div></fieldset>` : ''}
-<button class="play" id="fo">${X('给朋友导出')}</button><p class="sub" id="fs1" role="status"></p></div>`;
-    // a note goes along only if its book does
-    const count = () => {
-      const ids = new Set(on('#fb'));
-      d.querySelectorAll('#fn .li').forEach((l, j) => (l.hidden = B.some((b) => b.i === A[j].i) && !ids.has(A[j].i)));
-      for (const f of d.querySelectorAll('fieldset')) {
-        const all = [...f.querySelectorAll('.li')].filter((l) => f.id === 'fb' || !l.hidden);
-        f.querySelector('legend small').textContent = txt('已勾几个', {
-          勾: all.filter((l) => l.querySelector(':checked')).length,
-          共: all.length,
-        });
-      }
-      return ids;
+    d.innerHTML = `<div class="hd"><h2 id="fdt">${X('给朋友')}</h2><button data-x>${X('关闭')}</button></div>
+<div class="sw" id="ft" role="group" aria-label="${X('给朋友')}">${tabs.map(([k, n]) => `<button data-tab="${k}">${X(n)}<small></small></button>`).join('')}</div>
+<div id="fl"><div class="fh"><span id="fc" aria-live="polite"></span><div class="tools"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="fq" aria-label="${X('搜索框')}" placeholder="${X('搜索框')}"></label><button id="fa"></button></div></div>
+${tabs
+  .map(([k]) => {
+    const l = B.filter((b) => Export.kind(b) === k);
+    return `<div data-p="${k}">${
+      k === 'note'
+        ? `<p class="sub">${X('给朋友划线')}</p>${A.map((n, j) => `<label class="li"><span class="bn">${Mine.cv(n.b)}<span>${n.t.q ? `<small>${E(n.t.q)}</small>` : ''}${E(n.t.c ?? n.t)}<small>${E(comma(quoted(n.b.t), txt(n.k === 'h' ? '划线' : '想法')))}</small></span></span><input type="checkbox" value="${j}"></label>`).join('')}`
+        : part(
+            l.filter((b) => b.done),
+            '读完',
+          ) +
+          part(
+            l.filter((b) => !b.done),
+            '还没读完',
+          )
+    }</div>`;
+  })
+  .join('')}<p class="sub" id="fe" hidden>${X('没找到')}</p></div>
+<div class="fb"><p><span id="fs1" role="status"></span><small>${X('给朋友总数')}</small></p><button class="play" id="fo">${X('给朋友导出')}</button></div>`;
+    // what the open tab shows after searching: covers, or the notes that may go along
+    const here = () => all(`[data-p="${tab}"] :is([data-in], .li)`).filter((e) => !e.hidden),
+      picked = (e) => (e.dataset.in ? ids.has(e.dataset.in) : yes.has(A[e.control.value]));
+    const draw = () => {
+      const ok = new Set(free()),
+        s = tab === 'note' ? '' : q('#fq').value.trim().toLowerCase(),
+        size = (k) => (k === 'note' ? ok.size : B.filter((b) => Export.kind(b) === k).length);
+      all('#ft button').forEach((b) => {
+        b.setAttribute('aria-pressed', b.dataset.tab === tab);
+        b.querySelector('small').textContent = size(b.dataset.tab);
+      });
+      all('[data-p]').forEach((p) => (p.hidden = p.dataset.p !== tab));
+      all('[data-in]').forEach((b) => {
+        b.setAttribute('aria-pressed', ids.has(b.dataset.in));
+        b.hidden = !b.title.toLowerCase().includes(s);
+      });
+      all('.fg').forEach((e) => (e.hidden = !e.querySelector('[data-in]:not([hidden])')));
+      all('.li').forEach((l) => {
+        l.hidden = !ok.has(A[l.control.value]);
+        l.control.checked = picked(l);
+      });
+      const l = here();
+      q('.fh').hidden = !tab;
+      q('.tools label').hidden = tab === 'note';
+      q('#fe').hidden = !tab || l.length > 0 || tab === 'note';
+      q('#fc').textContent =
+        tab === 'note'
+          ? txt('已选几条', { 选: free().filter((n) => yes.has(n)).length })
+          : txt('已选几本', { 选: B.filter((b) => Export.kind(b) === tab && ids.has(b.i)).length });
+      q('#fa').hidden = !l.length;
+      q('#fa').textContent = txt(l.every(picked) ? '全不选' : '全选');
+      q('#fs1').textContent = txt('给朋友放进去', { 书: ids.size, 条: free().filter((n) => yes.has(n)).length });
     };
-    d.addEventListener('change', count);
-    d.addEventListener('input', (e) => {
-      if (e.target.id !== 'fq') return;
-      const s = e.target.value.trim().toLowerCase();
-      d.querySelectorAll('#fb .li').forEach((l) => (l.hidden = !l.textContent.toLowerCase().includes(s)));
+    const flip = (e, on) => (e.dataset.in ? ids[on ? 'add' : 'delete'](e.dataset.in) : yes[on ? 'add' : 'delete'](A[e.control.value]));
+    d.addEventListener('change', (e) => {
+      if (e.target.type !== 'checkbox') return;
+      flip(e.target.closest('.li'), e.target.checked);
+      draw();
     });
-    d.addEventListener('click', (e) => e.target === d && d.close());
+    d.addEventListener('input', (e) => e.target.id === 'fq' && draw());
+    d.addEventListener('click', (e) => {
+      if (e.target === d) return d.close();
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.tab) {
+        tab = b.dataset.tab;
+        q('#fl').scrollTop = 0;
+      } else if (b.dataset.in) flip(b, !ids.has(b.dataset.in));
+      else if (b.id === 'fa') {
+        const l = here(),
+          on = !l.every(picked);
+        l.forEach((x) => flip(x, on));
+      } else return;
+      draw();
+    });
     d.addEventListener('close', () => d.remove());
     q('#fo').onclick = () => {
-      const ids = count(),
-        yes = [...d.querySelectorAll('#fn .li')].map((l) => !l.hidden && l.querySelector('input').checked);
-      store.set('wr-friend', {
-        b: [...ids],
-        n: Object.fromEntries(A.map((n, j) => [key(n), +d.querySelectorAll('#fn input')[j].checked])),
-      });
-      send(q('#fo'), q('#fs1'), Export.pare(ids, new Set(A.filter((_, j) => yes[j]).map((n) => `${n.i} ${n.k} ${n.x}`))));
+      store.set('wr-friend', { b: [...ids], n: Object.fromEntries(A.map((n) => [key(n), +yes.has(n)])) });
+      const go = free().filter((n) => yes.has(n));
+      send(q('#fo'), q('#fs1'), Export.pare(ids, new Set(go.map((n) => `${n.i} ${n.k} ${n.x}`))));
     };
     document.body.append(d);
-    count();
+    draw();
     d.showModal();
   },
   // tell(done, all) is called as covers come in. Returns the file and how many books have no cover

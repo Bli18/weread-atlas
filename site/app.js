@@ -1982,15 +1982,19 @@ if (window.WR && Object.keys(WR).length) {
     S,
     placed,
     cv,
-    shown: (b) => vis(b) && (S.audio || !b.au),
-    // books that stay out unless ticked, the finished ones first
+    // web novels and private books count as shown even while a setting leaves them off this page: export.js asks about each
+    shown: (b) => !hid(b.i) && (S.audio || !b.au),
+    // books that stay out unless picked, the ones read last first; done: finished
     books: () => {
-      const st = new Map(SHELF.map((b) => [b.i, b.st]));
-      return Object.values(ALL)
-        .filter((b) => b.sec || b.web || b.au)
-        .map((b) => ({ ...b, st: st.get(b.i) ?? (b.near || b.pg == null ? 3 : b.pg >= S.road ? 2 : 1) }))
-        .sort((a, b) => (b.st % 4) - (a.st % 4))
-        .map((b) => ({ ...b, state: txt(ST.find((s) => s[0] === b.st)[1]) }));
+      const all = new Map(),
+        add = (b, done) => {
+          const o = all.get(b.i);
+          if (o) o.done ||= done;
+          else if (Export.kind(b) && Mine.shown(b)) all.set(b.i, { ...from(b), done });
+        };
+      [...window.SHELF].sort((a, b) => b.u.localeCompare(a.u)).forEach((b) => add(b, b.pg >= S.fin));
+      Object.values(RAW).forEach((W) => (W.fin.forEach((b) => add(b, true)), W.road.forEach((b) => add(b, b.pg >= S.fin))));
+      return [...all.values()];
     },
     // the highlights and thoughts on show, year by year; hand: picked by the reader, not by the page
     notes: () =>

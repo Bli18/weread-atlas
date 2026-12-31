@@ -1914,18 +1914,18 @@ h3 + .tops {
   background: var(--pale);
   color: var(--ink);
 }
-#fs {
+:is(#fs, #ft) {
   margin-top: 0;
   border-bottom: 1px solid var(--line);
 }
-#fs button {
+:is(#fs, #ft) button {
   border-bottom: 2px solid transparent;
 }
-#fs button[aria-pressed='true'] {
+:is(#fs, #ft) button[aria-pressed='true'] {
   text-decoration: none;
   border-color: var(--ink);
 }
-#fs small {
+:is(#fs, #ft) small {
   margin-left: 5px;
   font-size: 13px;
   font-weight: 400;
@@ -2672,18 +2672,98 @@ footer {
   font-weight: 400;
 }
 /* What goes into a page for friends */
-#fd fieldset {
-  border: 0;
-  padding: 0;
+#fd[open] {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: min(88vh, 780px);
+  padding: 28px 26px 0;
+  overflow: hidden;
+}
+#fd .hd {
+  position: static; /* only the list below scrolls */
   margin: 0;
-  min-width: 0;
+  padding: 0 0 6px;
 }
-#fd legend {
+#fd [hidden] {
+  display: none;
+}
+#fl {
+  overflow: auto;
+  margin: 0 -10px;
+  padding: 4px 10px 24px; /* room for the ring around a picked cover */
+}
+.fh,
+.fb {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 20px;
+}
+.fh {
+  flex-wrap: wrap;
+  min-height: 52px;
+  color: var(--mute);
+}
+#fl .sub {
+  max-width: none;
+}
+#fl h3 {
+  font-size: 18px;
+  margin-top: 18px;
+}
+#fl h3 small {
+  margin-left: 6px;
+  font:
+    14px 'Noto Sans SC',
+    sans-serif;
+  color: var(--mute);
+}
+#fl .covers {
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 18px 16px;
+}
+#fl .covers button {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--mute);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#fl .covers button > span:last-child {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#fl .covers button[aria-pressed='false'] .cv {
+  opacity: 0.4;
+}
+#fl .covers button[aria-pressed='false']:hover .cv {
+  opacity: 0.75;
+}
+#fl .covers button[aria-pressed='true'] {
+  background: none;
+  color: var(--ink);
   font-weight: 600;
-  margin-bottom: 8px;
 }
-#fd legend small,
+#fl .covers button[aria-pressed='true'] .cv {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.fb {
+  margin: 0 -26px;
+  padding: 14px 26px;
+  border-top: 1px solid var(--line);
+}
+.fb p {
+  margin: 0;
+}
+.fb small,
 #fd .bn small {
+  display: block;
   color: var(--mute);
   font-weight: 400;
   font-size: 13px;
@@ -2695,9 +2775,6 @@ footer {
 }
 #fd .bn {
   flex: 1;
-}
-#fd input[type='search'] {
-  width: 100%;
 }
 /* Updating by itself, and the log of what each round brought */
 .set select,
@@ -3071,13 +3148,13 @@ footer {
     position: static;
     opacity: 1;
   }
-  #fs {
+  :is(#fs, #ft) {
     gap: 0 13px;
   }
-  #fs button {
+  :is(#fs, #ft) button {
     font-size: 15px;
   }
-  #fs small {
+  :is(#fs, #ft) small {
     margin-left: 3px;
     font-size: 12px;
   }
@@ -3087,6 +3164,44 @@ footer {
   .covers {
     grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
     gap: 16px 14px;
+  }
+  #fd[open] {
+    height: calc(100dvh - 24px);
+    max-height: none;
+    padding: 20px 16px 0;
+  }
+  #fd .tools:not(:has(label[hidden])) {
+    flex: 1 1 100%;
+  }
+  #fd .tools {
+    margin-right: -6px;
+  }
+  #fd .tools label {
+    flex: 1;
+    justify-content: flex-start;
+    border-color: var(--bar);
+  }
+  #fd .tools input {
+    position: static;
+    opacity: 1;
+  }
+  #fl .covers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .fb {
+    flex-wrap: wrap;
+    margin: 0 -16px;
+    padding: 12px 16px;
+  }
+  .fb p {
+    display: contents; /* the small print goes below the button */
+  }
+  .fb p span {
+    flex: 1;
+  }
+  .fb small {
+    order: 1;
+    width: 100%;
   }
   .set {
     padding: 22px 16px;
