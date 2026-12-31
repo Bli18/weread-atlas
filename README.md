@@ -1,20 +1,20 @@
 <div align="center">
 
-# WeRead Atlas
+# WeRead Passport
 
 **Turn your WeChat Reading (微信读书) history into a year in review: a map of authors, entry stamps, a reading calendar, and the lines you marked.**
 
 **English** · [简体中文](README.zh-CN.md)
 
-<a href="https://bli18.github.io/weread-atlas/"><img src="docs/buttons/demo-en.svg" alt="Open the live demo"></a>
-<a href="https://weread-atlas.bli18.workers.dev"><img src="docs/buttons/mine-en.svg" alt="Make mine with a key"></a>
+<a href="https://bli18.github.io/weread-passport/"><img src="docs/buttons/demo-en.svg" alt="Open the live demo"></a>
+<a href="https://weread-passport.bli18.workers.dev"><img src="docs/buttons/mine-en.svg" alt="Make mine with a key"></a>
 <a href="#on-your-own-computer"><img src="docs/buttons/local-en.svg" alt="Run it on my computer"></a>
 
 <sub>The demo needs no key and nothing installed. Its reader is made up, and so is every screenshot here.</sub>
 
-[![Replaying a year: finishing a book lights up its author's country](docs/screenshots/replay.gif)](https://bli18.github.io/weread-atlas/#map)
+[![Replaying a year: finishing a book lights up its author's country](docs/screenshots/replay.gif)](https://bli18.github.io/weread-passport/#map)
 
-[![test](https://github.com/Bli18/weread-atlas/actions/workflows/test.yml/badge.svg)](https://github.com/Bli18/weread-atlas/actions/workflows/test.yml)
+[![test](https://github.com/Bli18/weread-passport/actions/workflows/test.yml/badge.svg)](https://github.com/Bli18/weread-passport/actions/workflows/test.yml)
 ![Python](https://img.shields.io/badge/python-3.9%2B%20%C2%B7%20standard%20library%20only-5b6e65)
 ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20%E4%B8%AD%E6%96%87-5b6e65)
 [![License](https://img.shields.io/badge/license-MIT-5b6e65)](LICENSE)
@@ -25,19 +25,19 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#map"><img src="docs/screenshots/map-en.webp" alt="Author map"><br><b>Author map</b></a><br><sub>Finish a book, light up its country. Click one for its books, or replay the year</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#pass"><img src="docs/screenshots/stamps-en.webp" alt="Entry stamps"><br><b>Entry stamps</b></a><br><sub>One per country, dated the day of the first book</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#fin"><img src="docs/screenshots/finished-en.webp" alt="Finished books"><br><b>Finished books</b></a><br><sub>Seven ways to stack them, one click each</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#map"><img src="docs/screenshots/map-en.webp" alt="Author map"><br><b>Author map</b></a><br><sub>Finish a book, light up its country. Click one for its books, or replay the year</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#pass"><img src="docs/screenshots/stamps-en.webp" alt="Entry stamps"><br><b>Entry stamps</b></a><br><sub>One per country, dated the day of the first book</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#fin"><img src="docs/screenshots/finished-en.webp" alt="Finished books"><br><b>Finished books</b></a><br><sub>Seven ways to stack them, one click each</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#cal"><img src="docs/screenshots/calendar-en.webp" alt="Reading calendar"><br><b>Reading calendar</b></a><br><sub>Darker is longer, black is a day a book was finished</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#span"><img src="docs/screenshots/timeline-en.webp" alt="From opened to finished"><br><b>From opened to finished</b></a><br><sub>One line per book, one mark per day it was read</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#shelf"><img src="docs/screenshots/shelf-en.webp" alt="Shelf"><br><b>Shelf</b></a><br><sub>Search, filter, change the order</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#cal"><img src="docs/screenshots/calendar-en.webp" alt="Reading calendar"><br><b>Reading calendar</b></a><br><sub>Darker is longer, black is a day a book was finished</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#span"><img src="docs/screenshots/timeline-en.webp" alt="From opened to finished"><br><b>From opened to finished</b></a><br><sub>One line per book, one mark per day it was read</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#shelf"><img src="docs/screenshots/shelf-en.webp" alt="Shelf"><br><b>Shelf</b></a><br><sub>Search, filter, change the order</sub></td>
 </tr>
 </table>
 
-Also on the page: the year [spelled out in covers](https://bli18.github.io/weread-atlas/#open), [authors](https://bli18.github.io/weread-atlas/#au) you came back to, hours and characters [by month and year](https://bli18.github.io/weread-atlas/#time),
-[highlights and thoughts](https://bli18.github.io/weread-atlas/#pick) you pick yourself, [on this day](https://bli18.github.io/weread-atlas/#day) in earlier years, and a poster. English and Chinese, six colors, light and dark.
+Also on the page: the year [spelled out in covers](https://bli18.github.io/weread-passport/#open), [authors](https://bli18.github.io/weread-passport/#au) you came back to, hours and characters [by month and year](https://bli18.github.io/weread-passport/#time),
+[highlights and thoughts](https://bli18.github.io/weread-passport/#pick) you pick yourself, [on this day](https://bli18.github.io/weread-passport/#day) in earlier years, and a poster. English and Chinese, six colors, light and dark.
 
 ## Take it with you
 
@@ -55,8 +55,8 @@ go in only if you pick them.
 
 | | Key | Where your data is | Good for |
 |---|---|---|---|
-| **[Live demo](https://bli18.github.io/weread-atlas/)** | None | There is none, the reader is made up | Looking around |
-| **[Website](https://weread-atlas.bli18.workers.dev)** | Your own | In your browser | Trying it without installing anything |
+| **[Live demo](https://bli18.github.io/weread-passport/)** | None | There is none, the reader is made up | Looking around |
+| **[Website](https://weread-passport.bli18.workers.dev)** | Your own | In your browser | Trying it without installing anything |
 | **[Your own computer](#on-your-own-computer)** | Your own | In a folder on your computer | Keeping it, with updates |
 
 Get a key on [WeRead's key page](https://weread.qq.com/r/weread-skills). It falls under WeRead's
@@ -67,8 +67,8 @@ Get a key on [WeRead's key page](https://weread.qq.com/r/weread-skills). It fall
 macOS, Windows or Linux with Python 3.9 or later. Nothing else to install.
 
 ```bash
-git clone https://github.com/Bli18/weread-atlas.git
-cd weread-atlas
+git clone https://github.com/Bli18/weread-passport.git
+cd weread-passport
 python3 weread.py
 ```
 
@@ -285,7 +285,7 @@ became plain numbers.
 - **Bugs:** say which system and browser you use. Never paste your API key.
 
 **Not tried yet:** a full update with a real key on Windows or Linux. If something breaks there, please
-[open an issue](https://github.com/Bli18/weread-atlas/issues/new/choose).
+[open an issue](https://github.com/Bli18/weread-passport/issues/new/choose).
 
 ## License
 

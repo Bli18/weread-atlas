@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""WeRead Atlas: turn your WeChat Reading (微信读书) history into a year-in-review page on your own computer.
+"""WeRead Passport: turn your WeChat Reading (微信读书) history into a year-in-review page on your own computer.
 Standard library only.
 
   python3 weread.py              open the page; paste your key there to fetch or update
@@ -690,7 +690,8 @@ def due():
 
 
 def keychain(key=''):
-    """The key kept in the macOS Keychain; given one, keep it there first. It goes through stdin, so it never shows up in the process list."""
+    """The key kept in the macOS Keychain; given one, keep it there first. It goes through stdin, so it never shows up in the process list.
+    The entry has the project's first name, so that keys kept before the change still work."""
     if key:
         subprocess.run(['/usr/bin/security', '-i'], input=f'add-generic-password -U -a weread -s weread-atlas -w {key}\n', capture_output=True, text=True)
     return subprocess.run(['/usr/bin/security', 'find-generic-password', '-a', 'weread', '-s', 'weread-atlas', '-w'], capture_output=True, text=True).stdout.strip()

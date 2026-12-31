@@ -1,4 +1,4 @@
-# The live demo at https://bli18.github.io/weread-atlas/: made-up data, plain files
+# The live demo at https://bli18.github.io/weread-passport/: made-up data, plain files
 name: demo
 on:
   push:

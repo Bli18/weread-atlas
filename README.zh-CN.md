@@ -1,20 +1,20 @@
 <div align="center">
 
-# WeRead Atlas · 微信读书年度总结
+# WeRead Passport · 微信读书年度总结
 
 **把你的微信读书记录做成一份年度总结：作者地图、入境章、阅读日历，和你划过的线。**
 
 [English](README.md) · **简体中文**
 
-<a href="https://bli18.github.io/weread-atlas/"><img src="docs/buttons/demo-zh.svg" alt="打开在线示例"></a>
-<a href="https://weread-atlas.bli18.workers.dev"><img src="docs/buttons/mine-zh.svg" alt="填 Key 做我的"></a>
+<a href="https://bli18.github.io/weread-passport/"><img src="docs/buttons/demo-zh.svg" alt="打开在线示例"></a>
+<a href="https://weread-passport.bli18.workers.dev"><img src="docs/buttons/mine-zh.svg" alt="填 Key 做我的"></a>
 <a href="#在自己电脑上用"><img src="docs/buttons/local-zh.svg" alt="在自己电脑上用"></a>
 
 <sub>示例不用 Key，也不用装东西。示例和截图里的数据都是虚构的。</sub>
 
-[![重放一年：读完一本，点亮作者的国家](docs/screenshots/replay-zh.gif)](https://bli18.github.io/weread-atlas/#map)
+[![重放一年：读完一本，点亮作者的国家](docs/screenshots/replay-zh.gif)](https://bli18.github.io/weread-passport/#map)
 
-[![test](https://github.com/Bli18/weread-atlas/actions/workflows/test.yml/badge.svg)](https://github.com/Bli18/weread-atlas/actions/workflows/test.yml)
+[![test](https://github.com/Bli18/weread-passport/actions/workflows/test.yml/badge.svg)](https://github.com/Bli18/weread-passport/actions/workflows/test.yml)
 ![Python](https://img.shields.io/badge/python-3.9%2B%20%C2%B7%20%E4%B8%8D%E7%94%A8%E8%A3%85%E5%88%AB%E7%9A%84-5b6e65)
 ![语言](https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-%E4%B8%AD%E6%96%87%20%C2%B7%20English-5b6e65)
 [![许可](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF-MIT-5b6e65)](LICENSE)
@@ -25,18 +25,18 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#map"><img src="docs/screenshots/map-zh.webp" alt="作者地图"><br><b>作者地图</b></a><br><sub>读完一本，点亮作者的国家；点国家看书，也能重放一整年</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#pass"><img src="docs/screenshots/stamps-zh.webp" alt="印章"><br><b>印章</b></a><br><sub>一个国家一枚，日期是读完第一本的那天</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#fin"><img src="docs/screenshots/finished-zh.webp" alt="读完的书"><br><b>读完的书</b></a><br><sub>七种看法，点一下就换</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#map"><img src="docs/screenshots/map-zh.webp" alt="作者地图"><br><b>作者地图</b></a><br><sub>读完一本，点亮作者的国家；点国家看书，也能重放一整年</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#pass"><img src="docs/screenshots/stamps-zh.webp" alt="印章"><br><b>印章</b></a><br><sub>一个国家一枚，日期是读完第一本的那天</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#fin"><img src="docs/screenshots/finished-zh.webp" alt="读完的书"><br><b>读完的书</b></a><br><sub>七种看法，点一下就换</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#cal"><img src="docs/screenshots/calendar-zh.webp" alt="阅读日历"><br><b>阅读日历</b></a><br><sub>颜色越深读得越久，黑色是读完书的日子</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#span"><img src="docs/screenshots/timeline-zh.webp" alt="翻开到读完"><br><b>翻开到读完</b></a><br><sub>一本书一条线，一条竖线是读过的一天</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-atlas/#shelf"><img src="docs/screenshots/shelf-zh.webp" alt="书架"><br><b>书架</b></a><br><sub>搜索、筛选、排序</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#cal"><img src="docs/screenshots/calendar-zh.webp" alt="阅读日历"><br><b>阅读日历</b></a><br><sub>颜色越深读得越久，黑色是读完书的日子</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#span"><img src="docs/screenshots/timeline-zh.webp" alt="翻开到读完"><br><b>翻开到读完</b></a><br><sub>一本书一条线，一条竖线是读过的一天</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#shelf"><img src="docs/screenshots/shelf-zh.webp" alt="书架"><br><b>书架</b></a><br><sub>搜索、筛选、排序</sub></td>
 </tr>
 </table>
 
-页面里还有：[封面拼成的年份](https://bli18.github.io/weread-atlas/#open)、[反复读的作者](https://bli18.github.io/weread-atlas/#au)、[每月和历年的时长、字数](https://bli18.github.io/weread-atlas/#time)、自己挑的[划线和想法](https://bli18.github.io/weread-atlas/#pick)、[那年今日](https://bli18.github.io/weread-atlas/#day)和海报。中英文都有，六种颜色，深浅两色。
+页面里还有：[封面拼成的年份](https://bli18.github.io/weread-passport/#open)、[反复读的作者](https://bli18.github.io/weread-passport/#au)、[每月和历年的时长、字数](https://bli18.github.io/weread-passport/#time)、自己挑的[划线和想法](https://bli18.github.io/weread-passport/#pick)、[那年今日](https://bli18.github.io/weread-passport/#day)和海报。中英文都有，六种颜色，深浅两色。
 
 ## 存下来，发出去
 
@@ -53,8 +53,8 @@
 
 | | Key | 数据在哪里 | 适合 |
 |---|---|---|---|
-| **[在线示例](https://bli18.github.io/weread-atlas/)** | 不用 | 没有你的数据，读者是虚构的 | 先看看样子 |
-| **[网页版](https://weread-atlas.bli18.workers.dev)** | 用自己的 | 你的浏览器里 | 不想装东西 |
+| **[在线示例](https://bli18.github.io/weread-passport/)** | 不用 | 没有你的数据，读者是虚构的 | 先看看样子 |
+| **[网页版](https://weread-passport.bli18.workers.dev)** | 用自己的 | 你的浏览器里 | 不想装东西 |
 | **[自己电脑上](#在自己电脑上用)** | 用自己的 | 你电脑上的文件夹里 | 长期用，定期更新 |
 
 Key 在[微信读书的 Key 页面](https://weread.qq.com/r/weread-skills)领。它要遵守[《微信读书API使用许可及服务协议》](https://weread.qq.com/policy?type=api_agreement)：只能个人使用，不能商用，也不要把 Key 给别人。
@@ -64,8 +64,8 @@ Key 在[微信读书的 Key 页面](https://weread.qq.com/r/weread-skills)领。
 macOS、Windows、Linux 都行，要有 Python 3.9 或更新的版本，不用装别的。
 
 ```bash
-git clone https://github.com/Bli18/weread-atlas.git
-cd weread-atlas
+git clone https://github.com/Bli18/weread-passport.git
+cd weread-passport
 python3 weread.py
 ```
 

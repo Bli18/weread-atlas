@@ -1,6 +1,6 @@
 # Third-party notices
 
-WeRead Atlas is MIT licensed. These parts belong to others and keep their own licenses.
+WeRead Passport is MIT licensed. These parts belong to others and keep their own licenses.
 
 **In this repository**
 

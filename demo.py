@@ -295,15 +295,15 @@ def make(D):
         csv.writer(h).writerows([['author', 'country', 'province', 'books']] + [(x + ',,').split(',')[:3] + [''] for x in PLACED.split('\n')])
 
 
-HOME = 'https://github.com/Bli18/weread-atlas'
-PAGES = 'https://bli18.github.io/weread-atlas/'
-HOSTED = 'https://weread-atlas.bli18.workers.dev/'
+HOME = 'https://github.com/Bli18/weread-passport'
+PAGES = 'https://bli18.github.io/weread-passport/'
+HOSTED = 'https://weread-passport.bli18.workers.dev/'
 # Both languages are in the file; the page sets lang on <html>, and that shows one of them
 NOTE = f'''<style>.demo{{margin:0;padding:9px 16px;font-size:15px;line-height:1.6;text-align:center;background:var(--ink);color:var(--paper)}}
 .demo a{{color:inherit;margin-left:14px;white-space:nowrap}}html:lang(zh) .demo [lang=en],html:lang(en) .demo [lang=zh]{{display:none}}</style>
 <p class="demo"><span lang="zh">这是示例，数据是虚构的。<a href="{HOSTED}">填 Key 做我的</a><a href="{HOME}/blob/main/README.zh-CN.md">GitHub</a></span><span lang="en">A sample with made-up data. <a href="{HOSTED}">Make mine</a><a href="{HOME}">GitHub</a></span></p>
 '''
-CARD = f'''<meta property="og:title" content="WeRead Atlas · 微信读书年度总结">
+CARD = f'''<meta property="og:title" content="WeRead Passport · 微信读书年度总结">
 <meta property="og:description" content="把微信读书记录做成一份年度总结。A year in review for WeChat Reading.">
 <meta property="og:url" content="{PAGES}"><meta property="og:image" content="{PAGES}social.png"><meta name="twitter:card" content="summary_large_image">
 '''

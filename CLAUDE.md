@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-WeRead Atlas turns a WeChat Reading (微信读书) history into a bilingual year-in-review page. It runs in two ways from the same `site/` folder: on the reader's own computer through `weread.py`, and as a website through a Cloudflare Worker where visitors paste their own key.
+WeRead Passport turns a WeChat Reading (微信读书) history into a bilingual year-in-review page. It runs in two ways from the same `site/` folder: on the reader's own computer through `weread.py`, and as a website through a Cloudflare Worker where visitors paste their own key.
 
 ## Commands
 
@@ -43,7 +43,7 @@ npx wrangler deploy                 # put it online
 | Settings kept in | `data/settings.json`, given to the page as `window.SET` | `localStorage` key `wr-set` |
 | Recognised by | `window.SET` | `window.API` |
 
-`test_weread.py` fails if the two builds give different output. Nothing compares the two fetch orders, so change `plan()` in both. A third case, the same files on a static host, has neither `window.SET` nor `window.API`: no key panel, no Wikidata lookup. That is the live demo at https://bli18.github.io/weread-atlas/: `site()` in `demo.py` packs it, and `pages.yml` publishes it on every push to `main`. `#map`, `#fin` and the other section ids open that section, `#shelf` the shelf; both READMEs link to them.
+`test_weread.py` fails if the two builds give different output. Nothing compares the two fetch orders, so change `plan()` in both. A third case, the same files on a static host, has neither `window.SET` nor `window.API`: no key panel, no Wikidata lookup. That is the live demo at https://bli18.github.io/weread-passport/: `site()` in `demo.py` packs it, and `pages.yml` publishes it on every push to `main`. `#map`, `#fin` and the other section ids open that section, `#shelf` the shelf; both READMEs link to them.
 
 `index.html` is shared. `weread.py` inserts `window.SET` and `setup.js` while serving; `page()` in `web/worker.js` replaces the data and app scripts with `build.js` and `web.js`. Both do it by matching the script tags as text, so check both when you change those tags.
 

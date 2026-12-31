@@ -1,5 +1,5 @@
 # The hosted version on Cloudflare Workers. Try it: npx wrangler dev. Put it online: npx wrangler deploy
-name = "weread-atlas"
+name = "weread-passport"
 main = "web/worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true

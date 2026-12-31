@@ -4,7 +4,7 @@
   const LIMIT = 60, // at most 60 requests per run, 5 s apart; WeRead starts refusing after about 100 in a row
     GAP = 5;
   const opened = new Promise((ok, no) => {
-    const q = indexedDB.open('weread-atlas', 1);
+    const q = indexedDB.open('weread-passport', 1);
     q.onupgradeneeded = () => q.result.createObjectStore('kv');
     q.onsuccess = () => ok(q.result);
     q.onerror = () => no(q.error);
@@ -222,7 +222,7 @@
       };
       // one update at a time, also across tabs
       const free = await new Promise((ok) =>
-        navigator.locks ? navigator.locks.request('weread-atlas', { ifAvailable: true }, (l) => (ok(!!l), l && go())) : (ok(true), go()),
+        navigator.locks ? navigator.locks.request('weread-passport', { ifAvailable: true }, (l) => (ok(!!l), l && go())) : (ok(true), go()),
       );
       return free ? { ok: true } : { ok: false, error: ['错：正在更新', {}] };
     },
@@ -231,7 +231,7 @@
     set: (o) => (store.set('wr-set', { ...store.get('wr-set', {}), ...o }), { ok: true }),
     clear: async () => {
       (await opened).close();
-      await new Promise((r) => (indexedDB.deleteDatabase('weread-atlas').onsuccess = r));
+      await new Promise((r) => (indexedDB.deleteDatabase('weread-passport').onsuccess = r));
       localStorage.clear();
       sessionStorage.clear();
     },
