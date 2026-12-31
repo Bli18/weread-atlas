@@ -282,7 +282,7 @@ if (window.WR && Object.keys(WR).length) {
   const cols = (a) => {
     const x = Math.max(...a.map((r) => r.v), 1),
       o = a.map((r) => r.v).sort((p, q) => p - q);
-    return `<div class="cols">${a.map((r, i) => `<div tabindex="0" ${tip(r.t ?? of('几小时', r.v), r.l)}><em>${r.s ?? (r.v >= 1 ? Math.round(r.v) : '')}</em><b style="--n:${i};height:${(r.v / x) * 88}%;background:var(--g${Math.floor((o.indexOf(r.v) * 3) / o.length)})"></b></div>`).join('')}</div><div class="ax">${a.map((r) => `<span>${r.x}<small>${!r.f ? '' : en() && a.length > 6 ? r.f : of('几本', r.f)}</small></span>`).join('')}</div>`;
+    return `<div class="cols">${a.map((r, i) => `<div style="--n:${i}" tabindex="0" ${tip(r.t ?? of('几小时', r.v), r.l)}><em>${r.s ?? (r.v >= 1 ? Math.round(r.v) : '')}</em><b style="height:${(r.v / x) * 88}%;background:var(--g${Math.floor((o.indexOf(r.v) * 3) / o.length)})"></b></div>`).join('')}</div><div class="ax">${a.map((r, i) => `<span style="--n:${i}">${r.x}<small>${!r.f ? '' : en() && a.length > 6 ? r.f : of('几本', r.f)}</small></span>`).join('')}</div>`;
   };
   const sec = (id, cls, h, sub, body) =>
     `<section id="${id}" class="${cls}"><div class="in"><h2>${h}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</div></section>`;
@@ -336,22 +336,44 @@ if (window.WR && Object.keys(WR).length) {
             .map((v) => {
               if (v === '0') return '<s></s>';
               const b = s[i++];
-              return b ? `<i data-b="${b.i}" style="--t:${640 + (i - 1) * 27}ms">${cv(b)}</i>` : '<i class="e"></i>';
+              return b ? `<i data-b="${b.i}">${cv(b)}</i>` : '<i class="e"></i>';
             })
             .join('')}</div>`,
       )
       .join('');
   };
-  // Blank covers first, which then turn over in the order the books were finished
-  let turned;
+  // Blank covers turn over in the order the books were finished: slowly, then fast, then slowly again. The title counts along,
+  // and once all of them are there the year breathes once
+  let turning,
+    title = () => {}; // the title with the count at the share u, set for every year
+  const beat = (u) => (u < 0.5 ? (2 * u) ** 0.4 / 2 : 1 - (2 - 2 * u) ** 0.4 / 2);
+  const turned = () => {
+    clearInterval(turning);
+    $('yy').classList.remove('turn');
+    title();
+  };
+  // Returns how long it takes
   const turn = () => {
-    if (calm) return;
-    const y = $('yy');
+    const y = $('yy'),
+      l = all('i[data-b]', y);
+    if (calm || !l.length) return 0;
+    const ms = Math.min(2700, 500 + l.length * 110),
+      at = l.map((_, k) => 560 + beat(k / Math.max(1, l.length - 1)) * ms),
+      end = at.at(-1) + 1500,
+      t0 = performance.now(),
+      say = () => {
+        const t = performance.now() - t0;
+        t > end ? turned() : title(at.filter((x) => x + 260 <= t).length / l.length);
+      };
+    l.forEach((e, k) => e.style.setProperty('--t', at[k] + 'ms'));
+    y.style.setProperty('--bt', at.at(-1) + 150 + 'ms');
     y.classList.remove('turn');
     void y.offsetWidth;
     y.classList.add('turn');
-    clearTimeout(turned);
-    turned = setTimeout(() => y.classList.remove('turn'), 1340 + all('i[data-b]', y).length * 27);
+    clearInterval(turning);
+    turning = setInterval(say, 40);
+    say();
+    return end;
   };
   // The line under the year says which book the pointer is on
   {
@@ -389,10 +411,8 @@ if (window.WR && Object.keys(WR).length) {
     FA = null;
     all('.gone, .wait').forEach((e) => e.classList.remove('gone', 'wait'));
     if (calm || $('open').hidden || $('p-year').hidden || root.matches('.still')) return;
-    // done when the map is at the top. In a low window a little later, when the timeline is in sight. Where that is far below, as on a phone, covers would hang over the map
-    const top = $('map').getBoundingClientRect().top + scrollY - 111,
-      line = $('dots').getBoundingClientRect().bottom + scrollY - innerHeight + 40;
-    if (line > top + innerHeight * 0.4) return;
+    // done when the timeline is a third of the window above its lower edge, so the way there and the landing are both in sight
+    const line = $('dots').getBoundingClientRect().bottom + scrollY - innerHeight * 0.66;
     const at = (e) => {
         const r = e.getBoundingClientRect();
         return [r.left + scrollX, r.top + scrollY, r.width];
@@ -410,7 +430,7 @@ if (window.WR && Object.keys(WR).length) {
         return { from, to, c, a, z: at(to), k, st: -1 };
       })
       .filter(Boolean);
-    FA = { l, n: l.length, end: Math.max(top, line) };
+    FA = { l, n: l.length, end: Math.max(line, innerHeight * 0.3) };
     step();
   };
   const soon = () => {
@@ -422,6 +442,7 @@ if (window.WR && Object.keys(WR).length) {
     const P = clamp((scrollY - 24) / (FA.end - 24));
     if (P === FA.at) return;
     FA.at = P;
+    $('state').classList.toggle('wait', P < 1); // it sums up what is still landing
     FA.l.forEach((o) => {
       const p = clamp(P * 1.6 - 0.6 * (o.k / FA.n)),
         e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2,
@@ -778,7 +799,7 @@ if (window.WR && Object.keys(WR).length) {
   const enter = (s) => {
     s.classList.add('seen');
     if (calm || root.matches('.still')) return;
-    new Set(s.id === 'cal' ? [] : all('[style*="--n:"]', s).map((e) => e.closest('.cols') || e)).forEach((e) => {
+    new Set(s.id === 'cal' ? [] : all('[style*="--n:"]', s).map((e) => e.closest('.cols, .ax') || e)).forEach((e) => {
       if (e.getBoundingClientRect().top < innerHeight * 0.9) return;
       e.classList.add('later');
       late.observe(e);
@@ -786,7 +807,8 @@ if (window.WR && Object.keys(WR).length) {
     s.classList.add('go');
     all('[data-to]', s).forEach(count);
   };
-  // It starts once half of what moves is above the lower third of the window, or as much as a low window can show there. Left before the end, it starts again next time
+  // It starts when the top of what moves gets to the middle of the window: half of it is above the lower quarter, or a sixth of the window, or as much
+  // as a low window can show there. Left before the end, it starts again next time
   const mover = (s) => s.querySelector('.big, .cal, .cols, .stamps, .heap, .pick, .sp, .aus') || s,
     left = (s) =>
       Math.max(
@@ -802,15 +824,15 @@ if (window.WR && Object.keys(WR).length) {
         const s = x.target.closest('section');
         if (!s) return eye.unobserve(x.target); // drawn again in the meantime
         if (!s.matches('.seen')) {
-          const room = innerHeight * 0.65 - 61 - (x.boundingClientRect.top - s.getBoundingClientRect().top); // with the heading at the top
-          const need = Math.max(1, Math.min(innerHeight * 0.35, room * 0.9));
+          const room = innerHeight * 0.75 - 61 - (x.boundingClientRect.top - s.getBoundingClientRect().top); // with the heading at the top
+          const need = Math.max(1, Math.min(innerHeight * 0.18, room * 0.9));
           return !run && (x.intersectionRatio >= 0.5 || x.intersectionRect.height >= need) && enter(s);
         }
         if (x.isIntersecting) return;
         if (s.matches('.go') && left(s) > 150) s.classList.remove('seen', 'go');
         else eye.unobserve(x.target);
       }),
-    { threshold: Array.from({ length: 31 }, (_, i) => i / 50), rootMargin: '0px 0px -35% 0px' },
+    { threshold: Array.from({ length: 31 }, (_, i) => i / 50), rootMargin: '0px 0px -25% 0px' },
   );
   const watch = () =>
     all('#body section:not(.seen)').forEach((s) => {
@@ -865,7 +887,14 @@ if (window.WR && Object.keys(WR).length) {
       fall = 760,
       each = Math.min(46, 1900 / l.length),
       end = innerWidth < 768 ? 1200 : up + 160 + l.length * each + fall;
-    all('.bin b, .bin small', w).forEach((e) => e.animate([{ color: 'transparent' }, {}], 600));
+    all('.bin b', w).forEach((e) => e.animate([{ color: 'transparent' }, {}], 600));
+    all('.bin', w).forEach((e, i, a) =>
+      e.querySelector('small').animate([{ opacity: 0 }, {}], {
+        duration: 400,
+        delay: innerWidth < 768 ? (i * 700) / a.length + 450 : up + 160 + l.indexOf(all('[data-b]', e).at(-1)) * each + fall * 0.85,
+        fill: 'backwards',
+      }),
+    );
     if (innerWidth < 768)
       all('.bin p', w).forEach((e, i, a) =>
         e.animate([{ opacity: 0, translate: '0 16px' }, {}], {
@@ -983,7 +1012,7 @@ if (window.WR && Object.keys(WR).length) {
       lab = (o) => txt(o ? '收起省份' : '展开省份', { 省份数: Q.length });
     const cell = (g, i) =>
       g === cn && Q.length
-        ? `<div class="cn">${btn('g')(g, i)}<button id="unf" aria-expanded="${op}" aria-controls="fold">${E(lab(op))}</button></div><div class="fold" id="fold"${op ? '' : ' hidden'}><div class="stamps pv">${Q.map(btn('p')).join('')}</div>${un ? `<p>${X('省份没标', { 本数: un })}</p>` : ''}</div>`
+        ? `<div class="cn">${btn('g')(g, i)}<button id="unf" style="--n:${i}" aria-expanded="${op}" aria-controls="fold">${E(lab(op))}</button></div><div class="fold" id="fold"${op ? '' : ' hidden'}><div class="stamps pv">${Q.map(btn('p')).join('')}</div>${un ? `<p>${X('省份没标', { 本数: un })}</p>` : ''}</div>`
         : btn('g')(g, i);
     return sec(
       'pass',
@@ -1349,12 +1378,14 @@ if (window.WR && Object.keys(WR).length) {
       one = L.filter((a) => a.b.length === 1).map((a) => a.n),
       old = A.reduce((n, a) => n + a.b.filter((b) => !many && b[1] !== y).length, 0),
       now = A.reduce((n, a) => n + a.b.length, 0) - old,
-      step = Math.min(38, 1200 / old || 0);
+      step = Math.min(38, 1200 / old || 0),
+      down = Math.min(85, 2600 / now || 0),
+      from = old * step + 250;
     let i = 0,
       j = 0;
     if (!L.length) return '';
     const rest = one.length
-      ? `<p class="sub wide">${one.length > 40 ? X('作者其余多年', { 人数: one.length }) : X('作者其余', { 人数: one.length, 名字: listed(one) })}</p>`
+      ? `<p class="sub wide" style="--w:${A.length ? from + now * down + 600 : 0}ms">${one.length > 40 ? X('作者其余多年', { 人数: one.length }) : X('作者其余', { 人数: one.length, 名字: listed(one) })}</p>`
       : '';
     return sec(
       'au',
@@ -1363,7 +1394,7 @@ if (window.WR && Object.keys(WR).length) {
       old ? X('作者说明') : '',
       // first the earlier years stand there, then those of this year come down
       (A.length
-        ? `<div class="aus" style="--a:${step}ms;--b:${old * step + 250}ms;--c:${Math.min(85, 2600 / now)}ms">${A.map(
+        ? `<div class="aus" style="--a:${step}ms;--b:${from}ms;--c:${down}ms">${A.map(
             (a) =>
               `<div class="ar"><p>${a.b
                 .map(([b, k]) => {
@@ -1372,7 +1403,7 @@ if (window.WR && Object.keys(WR).length) {
                 })
                 .join(
                   '',
-                )}</p><h3 style="--n:${i}">${E(a.n).replaceAll('·', '\u2060·<wbr>')}<small>${of('几本', a.b.length)}</small></h3></div>`,
+                )}</p><h3 style="--n:${i}">${E(a.n).replaceAll('·', '\u2060·<wbr>')}<small style="--n:${j}">${of('几本', a.b.length)}</small></h3></div>`,
           ).join('')}<i></i></div>`
         : '') + rest,
     );
@@ -1640,7 +1671,12 @@ if (window.WR && Object.keys(WR).length) {
     if (op) {
       $('yy').innerHTML = digits(y, fin);
       $('yy').setAttribute('aria-label', y);
-      $('h1').textContent = y === nx ? '' : txt('开场', { 年: y, 本数: n });
+      title = (u = 1) => {
+        const k = Math.round(n * u),
+          t = y === nx ? '' : E(txt('开场', { 年: y, 本数: k }));
+        $('h1').innerHTML = u < 1 ? t.replace(RegExp(`\\b${k}\\b`), `<span style="min-width:${String(n).length}ch">${k}</span>`) : t;
+      };
+      title();
       if (opened !== y) turn();
     }
     opened = y;
@@ -1765,6 +1801,12 @@ if (window.WR && Object.keys(WR).length) {
     scrollTo(0, y);
     root.classList.remove('jump');
   };
+  // A replay is started above the map it plays on: bring that into sight, but keep the timeline
+  $('play').addEventListener('click', () => {
+    const at = (i) => $(i).getBoundingClientRect(),
+      d = Math.min(at('dots').top - 90, at('world').bottom - innerHeight + 10);
+    if (d > 0) scrollBy({ top: d, behavior: calm ? 'auto' : 'smooth' });
+  });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-at]'),
       x = $('ix');
@@ -1842,13 +1884,13 @@ if (window.WR && Object.keys(WR).length) {
         a = id === 'fin' && z.bottom - $('what').getBoundingClientRect().top <= room ? $('what').getBoundingClientRect().top : z.top,
         T = a + scrollY - 61,
         H = z.bottom - a;
-      if (id === 'open') turn();
+      const show = id === 'open' ? turn() : 0;
       let ok = await glide(
         id === 'open' ? 0 : H <= room ? T - (room - H) / 2 : goOn && id === from ? Math.max(T, Math.min(scrollY, T + H - room)) : T,
         ...(id === from ? [1200, 700] : []), // where the reader asked to go: quickly
       );
       if (ok && s.closest('#body') && !s.matches('.seen')) enter(s);
-      ok &&= await tick(id === 'open' ? 3400 : Math.min(6500, left(s)) + 2000);
+      ok &&= await tick(id === 'open' ? Math.max(3400, show + 400) : Math.min(6500, left(s)) + 2000);
       // the finished books show two more of their views, then the reader's own again
       if (ok && id === 'fin' && !calm) {
         const k = all('[data-v]', s).map((b) => b.dataset.v),
@@ -2415,7 +2457,8 @@ if (window.WR && Object.keys(WR).length) {
         },
       });
     Atlas.stop();
-    all('.go, .turn').forEach((e) => e.classList.remove('go', 'turn')); // or everything would move again when .still goes, and covers still turning would come out blank
+    all('.go').forEach((e) => e.classList.remove('go')); // or everything would move again when .still goes
+    turned(); // covers still turning would come out blank
     root.classList.add('still'); // .still turns transitions off, or the map is caught halfway through changing colour
     try {
       if (cut) {
@@ -2458,8 +2501,9 @@ if (window.WR && Object.keys(WR).length) {
   let shot = null,
     xids = null,
     job = 0;
-  const names = () =>
-    [...$('p-year').querySelectorAll('section[id]:not(.only)')]
+  const names = () => {
+    turned(); // the title may still be counting
+    return [...$('p-year').querySelectorAll('section[id]:not(.only)')]
       .filter((e) => !e.hidden && e.querySelector('h1,h2'))
       .map((e) => [
         e.id,
@@ -2469,6 +2513,7 @@ if (window.WR && Object.keys(WR).length) {
           .slice(0, 2)
           .join(en() ? ', ' : '、'),
       ]);
+  };
   // The export window: a page each for pictures, the poster, the friends' page and the complete page, as far as there is one
   const openOut = (k) => {
     const sh = !$('p-shelf').hidden,

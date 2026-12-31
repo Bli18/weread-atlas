@@ -470,10 +470,22 @@ nav a[aria-current] {
   position: absolute;
   inset: 0;
   border-left: 3px solid color-mix(in srgb, var(--g1) 80%, var(--pale));
-  animation: turnA 0.22s calc(var(--t)) cubic-bezier(0.5, 0, 0.9, 0.5) both;
+  animation: turnA 0.26s var(--t) cubic-bezier(0.5, 0, 0.9, 0.5) both;
 }
 .turn i[data-b] .cv {
-  animation: turnB 0.36s calc(var(--t) + 0.22s) var(--out) both;
+  animation: turnB 0.46s calc(var(--t) + 0.26s) var(--out) both;
+}
+.turn {
+  animation: breathe 1.3s var(--bt) ease-in-out both;
+}
+.open h1 span {
+  display: inline-block;
+  text-align: center;
+}
+@keyframes breathe {
+  45% {
+    scale: 1.022;
+  }
 }
 @keyframes turnA {
   to {
@@ -797,7 +809,7 @@ figcaption {
 
 /* Timeline: one small cover per book, lit on the day it was finished */
 .tl {
-  margin-top: 16px;
+  margin: 4px 0 20px;
 }
 .dots {
   position: relative;
@@ -860,7 +872,7 @@ figcaption {
   flex-wrap: wrap;
   gap: 10px 28px;
   align-items: center;
-  margin-top: 16px;
+  margin: -14px 0 20px;
 }
 .play {
   background: var(--ink);
@@ -873,6 +885,12 @@ figcaption {
   flex: 1 1 300px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+#state {
+  transition: opacity 0.5s;
+}
+#state.wait {
+  opacity: 0;
 }
 .state small {
   font-size: 14px;
@@ -3487,12 +3505,12 @@ footer {
   .charts {
     grid-template-columns: minmax(0, 1fr) 352px;
   }
-  /* lower in a low window: the timeline has to be in sight when the map is at the top, or no cover could fly there */
+  /* lower in a low window: a replay moves on the timeline and on the map, so both have to be in sight */
   .chart.w svg {
-    height: clamp(300px, 100svh - 215px, 447px);
+    height: clamp(340px, 100svh - 300px, 447px);
   }
   .chart.c svg {
-    height: clamp(109px, 100svh - 406px, 256px);
+    height: clamp(149px, 100svh - 491px, 256px);
   }
   .now {
     height: 150px;
@@ -4030,12 +4048,15 @@ footer {
   }
 }
 
-/* The first time a section is seen. Until then (:not(.seen)) what will move is not there yet; .go runs the motion */
-.anim #pass:not(.seen) :is(.stamps:not(.pv) > button, .cn > [data-st]),
-.anim #cal:not(.seen) .cal i,
-.anim #when:not(.seen) .big b,
-.anim #span:not(.seen) .tk :is(u, i),
-.anim #au:not(.seen) .ar :is(button, h3) {
+/* The first time a section is seen. Until then (:not(.seen)) what will move is not there yet; .go runs the motion.
+   Always the picture first, then the numbers that belong to it */
+.anim #pass:not(.seen) :is(.stamps:not(.pv) > button, .cn > button, .fold),
+.anim #cal:not(.seen) :is(.cal i, .sub),
+.anim #when:not(.seen) .big :is(b, b + p),
+.anim #time:not(.seen) :is(.cols em, .ax span),
+.anim #span:not(.seen) :is(.tk u, .tk i, .nm small),
+.anim #road:not(.seen) .far button > b,
+.anim #au:not(.seen) :is(.ar button, .ar h3, .wide) {
   opacity: 0;
 }
 .anim #time:not(.seen) .cols b {
@@ -4048,11 +4069,20 @@ footer {
 .go :is(.stamps:not(.pv) > button, .cn > [data-st]) {
   animation: press 0.42s calc(var(--n) * 130ms) both;
 }
+.go :is(#unf, .fold) {
+  animation: fade 0.4s calc(var(--n, 1) * 130ms + 0.4s) backwards;
+}
 .go .ar :is(.was, h3) {
   animation: come 0.5s ease-out calc(var(--n) * var(--a)) backwards;
 }
 .go .ar button:not(.was) {
   animation: land 0.72s cubic-bezier(0.4, 0, 0.3, 1) calc(var(--b) + var(--n) * var(--c)) backwards;
+}
+.go .wide {
+  animation: fade 0.5s var(--w) backwards;
+}
+.go .ar small {
+  animation: fade 0.4s calc(var(--b) + var(--n) * var(--c) + 0.5s) backwards;
 }
 @keyframes land {
   from {
@@ -4071,6 +4101,19 @@ footer {
 .go .cal i {
   animation: cell 0.425s calc(var(--n) * 3.25ms) var(--out) backwards;
 }
+#cal.go .sub {
+  animation: fade 0.6s 1.6s backwards;
+}
+.go .big b + p {
+  animation: fade 0.5s 1s backwards;
+}
+.go .ax span {
+  animation: fade 0.4s calc(var(--n) * 49.4ms) backwards;
+}
+.go .cols em,
+.go .ax small {
+  animation: fade 0.4s calc(var(--n) * 49.4ms + 0.62s) backwards;
+}
 .go .cols b {
   transform-origin: 50% 100%;
   animation: tall 0.78s calc(var(--n) * 49.4ms) var(--out) both;
@@ -4081,6 +4124,12 @@ footer {
 }
 .go .tk i {
   animation: fade 0.3s calc(var(--n) * 60ms + 0.55s) both;
+}
+.go .sr .nm small {
+  animation: fade 0.4s calc(var(--n) * 60ms + 0.9s) backwards;
+}
+.go .far button > b {
+  animation: fade 0.4s calc(var(--n) * 60ms + 0.55s) backwards;
 }
 .go .up {
   animation: rise 0.7s calc(var(--n) * 60ms) var(--out) both;
