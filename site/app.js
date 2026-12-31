@@ -1366,7 +1366,9 @@ if (window.WR && Object.keys(WR).length) {
                   const was = !many && k !== y;
                   return `<button data-b="${b.i}"${was ? ' class="was"' : ''} style="--n:${was ? i++ : j++}" aria-label="${E(b.t)}, ${k}" ${tip(b.t, k)}>${cv(b)}</button>`;
                 })
-                .join('')}</p><h3 style="--n:${i}">${E(a.n).replaceAll('·', '·<wbr>')}<small>${of('几本', a.b.length)}</small></h3></div>`,
+                .join(
+                  '',
+                )}</p><h3 style="--n:${i}">${E(a.n).replaceAll('·', '\u2060·<wbr>')}<small>${of('几本', a.b.length)}</small></h3></div>`,
           ).join('')}<i></i></div>`
         : '') + rest,
     );
