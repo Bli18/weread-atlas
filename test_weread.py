@@ -258,6 +258,12 @@ w.friend = lambda html: kept.append(html) or 'here'
 assert hit('/api/friend', b'x')[0] == 403 and hit('/api/friend', b'x', Origin='https://evil.example')[0] == 403 and not kept
 assert json.loads(hit('/api/friend', b'<html>', Origin=U)[1]) == {'at': 'here'} and kept == [b'<html>']
 w.friend = None
+assert hit('/api/share', b'x', Origin=U)[0] == 404 and json.loads(hit('/api/status')[1])['link'] is None, 'without a program that can do it nothing goes online'
+kept.clear(); w.share, w.link = lambda html: kept.append(html) or ({'url': 'https://x/'} if html else {}), lambda: {'url': 'https://x/'}
+assert hit('/api/share', b'x')[0] == 403 and hit('/api/share', b'x', Origin='https://evil.example')[0] == 403 and not kept, 'only the page itself may put something online'
+assert json.loads(hit('/api/share', b'<html>', Origin=U)[1]) == {'url': 'https://x/'} == json.loads(hit('/api/status')[1])['link'] and json.loads(hit('/api/share', b'', Origin=U)[1]) == {} and kept == [b'<html>', b'']
+w.share, w.link = lambda html: 1 / 0, lambda: {}
+assert hit('/api/share', b'<html>', Origin=U)[0] == 502; w.share = None
 # Words: only a computer with the marker file can edit them, only from its own page, and bad braces are refused
 J = lambda k, v, lang='zh': json.dumps({'lang': lang, 'rows': {k: v}}).encode()
 w.COPY = T / 'copy'

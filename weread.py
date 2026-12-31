@@ -653,6 +653,8 @@ def log(e):
 # A program that imports this file can put its own functions here. before() and after() run around each round;
 # after() returns the names of what it could not update, places() the other copies: [{zh, en, at, by: {zh, en}}]
 friend = None      # friend(html) keeps a page made for friends and returns where; without it the browser downloads the page
+share = None       # share(html) puts that page online and returns {'url', 'at'}, share(b'') takes it down and returns {}
+link = lambda: {}  # where it is online now
 before = after = places = lambda: []
 
 
@@ -799,7 +801,7 @@ class Web(BaseHTTPRequestHandler):
             return self.reply(403)
         p = urllib.request.unquote(self.path.split('?')[0]).lstrip('/') or 'index.html'
         if p == 'api/status':
-            return self.reply(200, json.dumps({**STATE, 'edit': EDITOR.exists(), 'auto': AUTO and {**auto_set(), 'next': due()}}, ensure_ascii=False).encode())
+            return self.reply(200, json.dumps({**STATE, 'edit': EDITOR.exists(), 'auto': AUTO and {**auto_set(), 'next': due()}, 'link': link() if share else None}, ensure_ascii=False).encode())
         if p == 'api/log':
             f = D / 'data.js'
             here = [{'zh': '本机网页', 'en': 'This page', 'at': int(f.stat().st_mtime * 1000)}] if f.exists() else []
@@ -824,13 +826,18 @@ class Web(BaseHTTPRequestHandler):
         self.reply(200, b, ctype + ('; charset=utf-8' if ctype.startswith('text') else ''))
 
     def do_POST(self):
-        if not self.ours() or not self.headers.get('Origin') or self.path not in ('/api/start', '/api/text', '/api/set', '/api/auto', '/api/clear', '/api/friend'):
+        if not self.ours() or not self.headers.get('Origin') or self.path not in ('/api/start', '/api/text', '/api/set', '/api/auto', '/api/clear', '/api/friend', '/api/share'):
             return self.reply(403)
-        if self.path == '/api/friend':
-            n = int(self.headers.get('Content-Length') or 0)
-            if not friend or n > 100_000_000:
+        if self.path in ('/api/friend', '/api/share'):
+            n, to = int(self.headers.get('Content-Length') or 0), friend if self.path == '/api/friend' else share
+            if not to or n > 100_000_000:
                 return self.reply(404)
-            return self.reply(200, json.dumps({'at': friend(self.rfile.read(n))}, ensure_ascii=False).encode())
+            try:
+                r = to(self.rfile.read(n))
+            except Exception as e:
+                print(type(e).__name__, e)
+                return self.reply(502)
+            return self.reply(200, json.dumps(r if isinstance(r, dict) else {'at': r}, ensure_ascii=False).encode())
         if self.path == '/api/set':
             return self.save_set()
         if self.path == '/api/text':

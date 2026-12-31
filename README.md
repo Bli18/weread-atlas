@@ -37,7 +37,7 @@
 </table>
 
 Also on the page: the year [spelled out in covers](https://bli18.github.io/weread-passport/#open), [authors](https://bli18.github.io/weread-passport/#au) you came back to, hours and characters [by month and year](https://bli18.github.io/weread-passport/#time),
-[highlights and thoughts](https://bli18.github.io/weread-passport/#pick) you pick yourself, [on this day](https://bli18.github.io/weread-passport/#day) in earlier years. **Present**, at the top of the page, shows it all full screen, one section at a time. English and Chinese, six colors, light and dark.
+[highlights and thoughts](https://bli18.github.io/weread-passport/#pick) you pick yourself, [on this day](https://bli18.github.io/weread-passport/#day) in earlier years. **Play**, at the top of the page, goes through it at a calm pace, one section after another. English and Chinese, six colors, light and dark.
 
 ## Take it with you
 

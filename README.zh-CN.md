@@ -36,7 +36,7 @@
 </tr>
 </table>
 
-页面里还有：[封面拼成的年份](https://bli18.github.io/weread-passport/#open)、[反复读的作者](https://bli18.github.io/weread-passport/#au)、[每月和历年的时长、字数](https://bli18.github.io/weread-passport/#time)、自己挑的[划线和想法](https://bli18.github.io/weread-passport/#pick)、[那年今日](https://bli18.github.io/weread-passport/#day)。点最上面一行的“放映”，全屏一节一节地看。中英文都有，六种颜色，深浅两色。
+页面里还有：[封面拼成的年份](https://bli18.github.io/weread-passport/#open)、[反复读的作者](https://bli18.github.io/weread-passport/#au)、[每月和历年的时长、字数](https://bli18.github.io/weread-passport/#time)、自己挑的[划线和想法](https://bli18.github.io/weread-passport/#pick)、[那年今日](https://bli18.github.io/weread-passport/#day)。点最上面一行的“放映”，页面会自己慢慢往下走，一节一节地放。中英文都有，六种颜色，深浅两色。
 
 ## 存下来，发出去
 

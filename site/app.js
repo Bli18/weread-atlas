@@ -388,7 +388,7 @@ if (window.WR && Object.keys(WR).length) {
     box.innerHTML = '';
     FA = null;
     all('.gone, .wait').forEach((e) => e.classList.remove('gone', 'wait'));
-    if (calm || $('open').hidden || $('p-year').hidden || root.matches('.still, .show')) return;
+    if (calm || $('open').hidden || $('p-year').hidden || root.matches('.still')) return;
     // done when the map is at the top. Where the timeline is still out of sight then, as on a phone, covers would hang over the map
     const top = $('map').getBoundingClientRect().top + scrollY - 111,
       line = $('dots').getBoundingClientRect().bottom + scrollY - innerHeight + 40;
@@ -420,6 +420,8 @@ if (window.WR && Object.keys(WR).length) {
   const step = () => {
     if (!FA) return;
     const P = clamp((scrollY - 24) / (FA.end - 24));
+    if (P === FA.at) return;
+    FA.at = P;
     FA.l.forEach((o) => {
       const p = clamp(P * 1.6 - 0.6 * (o.k / FA.n)),
         e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2,
@@ -745,7 +747,7 @@ if (window.WR && Object.keys(WR).length) {
   };
   document.addEventListener('pointerover', (e) => dayCard(e.target.closest?.('.cal i')));
   addEventListener('scroll', () => $('dayc').classList.remove('on'), { passive: true });
-  // The first time a section comes into sight its parts arrive one after another. `seen` ends the wait, `go` runs the motion;
+  // The first time a section is looked at its parts arrive one after another. `seen` ends the wait, `go` runs the motion;
   // a section drawn again for the same year has had its turn
   const count = (e) => {
     const b = e.firstChild,
@@ -760,28 +762,67 @@ if (window.WR && Object.keys(WR).length) {
       };
     requestAnimationFrame(f);
   };
+  // Rows still below the window wait for their own turn
+  const late = new IntersectionObserver(
+    (l) =>
+      l
+        .filter((x) => x.isIntersecting)
+        .forEach((x, i) => {
+          late.unobserve(x.target);
+          x.target.style.setProperty('--n', i);
+          x.target.style.setProperty('--b', '0ms');
+          x.target.classList.remove('later');
+        }),
+    { rootMargin: '0px 0px -15% 0px' },
+  );
   const enter = (s) => {
     s.classList.add('seen');
     if (calm || root.matches('.still')) return;
+    new Set(s.id === 'cal' ? [] : all('[style*="--n:"]', s).map((e) => e.closest('.cols') || e)).forEach((e) => {
+      if (e.getBoundingClientRect().top < innerHeight * 0.9) return;
+      e.classList.add('later');
+      late.observe(e);
+    });
     s.classList.add('go');
     all('[data-to]', s).forEach(count);
   };
+  // It starts once half of what moves is above the lower third of the window. Left before the end, it starts again next time
+  const mover = (s) => s.querySelector('.big, .cal, .cols, .stamps, .heap, .pick, .sp, .aus') || s,
+    left = (s) =>
+      Math.max(
+        0,
+        ...s
+          .getAnimations({ subtree: true })
+          .filter((a) => a.playState === 'running')
+          .map((a) => a.effect.getComputedTiming().endTime - a.currentTime),
+      );
   const eye = new IntersectionObserver(
     (l) =>
       l.forEach((x) => {
-        if (!x.isIntersecting) return;
-        eye.unobserve(x.target);
-        enter(x.target);
+        const s = x.target.closest('section');
+        if (!s) return eye.unobserve(x.target); // drawn again in the meantime
+        if (!s.matches('.seen')) return !run && (x.intersectionRatio >= 0.5 || x.intersectionRect.height >= innerHeight * 0.35) && enter(s);
+        if (x.isIntersecting) return;
+        if (s.matches('.go') && left(s) > 150) s.classList.remove('seen', 'go');
+        else eye.unobserve(x.target);
       }),
-    { rootMargin: '0px 0px -28% 0px' },
+    { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], rootMargin: '0px 0px -35% 0px' },
   );
+  const watch = () =>
+    all('#body section:not(.seen)').forEach((s) => {
+      const m = mover(s);
+      eye.unobserve(m);
+      eye.observe(m);
+    });
   let drawn;
   const draw = (a) => {
     const was = drawn === cur ? all('#body .seen').map((e) => e.id) : [];
     drawn = cur;
     eye.disconnect();
+    late.disconnect();
     $('body').innerHTML = a.filter(Boolean).join('');
-    all('#body section').forEach((e) => (was.includes(e.id) ? e.classList.add('seen') : eye.observe(e)));
+    was.forEach((i) => $(i)?.classList.add('seen'));
+    watch();
     even();
     contents();
     // Below the highlights the ground alternates, whichever of those sections there are
@@ -800,31 +841,77 @@ if (window.WR && Object.keys(WR).length) {
       };
       return keys.length ? `<div class="vw">${PART[id]()}</div>` : '';
     };
+  // Another view of the same books. All of them first line up above the shelf in the order they stood in, so none crosses another
+  // and the shelf is empty; then they come down one by one, stack by stack from the left. On a phone the new stacks fade in.
+  // Without `keep` the choice is not remembered. Returns how long it takes
+  const swap = (id, k, keep) => {
+    const w = $(id).querySelector('.vw'),
+      old = new Map(calm ? [] : all('.heap [data-b]', w).map((e) => [e.dataset.b, e.getBoundingClientRect()])),
+      h = w.offsetHeight,
+      was = V[id];
+    V[id] = k;
+    w.innerHTML = PART[id]();
+    if (keep) store.set('wr-view', V);
+    else V[id] = was;
+    fit();
+    if (!old.size) return 0;
+    const l = all('.heap [data-b]', w),
+      to = new Map(l.map((e) => [e, e.getBoundingClientRect()])),
+      up = 640,
+      fall = 760,
+      each = Math.min(46, 1900 / l.length),
+      end = innerWidth < 768 ? 1200 : up + 160 + l.length * each + fall;
+    all('.bin b, .bin small', w).forEach((e) => e.animate([{ color: 'transparent' }, {}], 600));
+    if (innerWidth < 768)
+      all('.bin p', w).forEach((e, i, a) =>
+        e.animate([{ opacity: 0, translate: '0 16px' }, {}], {
+          duration: 520,
+          delay: (i * 700) / a.length,
+          fill: 'backwards',
+          easing: 'ease-out',
+        }),
+      );
+    else {
+      const box = w.querySelector('.heap').getBoundingClientRect(),
+        c = to.get(l[0]).width,
+        line = l
+          .filter((e) => old.has(e.dataset.b))
+          .sort((p, q) => old.get(p.dataset.b).left - old.get(q.dataset.b).left || old.get(q.dataset.b).top - old.get(p.dataset.b).top),
+        gap = Math.min(c / 2 + 2, (box.width - c / 2) / Math.max(1, line.length - 1)),
+        x0 = box.left + (box.width - gap * (line.length - 1) - c / 2) / 2;
+      l.forEach((e, n) => {
+        const a = old.get(e.dataset.b),
+          z = to.get(e),
+          go = up + 160 + n * each,
+          o = { duration: go + fall, fill: 'backwards' };
+        if (!a) return e.animate([{ opacity: 0 }, {}], { duration: 500, delay: go, fill: 'backwards' });
+        const x = (d, by) => ({ transformOrigin: '0 0', transform: `translateX(${d}px) scale(${by})` }),
+          y = (d) => ({ translate: `0 ${d}px` }),
+          path = (p, q, r, down) => [
+            { ...p, easing: 'cubic-bezier(.45, 0, .3, 1)' },
+            { ...q, offset: up / o.duration },
+            { ...q, offset: go / o.duration, easing: down },
+            r,
+          ];
+        // sideways and down at different rates, so the way is a curve
+        e.animate(
+          path(x(a.left - z.left, a.width / z.width), x(x0 + line.indexOf(e) * gap - z.left, 0.5), x(0, 1), 'cubic-bezier(.3, 0, .3, 1)'),
+          o,
+        );
+        e.animate(path(y(a.top - z.top), y(box.top - 24 - z.top), y(0), 'cubic-bezier(.5, 0, .5, 1)'), o);
+      });
+    }
+    // the lists below come last, and the page gets longer or shorter without a jump
+    all('.heap ~ *', w).forEach((e) => e.animate([{ opacity: 0 }, {}], { duration: 500, delay: end * 0.75, fill: 'backwards' }));
+    if (Math.abs(w.offsetHeight - h) > 4)
+      w.animate([{ height: h + 'px' }, { height: w.offsetHeight + 'px' }], { duration: end * 0.75, easing: 'ease-in-out' });
+    return end;
+  };
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-v]');
     if (!b) return;
-    const id = b.closest('section').id,
-      w = b.closest('.vw'),
-      old = new Map(calm ? [] : all('.heap [data-b]', w).map((e) => [e.dataset.b, e.getBoundingClientRect()]));
-    V[id] = b.dataset.v;
-    store.set('wr-view', V);
-    w.innerHTML = PART[id]();
-    fit();
-    // the same covers move over to their new stacks
-    all('.heap [data-b]', w).forEach((e, k) => {
-      const a = old.get(e.dataset.b),
-        z = e.getBoundingClientRect(),
-        o = { duration: 620, delay: k * 7, easing: 'cubic-bezier(.3, .9, .3, 1)', fill: 'backwards' };
-      if (a)
-        e.animate(
-          [
-            { transformOrigin: '0 0', transform: `translate(${a.left - z.left}px, ${a.top - z.top}px) scale(${a.width / z.width})` },
-            { transformOrigin: '0 0', transform: 'none' },
-          ],
-          o,
-        );
-      else if (old.size) e.animate([{ opacity: 0, translate: '0 -14px' }, {}], o);
-    });
+    const w = b.closest('.vw');
+    swap(b.closest('section').id, b.dataset.v, true);
     w.querySelector('[data-v][aria-pressed="true"]').focus({ preventScroll: true });
   });
   // Hours and characters, by month and by year
@@ -985,7 +1072,7 @@ if (window.WR && Object.keys(WR).length) {
       hi = Math.max(...fast.map(step)),
       sum = (k) => fast.reduce((s, b) => s + b[k], 0),
       long = (b) => dno(b.d) - dno(b.s),
-      kinds = Object.entries(Object.groupBy(fin, (b) => b.c))
+      kinds = by1(fin, 'c')
         .sort((a, b) => b[1].length - a[1].length)
         .map((e) => e[0]),
       kept = kinds.filter((k) => k !== '其他').slice(0, kinds.length > 9 ? 8 : 9),
@@ -1071,24 +1158,42 @@ if (window.WR && Object.keys(WR).length) {
         .join('')}</div>${say ? `<p class="sub">${say}</p>` : ''}${q.v ? top(q.of || fin, q.v, q.s) : ''}${q.also || ''}`;
     };
     // A view needs three books, and is left out while more than a third still lack what it shows
-    return part(
-      'fin',
-      Object.fromEntries(
-        Object.entries(R)
-          .filter(([, q]) => q && (!q.v || (q.of || fin).length > 2) && !(q.no?.length > fin.length / 3))
-          .map(([k, q]) => [k, show(q)]),
+    const on = Object.entries(R).filter(([, q]) => q && (!q.v || (q.of || fin).length > 2) && !(q.no?.length > fin.length / 3));
+    stacks = on.map(([, q]) =>
+      (q.of || fin).reduce(
+        (g, b) => (g[q.at(b)]++, g),
+        q.l.map(() => 0),
       ),
     );
+    return part('fin', Object.fromEntries(on.map(([k, q]) => [k, show(q)])));
   };
-  // Covers as large as fit, so that the tallest stack stays within the window. If small covers are not enough, fuller stacks get wider
+  // One size of cover and one height for all views, so that the shelf stays where it is when the view changes. A view with
+  // a stack that would be too high at equal widths gives fuller stacks more room
+  let stacks = []; // how many books stand in each stack, for every view
   const fit = () => {
     const h = document.querySelector('.heap');
     if (!h) return;
-    h.style.gridTemplateColumns = '';
-    for (const w of [54, 47, 40]) if ((h.style.setProperty('--cw', w + 'px'), h.offsetHeight <= 560)) return;
-    h.style.gridTemplateColumns = [...h.children]
-      .map((b) => `minmax(0, ${Math.max(1.6, Math.sqrt(b.querySelectorAll('button').length))}fr)`)
-      .join(' ');
+    const W = h.clientWidth,
+      same = (g) => g.map(() => 1),
+      more = (g) => g.map((n) => Math.max(1.6, Math.sqrt(n))),
+      high = (g, f, c) => {
+        const all = f.reduce((a, b) => a + b);
+        return Math.max(...g.map((n, i) => Math.ceil(n / Math.max(1, Math.floor(((W * f[i]) / all - 4) / (c + 4)))) * (c * 1.44 + 2)));
+      };
+    let c, H;
+    for (c of [58, 54, 50, 46, 42]) {
+      H = Math.ceil(Math.max(...stacks.map((g) => Math.min(high(g, same(g), c), high(g, more(g), c)))));
+      if (H <= 400) break;
+    }
+    const g = [...h.children].map((b) => b.querySelectorAll('button').length);
+    h.style.setProperty('--cw', c + 'px');
+    h.style.gridTemplateRows = H + 'px auto';
+    h.style.gridTemplateColumns =
+      high(g, same(g), c) <= H
+        ? ''
+        : more(g)
+            .map((f) => `minmax(0, ${f}fr)`)
+            .join(' ');
   };
   addEventListener('resize', fit);
   const books = (W, fin) => {
@@ -1215,7 +1320,7 @@ if (window.WR && Object.keys(WR).length) {
     const body = part('span', { 跨年: longView(fin), 这一年: paraView(W, fin) });
     return body && sec('span', '', X('翻开标题'), '', body);
   };
-  // Authors: one row for anyone read twice or more; light = earlier years, dark = this year
+  // Authors: the books of anyone read twice or more stand together on a shelf, faded those of earlier years
   const authorSec = (y, fin) => {
     const many = y === 'all',
       m = {};
@@ -1238,7 +1343,11 @@ if (window.WR && Object.keys(WR).length) {
         (p, q) => q.b.length - p.b.length || q.b.filter((b) => b[1] === y).length - p.b.filter((b) => b[1] === y).length,
       ),
       one = L.filter((a) => a.b.length === 1).map((a) => a.n),
-      mx = Math.max(1, ...A.map((a) => a.b.length));
+      old = A.reduce((n, a) => n + a.b.filter((b) => !many && b[1] !== y).length, 0),
+      now = A.reduce((n, a) => n + a.b.length, 0) - old,
+      step = Math.min(38, 1200 / old || 0);
+    let i = 0,
+      j = 0;
     if (!L.length) return '';
     const rest = one.length
       ? `<p class="sub wide">${one.length > 40 ? X('作者其余多年', { 人数: one.length }) : X('作者其余', { 人数: one.length, 名字: listed(one) })}</p>`
@@ -1247,17 +1356,19 @@ if (window.WR && Object.keys(WR).length) {
       'au',
       'pale',
       X('作者标题'),
-      many || !A.length ? '' : X('作者说明'),
-      `<div class="aus">${A.map((a) => {
-        let p = 0;
-        return `<div class="ar"><h3>${E(a.n)}<span>${of('几本', a.b.length)}</span></h3><div class="ab" style="width:${(a.b.length / mx) * 100}%">${a.b.map((b) => `<i${many || b[1] === y ? ' class="n"' : ''}></i>`).join('')}</div><div class="ac">${a.b
-          .map(([b, k]) => {
-            const t = k !== p ? k : '';
-            p = k;
-            return `<button data-b="${b.i}" aria-label="${E(b.t)}" ${tip(b.t, k)}>${cv(b)}<small${k === y ? ' class="on"' : ''}>${t || '&nbsp;'}</small></button>`;
-          })
-          .join('')}</div></div>`;
-      }).join('')}</div>${rest}`,
+      old ? X('作者说明') : '',
+      // first the earlier years stand there, then those of this year come down
+      (A.length
+        ? `<div class="aus" style="--a:${step}ms;--b:${old * step + 250}ms;--c:${Math.min(85, 2600 / now)}ms">${A.map(
+            (a) =>
+              `<div class="ar"><p>${a.b
+                .map(([b, k]) => {
+                  const was = !many && k !== y;
+                  return `<button data-b="${b.i}"${was ? ' class="was"' : ''} style="--n:${was ? i++ : j++}" aria-label="${E(b.t)}, ${k}" ${tip(b.t, k)}>${cv(b)}</button>`;
+                })
+                .join('')}</p><h3 style="--n:${i}">${E(a.n).replaceAll('·', '·<wbr>')}<small>${of('几本', a.b.length)}</small></h3></div>`,
+          ).join('')}<i></i></div>`
+        : '') + rest,
     );
   };
   // On this day: what was read and written on the same date in earlier years
@@ -1625,6 +1736,7 @@ if (window.WR && Object.keys(WR).length) {
       .map((i) => `<button data-at="${i}"><span>${NAMES[i] ? X(NAMES[i]) : cur}</span><i></i></button>`)
       .join('');
     spy();
+    if (root.matches('.tour')) bar(here(), true);
   };
   const spy = () => {
     const h = here();
@@ -1632,7 +1744,8 @@ if (window.WR && Object.keys(WR).length) {
       b.dataset.at === h ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'),
     );
     // a short last section may never get high enough to count as seen
-    if (scrollY + innerHeight > root.scrollHeight - 60) all('#body section:not(.seen)').forEach(enter);
+    if (!run && scrollY + innerHeight > root.scrollHeight - 60)
+      all('#body section:not(.seen)').forEach((s) => s.getBoundingClientRect().bottom > innerHeight / 2 && enter(s));
   };
   addEventListener('scroll', spy, { passive: true });
   const jump = async (i, still) => {
@@ -1654,84 +1767,142 @@ if (window.WR && Object.keys(WR).length) {
     x.classList.remove('out');
     jump(b.dataset.at);
   });
-  // Presenting: one section a screen, enlarged to fill it. Space, the arrows or a click go on, Esc ends it
-  let deck = [],
-    on = 0;
-  const bare = () =>
-    all('.slide').forEach((s) => {
-      s.classList.remove('slide');
-      s.querySelector('.in').style.zoom = '';
+  // Playing: the page goes on by itself, section by section. What moves starts when the page has come to rest, so neither slows
+  // the other. Scrolling, a click or a key pauses it; every section can be picked in the bar
+  let run = 0; // the time this run started, 0 while paused
+  const tick = (ms, f) =>
+    new Promise((ok) => {
+      const me = run;
+      let t = 0,
+        was = performance.now();
+      const next = (n) => {
+        if (run !== me) return ok(false);
+        t += Math.min(n - was, 50);
+        was = n;
+        f?.(clamp(t / ms));
+        t < ms ? requestAnimationFrame(next) : ok(true);
+      };
+      requestAnimationFrame(next);
     });
-  const slide = async (n) => {
+  const glide = async (y, rate = 260, least = 1200) => {
+    const a = scrollY,
+      d = Math.max(0, Math.min(y, root.scrollHeight - innerHeight)) - a,
+      to = (p) => {
+        scrollTo({ top: a + d * p, behavior: 'instant' });
+        step(); // the covers on their way down, in the same frame
+      };
+    if (Math.abs(d) < 3) return true;
+    if (calm) return (to(1), true);
+    if (Math.abs(d) < innerHeight * 2.2)
+      return tick(Math.max(least, (Math.abs(d) / rate) * 1000), (t) => to((1 - Math.cos(Math.PI * t)) / 2));
+    root.classList.add('jump'); // far away: a short fade, as in jump()
+    const ok = await tick(150);
+    if (ok) to(1);
+    root.classList.remove('jump');
+    return ok;
+  };
+  const NM = (i) => (NAMES[i] ? X(NAMES[i]) : cur),
+    bar = (at, again) => {
+      const b = $('pg'),
+        l = parts();
+      if (again || !b.innerHTML)
+        b.innerHTML = `<button data-go><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/><path d="M8 5.5v13l10.5-6.5z"/></svg></button><span role="group" aria-label="${X('目录')}">${l.map((i) => `<button data-seg="${i}" aria-label="${NM(i)}"><i></i></button>`).join('')}</span><b></b><button data-end aria-label="${X('退出')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+      b.dataset.at = at;
+      b.classList.toggle('on', !!run);
+      b.querySelector('[data-go]').setAttribute('aria-label', txt(run ? '暂停' : '继续'));
+      b.querySelector('b').innerHTML = NM(at);
+      all('[data-seg]', b).forEach((e, i) => {
+        e.classList.toggle('y', i <= l.indexOf(at));
+        i === l.indexOf(at) ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current');
+      });
+    };
+  const play = async (from, goOn) => {
     Atlas.stop();
-    if (deck[on] === 'map') remap();
-    on = Math.max(0, Math.min(deck.length - 1, n));
-    bare();
-    const id = deck[on],
-      s = $(id),
-      box = s.querySelector('.in');
-    s.classList.add('slide');
-    $('pg').innerHTML = `${deck.map((_, i) => `<i${i <= on ? ' class="y"' : ''}></i>`).join('')}<button data-end>${X('退出')}</button>`;
-    if (id === 'map') Atlas.redraw();
-    even(); // it had no width while it was hidden
-    box.style.zoom = Math.min((innerHeight - 110) / box.offsetHeight, (innerWidth - 120) / 1148, 1.4);
-    even();
-    if (id === 'open') turn();
-    else if (id !== 'map') {
-      s.classList.remove('seen', 'go');
-      void s.offsetWidth;
-      enter(s);
-    } else if (!calm) {
-      await new Promise((r) => setTimeout(r, 900));
-      if (root.matches('.show') && deck[on] === 'map' && !Atlas.busy()) $('play').click();
+    const l = parts(),
+      me = (run = performance.now());
+    root.classList.add('tour');
+    // what comes next and is out of sight gets its turn again
+    all('#body section').forEach((s) => {
+      const r = s.getBoundingClientRect();
+      if (!calm && (r.top >= innerHeight || r.bottom <= 61)) s.classList.remove('seen', 'go');
+    });
+    for (let i = Math.max(0, l.indexOf(from)); i < l.length; i++) {
+      const id = l[i],
+        s = $(id),
+        room = innerHeight - 61;
+      bar(id);
+      const z = s.getBoundingClientRect(),
+        // the finished books come with the title of their chapter, if there is room for both
+        a = id === 'fin' && z.bottom - $('what').getBoundingClientRect().top <= room ? $('what').getBoundingClientRect().top : z.top,
+        T = a + scrollY - 61,
+        H = z.bottom - a;
+      if (id === 'open') turn();
+      let ok = await glide(
+        id === 'open' ? 0 : H <= room ? T - (room - H) / 2 : goOn && id === from ? Math.max(T, Math.min(scrollY, T + H - room)) : T,
+        ...(id === from ? [1200, 700] : []), // where the reader asked to go: quickly
+      );
+      if (ok && s.closest('#body') && !s.matches('.seen')) enter(s);
+      ok &&= await tick(id === 'open' ? 3400 : Math.min(6500, left(s)) + 2000);
+      // the finished books show two more of their views, then the reader's own again
+      if (ok && id === 'fin' && !calm) {
+        const k = all('[data-v]', s).map((b) => b.dataset.v),
+          now = s.querySelector('[data-v][aria-pressed="true"]')?.dataset.v,
+          two = ['花的时间', '划线标题', '月份'].filter((x) => k.includes(x) && x !== now).slice(0, 2);
+        for (const x of two.length ? [...two, now] : []) ok &&= await tick(swap('fin', x) + 1500);
+        if (!ok && run !== me && s.isConnected && s.querySelector('[data-v][aria-pressed="true"]')?.dataset.v !== now) swap('fin', now);
+      }
+      if (ok && s.offsetHeight > room + 8) ok = (await glide(T + s.offsetHeight - room, 170)) && (await tick(1200));
+      if (!ok) return;
     }
+    stop();
   };
-  const present = (go) => {
-    if (go === root.matches('.show')) return;
-    const at = go ? here() : deck[on];
-    root.classList.toggle('show', go);
-    if (go) {
-      deck = parts();
-      on = deck.indexOf(at);
-      root.requestFullscreen?.().catch(() => {}); // not allowed inside every frame; then it fills the window
-      slide(on);
-    } else {
-      Atlas.stop();
-      bare();
-      if (document.fullscreenElement) document.exitFullscreen();
-      if (at === 'map') remap();
-      Atlas.redraw();
-      jump(at, true);
-    }
-    soon();
+  const hold = () => {
+      if (!run) return;
+      run = 0;
+      bar(here());
+      watch();
+    },
+    stop = () => {
+      run = 0;
+      root.classList.remove('tour');
+      $('pg').innerHTML = '';
+      watch();
+    },
+    // to another section; playing goes on from there, paused stays paused
+    leap = (id) => {
+      if (!id) return;
+      if (run) return play(id);
+      jump(id);
+      bar(id);
+    };
+  $('bp').onclick = () => (root.matches('.tour') ? stop() : play('open'));
+  $('pg').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.seg) leap(b.dataset.seg);
+    else if ('end' in b.dataset) stop();
+    else run ? hold() : play(here(), true);
   };
-  $('bp').onclick = () => present(true);
-  document.addEventListener('fullscreenchange', () => {
-    if (!root.matches('.show')) return;
-    if (document.fullscreenElement)
-      setTimeout(() => root.matches('.show') && slide(on), 80); // now with the size of the screen
-    else present(false);
-  });
+  // pointing at a part of the bar gives its name
+  ['pointerover', 'focusin', 'pointerout', 'focusout'].forEach((k) =>
+    $('pg').addEventListener(k, (e) => {
+      const g = /over|in$/.test(k) && e.target.closest('[data-seg]'),
+        b = $('pg').querySelector('b');
+      if (b) b.innerHTML = NM(g ? g.dataset.seg : $('pg').dataset.at);
+    }),
+  );
+  ['wheel', 'touchmove'].forEach((k) => addEventListener(k, hold, { passive: true }));
+  document.addEventListener('click', (e) => run && !e.target.closest('#pg, #bp') && hold());
   addEventListener('keydown', (e) => {
-    if (!root.matches('.show') || document.querySelector('dialog[open], :popover-open')) return;
-    const d = { ArrowRight: 1, ArrowDown: 1, ' ': 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
-    if (e.key === 'Escape') present(false);
-    if (!d) return;
-    e.preventDefault();
-    slide(on + d);
-  });
-  document.addEventListener('click', (e) => {
-    if (!root.matches('.show')) return;
-    if (e.target.closest('[data-end]')) present(false);
-    else if (!e.target.closest('button, a, select, input, summary, dialog, [data-b], [popover], svg, .dots'))
-      slide(on + (e.clientX < innerWidth * 0.3 ? -1 : 1));
-  });
-  let idle;
-  addEventListener('pointermove', () => {
-    if (!root.matches('.show')) return;
-    root.classList.add('act');
-    clearTimeout(idle);
-    idle = setTimeout(() => root.classList.remove('act'), 1800);
+    if (!root.matches('.tour') || document.querySelector('dialog[open], :popover-open')) return;
+    const l = parts(),
+      d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (e.key === 'Escape') stop();
+    else if (d) leap(l[l.indexOf($('pg').dataset.at) + d]);
+    else if (e.key === ' ' && !e.target.closest('button, input, select, a')) {
+      e.preventDefault();
+      run ? hold() : play(here(), true);
+    } else if (/^(ArrowUp|ArrowDown|Page|Home|End)/.test(e.key)) hold();
   });
   // Shelf: covers only; titles show on hover and in the dialog
   const ST = [
@@ -2097,7 +2268,7 @@ if (window.WR && Object.keys(WR).length) {
       get span() {
         return $('span').querySelector('.sp') ? [620, 800, '.sp .sr:not(.yx)'] : [640, 1100];
       },
-      au: [700, 760, '.ar'],
+      au: [640, 1000, '.ar'],
       road: [540, 1100],
       day: [900, 1100],
     },
@@ -2477,6 +2648,7 @@ if (window.WR && Object.keys(WR).length) {
       .querySelectorAll('nav a')
       .forEach((a) => (a.hash === (s ? '#shelf' : '#year') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     scrollTo(0, 0);
+    if (root.matches('.tour')) stop();
     if (s) Atlas.stop();
     else Atlas.redraw();
     soon();

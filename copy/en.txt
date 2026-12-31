@@ -12,8 +12,10 @@
 那年本数（可用 {本数}） = {本数} finished
 还没开始 = Not started
 设置 = Settings
-放映 = Present
+放映 = Play
 退出 = Exit
+暂停 = Pause
+继续 = Play
 导出 = Export
 目录 = Contents
 
@@ -170,7 +172,7 @@
 
 [Authors]
 作者标题 = Authors
-作者说明 = Dark = finished this year, light = earlier years.
+作者说明 = Faded = finished in earlier years.
 作者其余（可用 {人数} {名字}） = {人数|other author|other authors}, one book each: {名字}
 作者其余多年（可用 {人数}） = {人数|other author|other authors}, one book each
 
@@ -317,6 +319,18 @@
 [Export]
 图片 = Pictures
 给朋友看的网页 = Page for friends
+生成链接 = Create link
+更新链接 = Update link
+链接还没有 = Creating a link puts the page online. Anyone with the address can open it.
+链接说明（可用 {日期}） = Link for friends, updated {日期}
+正在上传 = Uploading, about half a minute
+链接好了 = The link is up to date, the address is below
+没传上去 = The upload failed. Try again.
+复制 = Copy
+已复制 = Copied
+撤下 = Take down
+撤下确认 = After this the present address no longer opens. A link created later has a new address.
+没撤下 = It is still online. Try again.
 完整网页 = Full page
 保存 = Save
 排版 = Layout

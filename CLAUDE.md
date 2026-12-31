@@ -47,7 +47,7 @@ npx wrangler deploy                 # put it online
 
 `index.html` is shared. `weread.py` inserts `window.SET` and `setup.js` while serving; `page()` in `web/worker.js` replaces the data and app scripts with `build.js` and `web.js`. Both do it by matching the script tags as text, so check both when you change those tags.
 
-**One-file export.** `site/export.js`, loaded by `setup.js` only when asked for, puts the page, its scripts, the data and freshly packed cover sheets into one HTML file. It cuts `index.html` at the first `<script src=` and lists the scripts itself, so a new script has to be added there too. The file defines `window.SAVED` (the reader's choices, read by `store` in `words.js`) and `window.SHEETS`. From the hosted version it also carries the raw replies, stripped of what names the account; `bring_in()` in `weread.py` reads them.
+**One-file export.** `site/export.js`, loaded by `setup.js` only when asked for, puts the page, its scripts, the data and freshly packed cover sheets into one HTML file. It cuts `index.html` at the first `<script src=` and lists the scripts itself, so a new script has to be added there too. The file defines `window.SAVED` (the reader's choices, read by `store` in `words.js`) and `window.SHEETS`. From the hosted version it also carries the raw replies, stripped of what names the account; `bring_in()` in `weread.py` reads them. A program that imports `weread` can also put the friends' page online: with `share()` and `link()` set, the window shows the buttons for it (`/api/share`), otherwise there are none.
 
 **Scripts are plain globals loaded in order**, not modules: maps, places, data, text, words, stamps, who, map, app. A name declared twice at the top level breaks the whole page; the tests only parse each file on its own, so open the page after such a change.
 
@@ -55,7 +55,9 @@ npx wrangler deploy                 # put it online
 
 **Hidden is not removed.** Marked and hidden books stay in `data.js`, and the page filters them. Only `--share` leaves them out. It keeps every highlight, and private books too while they are switched on. For showing the page to others there is `pare()` in `export.js`: a new field in `data.js` that says something private has to be left out there, and `web/test.mjs` checks it.
 
-**What waits to be seen.** `app.js` puts `anim` on `<html>` unless the reader wants less motion. Under it a section hides what will move until it gets `seen`, and `go` runs the motion (`enter()`, last block of `style.css`). A saved picture takes `anim` off its copy of the page, so a new effect must hide things only under `.anim`. `fall()` lets the covers of the year fly to the timeline while scrolling, `present()` shows one section a screen, `contents()` draws the list at the side from `NAMES`: a new section goes in there too.
+**What waits to be seen.** `app.js` puts `anim` on `<html>` unless the reader wants less motion. Under it a section hides what will move until it gets `seen`, and `go` runs the motion (`enter()`, last block of `style.css`). A saved picture takes `anim` off its copy of the page, so a new effect must hide things only under `.anim`. A section starts once half of what moves in it (`mover()`) is above the lower third of the window, and starts over if the reader leaves before the end; rows still below the window wait as `later`. `fall()` lets the covers of the year fly to the timeline while scrolling, `swap()` moves the finished books from one view to another, `contents()` draws the list at the side from `NAMES`: a new section goes in there too.
+
+**Playing.** `play()` moves the page itself (`glide()`), section by section, and starts what moves only when the page has come to rest: hundreds of small elements starting during a scroll drop frames. `run` is the start time of the current run and 0 while paused; every wait gives up when it changes. The bar (`bar()`) has a button for every section and is only redrawn when the year or the language changes.
 
 **Windows.** A book opens beside the page (`pane(true)`), stamps and lists in the middle, all in `#dlg`. The arrows go through the list the book was opened from (`LISTS`). On touch screens an open window has an entry in the history, so the back gesture closes it; the observer that does this covers every `dialog`.
 
@@ -94,16 +96,18 @@ These were settled with the maintainer; ask before changing them.
 - Saved pictures match the page: same sections, same numbers, privately read books included unless switched off.
 - Say where the author comes from (“作者来自”), never that the reader visited a country.
 - Show, do not judge: numbers and dates, no comments on how much someone read. Short sentences, no explanations nobody needs, nothing that fits only one reader.
-- Finished books: covers all the same size, stacked on a line, the view chosen by the reader; nothing drawn on top of a cover. Empty cells of the opening and the poster are blank covers in the chart hue. An ink outline around every digit makes the year readable; the poster and the pictures draw the same one.
+- Finished books: covers all the same size in every view, stacked on a line that stays where it is, the view chosen by the reader. On a change the covers line up above the shelf first and then come down stack by stack; nothing drawn on top of a cover. Empty cells of the opening and the poster are blank covers in the chart hue. An ink outline around every digit makes the year readable; the poster and the pictures draw the same one.
+- Authors read more than once: their books side by side on one shelf, those of earlier years faded, all on one screen on a computer.
 - “On this day” has the same size for every date: a calendar sheet and one row for every earlier year, empty or not. Nothing may move while turning.
 - The date picker has no weekdays, because it stands for the same date in every year.
 - Books in progress: the cover has its colour up to where the reading has got. No bars, no stripes.
 - The map stays plain: no water lines, no full-width version.
-- Every section moves in its own way, once, and slowly enough to follow (calendar cells 3.25 ms apart, columns 49 ms). Nothing loops.
+- Every section moves in its own way, once, and slowly enough to follow (calendar cells 3.25 ms apart, columns 49 ms). Nothing loops, and nothing starts before it is about mid-screen.
+- Playing stays on the page, never full screen, at a calm pace. Scrolling, a click or a key pauses it.
 - Pace: comics are left out (WeRead's category, or under 100 characters a minute, since some are filed elsewhere), and so are books read for less than 30 minutes.
 - The bookshelf shows covers only. Covers must stay sharp: 250×360 in the sprite sheets.
 - Bookshelf controls: search, filter and order as quiet buttons beside the title (icons on a phone, where search takes the title's place while in use), the reading states as underlined tabs below, the country and category picked as chips. Every number is what a click on it would show, with the other choices kept.
-- Header: pages on the left, one year in the middle with arrows and a panel of all years, actions on the right as quiet buttons. Below 1200px the actions are icons with names for screen readers; on a phone the update and language buttons are only in Settings, and there is no presenting.
+- Header: pages on the left, one year in the middle with arrows and a panel of all years, actions on the right as quiet buttons. Below 1200px the actions are icons with names for screen readers; on a phone the update and language buttons are only in Settings, and there is no playing.
 - Every window has a close button that stays in sight while scrolling (`dialog .hd`, `.x`), and closes with Esc and a click outside. Two exceptions: the first visit, when there is no page behind it, and the text editor, where a stray click would lose edits. Check on a phone, where a window can fill the screen.
 - During a replay each book stays for at least 1 second.
 - New sections are sketched and agreed on before they are built. Sections do not repeat each other. The order: opening, where authors come from (map, stamps, authors), when (totals, calendar, hours), what (finished books, highlights, timelines, in progress), on this day. The poster is in the export window. White and grey grounds alternate.

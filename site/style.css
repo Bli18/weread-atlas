@@ -2078,7 +2078,7 @@ h3 + .tops {
   display: none;
 }
 .bks button:hover .cv,
-.ac button:hover .cv {
+.ar button:hover .cv {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -2258,67 +2258,75 @@ h3 + .tops {
   font-size: 14px;
   font-weight: 600;
 }
-/* Authors: dark is this year, light is earlier years */
+/* Authors: each one's books side by side on a shelf that runs on to the edge, faded = earlier years */
 .aus {
-  display: grid;
-  gap: 0 64px;
-  margin-top: 22px;
-}
-.ar {
-  border-top: 1px solid var(--line);
-  padding: 16px 0 18px;
-}
-.ar h3 {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  align-items: baseline;
-}
-.ar h3 span {
-  font:
-    16px 'Noto Sans SC',
-    sans-serif;
-  white-space: nowrap;
-}
-.ab {
-  display: flex;
-  gap: 2px;
-  margin: 10px 0 12px;
-}
-.ab i {
-  flex: 1;
-  height: 8px;
-  background: var(--g0);
-}
-.ab i.n {
-  background: var(--g2);
-}
-.ab i:last-child {
-  border-radius: 0 4px 4px 0;
-}
-.ac {
+  --w: clamp(46px, 4.4vw, 62px);
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 30px 0;
+  margin-top: 26px;
 }
-.ac button {
-  width: 62px;
+.ar {
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+.ar p,
+.aus > i {
+  background: linear-gradient(
+      light-dark(#fff, #4a4a46),
+      light-dark(#ecece9, #3a3a37) 30%,
+      light-dark(#dcdcd8, #2f2f2c) 88%,
+      light-dark(#b9b9b3, #111) 90%
+    )
+    0 100%/100% 9px no-repeat;
+}
+.ar p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 0 26px 9px 0;
+}
+.aus > i {
+  flex: 1000 0 0;
+  height: calc(var(--w) * 1.44 + 9px);
+}
+.ar button {
+  width: var(--w);
+  min-height: 0;
+  padding: 0;
   border: 0;
   background: none;
-  padding: 0;
-  text-align: left;
-  min-height: 0;
-  display: block;
 }
-.ac small {
+.ar .cv {
+  border-radius: 1px;
+  box-shadow:
+    0 0 0 0.5px var(--edge),
+    0 1px 3px light-dark(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.6));
+}
+.was .cv {
+  opacity: 0.5;
+}
+.was:is(:hover, :focus-visible) .cv {
+  opacity: 1;
+}
+/* the name takes the width of the books above it */
+.ar h3 {
+  width: 0;
+  min-width: 100%;
+  margin-top: 12px;
+  padding-right: 18px;
+  font-size: 17px;
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ar small {
   display: block;
-  font-size: 13px;
-  margin-top: 4px;
+  margin-top: 2px;
   color: var(--mute);
-}
-.ac .on {
-  color: var(--ink);
-  font-weight: 600;
+  font:
+    13px/1.5 'Noto Sans SC',
+    sans-serif;
 }
 .sub.wide {
   max-width: none;
@@ -2937,6 +2945,9 @@ h3 + .tops {
 .sq .cal div {
   gap: 3px;
 }
+.exp .heap {
+  grid-template-rows: 1fr auto !important;
+}
 .sq .heap {
   --cw: 44px !important;
 }
@@ -2950,18 +2961,12 @@ h3 + .tops {
   grid-template-columns: 40px 190px minmax(0, 1fr);
   padding: 5px 0;
 }
+.exp .aus {
+  --w: 62px;
+}
 .sq .aus {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 36px;
-}
-.sq .ar {
-  padding: 11px 0 10px;
-}
-.sq .ac {
-  gap: 6px;
-}
-.sq .ac button {
-  width: 42px;
+  --w: 54px;
+  gap: 20px 0;
 }
 .sq .now button.t {
   text-decoration: none;
@@ -3244,6 +3249,30 @@ footer {
 .fb p {
   margin: 0;
 }
+.fb p:first-child {
+  flex: 1;
+}
+#fw {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+}
+#fw:empty {
+  display: none;
+}
+#fw span {
+  flex: 1;
+  min-width: 0;
+}
+#fw a {
+  overflow-wrap: anywhere;
+}
+#fw small {
+  display: block;
+  color: var(--mute);
+  font-size: 13px;
+}
 .fb small,
 #fd .bn small {
   display: block;
@@ -3462,8 +3491,7 @@ footer {
   .mini {
     max-height: none;
   }
-  .two,
-  .aus {
+  .two {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .xg {
@@ -3900,64 +3928,83 @@ footer {
   }
 }
 
-/* Presenting: one section a screen, no controls */
-.show {
-  overflow: hidden;
-}
-.show :is(.top, .demo, .ix, footer, .rb),
-.show #p-year section:not(.slide) {
+/* Playing the page: a bar with a part for every section */
+.tour :is(.rb, .ix) {
   display: none;
 }
-.show #p-year .slide {
-  display: grid;
-  align-content: start;
-  min-height: 0;
-  height: 100vh;
-  padding-block: 9.5vh 0;
-  overflow: hidden;
-  animation: fade 0.45s;
-}
-.show #p-year .slide:is(#open, #map) {
-  align-content: center;
-  padding-block: 46px 30px;
-}
-.show .slide .in {
-  width: 100%;
-}
-.show:not(.act) {
-  cursor: none;
+.prog:empty {
+  display: none;
 }
 .prog {
-  display: none;
-}
-.show .prog {
   position: fixed;
   z-index: 20;
-  inset: 14px 24px auto;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  translate: -50% 0;
   display: flex;
-  gap: 5px;
-}
-.prog i {
-  flex: 1;
-  height: 3px;
-  border-radius: 2px;
-  background: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.2));
-}
-.prog .y {
-  background: var(--ink);
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: var(--s2);
 }
 .prog button {
-  position: absolute;
-  right: 0;
-  top: 12px;
-  min-height: 36px;
-  font-size: 14px;
-  opacity: 0;
-  transition: opacity 0.2s;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
 }
-.prog button:focus-visible,
-.act .prog button {
-  opacity: 1;
+.prog svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.prog [data-go] path:last-child {
+  fill: currentColor;
+  stroke: none;
+}
+.prog:not(.on) [data-go] path:first-child,
+.prog.on [data-go] path:last-child {
+  display: none;
+}
+.prog span {
+  display: flex;
+}
+.prog [data-seg] {
+  flex: 0 1 28px;
+  width: 28px;
+  padding: 0 2.5px;
+}
+.prog i {
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.22));
+  transition: height 0.15s;
+}
+.prog .y i {
+  background: var(--ink);
+}
+.prog [data-seg]:is(:hover, :focus-visible, [aria-current]) i {
+  height: 7px;
+}
+.prog b {
+  min-width: 7em;
+  font-weight: 400;
+  font-size: 14px;
+  text-align: center;
+  white-space: nowrap;
 }
 @keyframes fade {
   from {
@@ -3969,7 +4016,8 @@ footer {
 .anim #pass:not(.seen) :is(.stamps:not(.pv) > button, .cn > [data-st]),
 .anim #cal:not(.seen) .cal i,
 .anim #when:not(.seen) .big b,
-.anim #span:not(.seen) .tk :is(u, i) {
+.anim #span:not(.seen) .tk :is(u, i),
+.anim #au:not(.seen) .ar :is(button, h3) {
   opacity: 0;
 }
 .anim #time:not(.seen) .cols b {
@@ -3981,6 +4029,26 @@ footer {
 }
 .go :is(.stamps:not(.pv) > button, .cn > [data-st]) {
   animation: press 0.42s calc(var(--n) * 130ms) both;
+}
+.go .ar :is(.was, h3) {
+  animation: come 0.5s ease-out calc(var(--n) * var(--a)) backwards;
+}
+.go .ar button:not(.was) {
+  animation: land 0.72s cubic-bezier(0.4, 0, 0.3, 1) calc(var(--b) + var(--n) * var(--c)) backwards;
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    translate: 0 -120px;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+/* rows below the window */
+.later,
+.later * {
+  animation-play-state: paused !important;
 }
 .go .cal i {
   animation: cell 0.425s calc(var(--n) * 3.25ms) var(--out) backwards;
@@ -4055,7 +4123,7 @@ footer {
 }
 @media (max-width: 767px) {
   #bp {
-    display: none; /* slides need the width */
+    display: none; /* no room for it in the header */
   }
 }
 @media (prefers-reduced-motion: reduce) {

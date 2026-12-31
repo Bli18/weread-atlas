@@ -40,8 +40,9 @@ window.Export = {
       },
     };
   },
-  // The window where the reader picks what friends may see. send(button, line, data) makes the file and hands it over
-  friend: (send) => {
+  // The window where the reader picks what friends may see. send(button, line, data) makes the file and hands it over.
+  // net, where the page can also go online: { at: {url, at} or {}, off: takes it down }; send(…, true) puts it there
+  friend: (send, net) => {
     const E = (t) => String(t).replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';'),
       X = (k, o) => E(txt(k, o)),
       B = Mine.books(),
@@ -90,7 +91,16 @@ ${tabs
     }</div>`;
   })
   .join('')}<p class="sub" id="fe" hidden>${X('没找到')}</p></div>
-<div class="fb"><p><span id="fs1" role="status"></span><small>${X('给朋友总数')}</small></p><button class="play" id="fo">${X('导出')}</button></div>`;
+<div class="fb"><p><span id="fs1" role="status"></span><small>${X('给朋友总数')}</small></p><button${net ? '' : ' class="play"'} id="fo">${X('导出')}</button>${net ? '<button class="play" id="fn"></button>' : ''}</div>${net ? '<div id="fw"></div>' : ''}`;
+    // the address, once there is one
+    const web = () => {
+      const { url, at } = net.at;
+      q('#fn').textContent = txt(url ? '更新链接' : '生成链接');
+      q('#fw').innerHTML = url
+        ? `<span><a href="${E(url)}" target="_blank" rel="noopener">${E(url.replace('https://', ''))}</a><small>${X('链接说明', { 日期: new Date(at).toLocaleString(LANG === 'en' ? 'en-US' : 'zh-CN', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) })}</small></span><button data-cp>${X('复制')}</button><button data-off>${X('撤下')}</button>`
+        : `<small>${X('链接还没有')}</small>`;
+    };
+    if (net) web();
     // what the open tab shows after searching: covers, or the notes that may go along
     const here = () => all(`[data-p="${tab}"] :is([data-in], .li)`).filter((e) => !e.hidden),
       picked = (e) => (e.dataset.in ? ids.has(e.dataset.in) : yes.has(A[e.control.value]));
@@ -135,6 +145,12 @@ ${tabs
       if (e.target === d) return d.close();
       const b = e.target.closest('button');
       if (!b) return;
+      if ('cp' in b.dataset) return navigator.clipboard.writeText(net.at.url).then(() => (b.textContent = txt('已复制')));
+      if ('off' in b.dataset) {
+        if (!confirm(txt('撤下确认'))) return;
+        b.disabled = true;
+        return net.off().then((ok) => (ok ? (web(), draw()) : ((b.disabled = false), (q('#fs1').textContent = txt('没撤下')))));
+      }
       if (b.dataset.tab) {
         tab = b.dataset.tab;
         q('#fl').scrollTop = 0;
@@ -147,11 +163,13 @@ ${tabs
       draw();
     });
     d.addEventListener('close', () => d.remove());
-    q('#fo').onclick = () => {
+    const make = (b, on) => {
       store.set('wr-friend', { b: [...ids], n: Object.fromEntries(A.map((n) => [key(n), +yes.has(n)])) });
       const go = free().filter((n) => yes.has(n));
-      send(q('#fo'), q('#fs1'), Export.pare(ids, new Set(go.map((n) => `${n.i} ${n.k} ${n.x}`))));
+      return send(b, q('#fs1'), Export.pare(ids, new Set(go.map((n) => `${n.i} ${n.k} ${n.x}`))), on);
     };
+    q('#fo').onclick = (e) => make(e.target);
+    if (net) q('#fn').onclick = (e) => make(e.target, true).then(web);
     document.body.append(d);
     draw();
     d.showModal();
