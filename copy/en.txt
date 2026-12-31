@@ -7,6 +7,7 @@
 页面 = Pages
 年份 = Year
 年度总结 = Review
+历年页 = Years
 书架 = Shelf
 全部年份 = All years
 那年本数（可用 {本数}） = {本数} finished
@@ -198,13 +199,13 @@
 不带封面 = Without covers
 存成图片 = Save image
 没存成 = That did not save. Please try again.
-导出说明 = Saves one HTML file that opens with a double-click. It holds all your data, hidden books included.
+导出说明 = Saves one HTML file that opens with a double-click. Pages you leave out are not in the file. Hidden books are, so keep it to yourself.
 正在放封面（可用 {第几} {张数}） = Adding covers {第几} / {张数}
 导出好了（可用 {大小}） = Saved, {大小} MB.
 几本没封面（可用 {n}） = {n|book has|books have} no cover and show the title instead.
 没导出 = The page was not exported. Check your connection and try again.
 给朋友 = Export a page for friends
-给朋友说明 = Friends can look around, without Settings. Books you uploaded, web novels and private books go in only if you pick them.
+给朋友说明 = Friends can look around, without Settings. You choose the pages, the books and the notes that go in.
 给朋友总数 = What you leave out is not written into the file. Your other books always go in, and total hours and days count every book.
 给朋友上传 = Uploaded
 给朋友网文 = Web novels
@@ -213,7 +214,7 @@
 已选几条（可用 {选}） = {选} picked
 全选 = Select all
 全不选 = Clear all
-给朋友放进去（可用 {书} {条}） = Also going in: {书|book|books}, {条|note|notes}
+给朋友放进去（可用 {书} {条}） = Also going in: {书|book|books}, {条|note|notes}.
 给朋友划线 = These are the ones on show for each year. The ones you picked are already ticked. Books left out are not listed here.
 选书导出 = Choose books, then export
 给朋友存好了（可用 {大小} {位置}） = Saved, {大小} MB, at {位置}.
@@ -235,6 +236,7 @@
 想法条数（可用 {条数}） = {条数|thought|thoughts}
 想法没取到（可用 {条数}） = {条数|thought|thoughts} not fetched yet.
 没写想法 = No thoughts written.
+同一位作者（可用 {本数}） = {本数|book|books} finished by this author
 
 [Shelf]
 搜索框 = Search title or author
@@ -251,11 +253,30 @@
 还有几个（可用 {n}） = {n} more
 按读完年份 = By year finished
 按作者国家 = By author's country
-按最近阅读 = By last read
+按进度 = By progress
+按上次打开 = Last opened
+按作者和分类 = By author and category
 按笔记多少 = By number of notes
 还没读完 = Unfinished
 读完年份不详 = Year unknown
 没标国家 = No country
+读到一半 = Halfway or more
+一半以前 = Before halfway
+更早 = Earlier
+读过作者 = Authors read before
+
+[笔记页]
+搜一句话 = Search notes
+哪种笔记 = Highlights or thoughts
+按最近写的 = Latest first
+换一条 = Another one
+没有笔记 = No highlights or thoughts yet.
+
+[历年页]
+历年页标题（可用 {年数} {本数}） = {年数|year|years}, {本数|book|books} finished
+每个月 = Every month
+每个月说明 = The darker, the more hours.
+哪年点亮标题（可用 {国家数}） = {国家数|country|countries}, by the year they lit up
 
 [Footer]
 页脚（可用 {日期} {进度}） = Data from WeRead as of {日期}. {进度}% read counts as finished. Countries go by the author's nationality, provinces by hometown.
@@ -332,6 +353,9 @@
 撤下确认 = After this the present address no longer opens. A link created later has a new address.
 没撤下 = It is still online. Try again.
 完整网页 = Full page
+放哪些页面 = Pages to include
+至少一页 = Pick at least one page.
+没选笔记 = No highlights or thoughts picked, so the Notes page stays out.
 保存 = Save
 排版 = Layout
 手机 = Phone

@@ -79,6 +79,7 @@ const unit = (k, n) => of(k, n).replace(String(n), '').trim();
 const listed = (a) => a.join(en() ? ', ' : '、');
 const comma = (...a) => a.filter(Boolean).join(en() ? ', ' : '，');
 const lines = (...a) => a.filter(Boolean).join(en() ? ' ' : ''); // sentences in a row
+const short = (s) => ([...s].length <= 90 ? s : [...s].slice(0, 89).join('') + '…'); // a passage where there is little room
 const quoted = (t) => (en() ? `“${t}”` : `《${t}》`);
 const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const month = (m) => (en() ? MONTHS[m - 1] : m + ' 月');

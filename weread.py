@@ -222,7 +222,7 @@ def bring_in(f):
     Whichever side was fetched last decides about the shelf and about items that differ; nothing is deleted."""
     m = re.search(r'<script type="text/plain" id="raw">([\w+/=]+)</script>', pathlib.Path(f).read_text(encoding='utf-8'))
     if not m:
-        raise ValueError('This file holds no data to import. 这个文件里没有能导入的数据，要用填 Key 的网页导出的那种。')
+        raise ValueError('This file holds no data to import: it takes one from the hosted page, with all four pages. 这个文件里没有能导入的数据，要用填 Key 的网页导出的那种，四个页面都选上。')
     raw = json.loads(gzip.decompress(base64.b64decode(m[1])))
     shelf, years = load(D / 'shelf.json'), load(D / 'years.json', {})
     ids = lambda s: {b['bookId'] for b in s['books']}
@@ -446,7 +446,7 @@ def build(sprite=False, share=False):
         return t.strip()[:34]
 
     link = lambda b: b['readerLink'] if (b.get('readerLink') or '').startswith('https://weread.qq.com/') else ''
-    cut = lambda s, n=90: (lambda x: x if len(x) <= n else x[:n - 1] + '…')(re.sub(r'\s+', ' ', (s or '').strip()))
+    tidy = lambda s: re.sub(r'\s+', ' ', (s or '').strip())
     tag = lambda b: (b.get('category') or '其他').split('-')[0]
 
     def entry(i, y):
@@ -467,8 +467,8 @@ def build(sprite=False, share=False):
         e = dict(i=i, t=title(b['title']), a=a, an=re.split(r'[；;]|(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])', a)[0], ak=norm(a), g=g, p=p, **named(i, title(b['title']), a), d=fd, s=s, n=n.get('noteCount', 0), r=n.get('reviewCount', 0),
                  l=link(b), m=round((r.get('readingTime') or d.get('totalReadingTime') or 0) / 60), q=r.get('totalReadDay') or 0, z=part(i, 'words').get('n'), w=w, c=tag(b), **mark(b),
                  ds=sorted({off(day(x['readDate'])) for x in d.get('data') or []}) if s else [],      # days it was read, counted from the day it was opened
-                 hl=[cut(x['markText']) for x in hl], hd=[day(x.get('createTime')) for x in hl],
-                 th=[dict(q=cut(x['review'].get('abstract')), c=(x['review'].get('content') or '').strip(), d=day(x['review']['createTime']))
+                 hl=[tidy(x['markText']) for x in hl], hd=[day(x.get('createTime')) for x in hl],
+                 th=[dict(q=tidy(x['review'].get('abstract')), c=(x['review'].get('content') or '').strip(), d=day(x['review']['createTime']))
                      for x in part(i, 'thoughts').get('reviews') or [] if (x['review'].get('content') or '').strip()])
         return e
 

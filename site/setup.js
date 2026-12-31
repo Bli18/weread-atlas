@@ -350,11 +350,16 @@ ${has() ? '' : `<label class="ck"><input id="nw" type="checkbox" checked>${X('�
       console.error(e);
     }
   };
-  window.onExport = async (b, p, guest, online) => {
+  // guest: what friends may see, made by Export.friend; otherwise pages: those to put into the reader's own file
+  window.onExport = async (b, p, guest, online, pages) => {
     b.disabled = true;
     try {
       await tool();
-      const [file, bare] = await Export.page((n, all) => (p.textContent = txt('正在放封面', { 第几: n, 张数: all })), guest),
+      const [file, bare] = await Export.page(
+          (n, all) => (p.textContent = txt('正在放封面', { 第几: n, 张数: all })),
+          guest || Export.only({ WR, SHELF, YEARS, META, SET: Mine.S }, pages, new Set(Mine.notes().map((n) => `${n.i} ${n.k} ${n.x}`))),
+          !!guest,
+        ),
         a = D.createElement('a'),
         size = Math.ceil(file.size / 1e6);
       if (online) {

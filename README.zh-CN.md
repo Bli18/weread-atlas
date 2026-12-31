@@ -2,7 +2,7 @@
 
 # WeRead Passport · 微信读书年度总结
 
-**把你的微信读书记录做成一份年度总结：作者地图、入境章、阅读日历，和你划过的线。**
+**把你的微信读书记录做成自己的网页：每年一份年度总结，再加上历年、笔记和书架。**
 
 [English](README.md) · **简体中文**
 
@@ -21,33 +21,64 @@
 
 </div>
 
-## 点一张图，打开那一节
+## 四个页面
+
+点一张图，打开示例里的那一页。
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#map"><img src="docs/screenshots/map-zh.webp" alt="作者地图"><br><b>作者地图</b></a><br><sub>读完一本，点亮作者的国家；点国家看书，也能重放一整年</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#pass"><img src="docs/screenshots/stamps-zh.webp" alt="印章"><br><b>印章</b></a><br><sub>一个国家一枚，日期是读完第一本的那天</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#fin"><img src="docs/screenshots/finished-zh.webp" alt="读完的书"><br><b>读完的书</b></a><br><sub>七种看法，点一下就换</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#cal"><img src="docs/screenshots/calendar-zh.webp" alt="阅读日历"><br><b>阅读日历</b></a><br><sub>颜色越深读得越久，黑色是读完书的日子</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#span"><img src="docs/screenshots/timeline-zh.webp" alt="翻开到读完"><br><b>翻开到读完</b></a><br><sub>一本书一条线，一条竖线是读过的一天</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#shelf"><img src="docs/screenshots/shelf-zh.webp" alt="书架"><br><b>书架</b></a><br><sub>搜索、筛选、排序</sub></td>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#open"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/review-zh-dark.webp"><img src="docs/screenshots/review-zh.webp" alt="年度总结"></picture><br><b>年度总结</b></a><br><sub>一年一份：作者来自哪里，什么时候在读，读完了什么</sub></td>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#years"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/years-zh-dark.webp"><img src="docs/screenshots/years-zh.webp" alt="历年"></picture><br><b>历年</b></a><br><sub>每年读完的书各一摞，每个国家是哪年点亮的</sub></td>
 </tr>
 </table>
 
-页面里还有：[封面拼成的年份](https://bli18.github.io/weread-passport/#open)、[反复读的作者](https://bli18.github.io/weread-passport/#au)、[每月和历年的时长、字数](https://bli18.github.io/weread-passport/#time)、自己挑的[划线和想法](https://bli18.github.io/weread-passport/#pick)、[那年今日](https://bli18.github.io/weread-passport/#day)。点最上面一行的“放映”，页面会自己慢慢往下走，一节一节地放。中英文都有，六种颜色，深浅两色。
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#notes"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/notes-zh-dark.webp"><img src="docs/screenshots/notes-zh.webp" alt="笔记"></picture><br><b>笔记</b></a><br><sub>搜每一条划线和想法，也可以随便翻一条</sub></td>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#shelf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/shelf-zh-dark.webp"><img src="docs/screenshots/shelf-zh.webp" alt="书架"></picture><br><b>书架</b></a><br><sub>所有的书：读完、在读、翻过、没打开</sub></td>
+</tr>
+</table>
+
+## 年度总结里有什么
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#map"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/map-zh-dark.webp"><img src="docs/screenshots/map-zh.webp" alt="作者地图"></picture><br><b>作者地图</b></a><br><sub>读完一本，点亮作者的国家；点国家看书，也能重放一整年</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#pass"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/stamps-zh-dark.webp"><img src="docs/screenshots/stamps-zh.webp" alt="印章"></picture><br><b>印章</b></a><br><sub>一个国家一枚，日期是读完第一本的那天</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#au"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/authors-zh-dark.webp"><img src="docs/screenshots/authors-zh.webp" alt="作者"></picture><br><b>作者</b></a><br><sub>读过不止一本的作者</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#cal"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/calendar-zh-dark.webp"><img src="docs/screenshots/calendar-zh.webp" alt="阅读日历"></picture><br><b>阅读日历</b></a><br><sub>读得越久颜色越重，读完书的日子另外标出</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#time"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hours-zh-dark.webp"><img src="docs/screenshots/hours-zh.webp" alt="每月和历年"></picture><br><b>每月和历年</b></a><br><sub>看时长，也看字数</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#fin"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/finished-zh-dark.webp"><img src="docs/screenshots/finished-zh.webp" alt="读完的书"></picture><br><b>读完的书</b></a><br><sub>七种看法，点一下就换</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#span"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/timeline-zh-dark.webp"><img src="docs/screenshots/timeline-zh.webp" alt="翻开到读完"></picture><br><b>翻开到读完</b></a><br><sub>一本书一条线，一条竖线是读过的一天</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#pick"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/highlights-zh-dark.webp"><img src="docs/screenshots/highlights-zh.webp" alt="划线和想法"></picture><br><b>划线和想法</b></a><br><sub>放哪几条，自己挑</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#day"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/day-zh-dark.webp"><img src="docs/screenshots/day-zh.webp" alt="那年今日"></picture><br><b>那年今日</b></a><br><sub>往年的同一天在读什么</sub></td>
+</tr>
+</table>
+
+点年度总结最上面一行的“放映”，页面会自己慢慢往下走，一节一节地放。中英文都有，六种颜色，深浅两色。
 
 ## 存下来，发出去
 
+<img src="docs/screenshots/phone-zh.webp" alt="手机上看">
+
+<sub>手机上也是这几页，深浅两色。</sub>
+
 <table>
 <tr>
+<td width="66%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/friends-zh-dark.webp"><img src="docs/screenshots/friends-zh.webp" alt="给朋友看的网页"></picture><br><b>给朋友看的网页</b><br><sub>一个 HTML 文件，发出去就能看。放哪些页面、哪些书、哪些划线和想法，自己选；没选的不会写进文件</sub></td>
 <td width="34%" valign="top"><img src="docs/screenshots/poster-zh.webp" alt="海报"><br><b>海报</b><br><sub>也可以只存一节、存成长图，或者存九张方图</sub></td>
-<td width="66%" valign="top"><img src="docs/screenshots/phone-zh.webp" alt="手机上看"><br><b>手机上看</b><br><sub>同一个网页，深浅两色</sub></td>
 </tr>
 </table>
-
-**给朋友看的网页**：存成一个 HTML 文件发出去。自己上传的书、网文、私密书、划线和想法，选了才会放进去。
 
 ## 三种用法
 
@@ -93,14 +124,14 @@ python3 weread.py
 - **会连到外面的**：封面来自微信读书给的地址，字体来自 Google Fonts 和 jsDelivr，存图片的工具来自 jsDelivr。没标国家的作者，会把作者名发给 Wikidata 查；切到英文时，没有英文名的书名和作者名也会发去查，私密阅读的书除外。别的都不发，两样都能在设置里关掉。
 - **隐藏的书**只是不显示，数据还在文件里。要放到网上，先运行 `python3 weread.py --share`，它会真的去掉这些书。划线是书里的原文，公开前请想一下。
 - **存下的图片**和网页上的书一样，包括私密阅读的。存图面板里可以关掉；划线原文默认不放。
-- **导出的网页**里什么都有，包括隐藏的书和划线原文，发给别人前请想一下。
-- **给朋友看**：用“导出”里的“给朋友看的网页”。隐藏的书不放；自己上传的书、网文、其他私密书和有声书各有一页，点封面选中才放，划线和想法也是选了才放；没选的不会写进文件，朋友也没有设置可以改。总时长和天数仍按全部的书算。
+- **导出的网页**可以先选放哪些页面，没选的不会写进文件。放进去的页面里什么都有，包括隐藏的书和划线原文，发给别人前请想一下。
+- **给朋友看**：用“导出”里的“给朋友看的网页”，也可以先选放哪些页面。隐藏的书不放；自己上传的书、网文、其他私密书和有声书各有一页，点封面选中才放，划线和想法也是选了才放；没选的不会写进文件，朋友也没有设置可以改。总时长和天数仍按全部的书算。
 
 **网页版**
 
 - Key 跟着每次请求走，这里的代码不保存，也不写日志。
 - 书、想法和划线都在对方的浏览器里取、算、存，点“清除数据”就删掉。
-- “导出”里的“完整网页”，把浏览器里的数据存成一个 HTML 文件，不用再打开这个网站也能看。运行 `python3 weread.py --import 文件` 可以把它并进本机版。
+- “导出”里的“完整网页”，把浏览器里的数据存成一个 HTML 文件，不用再打开这个网站也能看。四个页面都选上时，运行 `python3 weread.py --import 文件` 可以把它并进本机版。
 - 名单里没有的作者国家和英文名，由对方的浏览器直接去 Wikidata 查。
 - 只接受自己页面发来的请求，只放行页面要用的 8 个只读接口。
 

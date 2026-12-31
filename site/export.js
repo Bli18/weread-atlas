@@ -1,7 +1,7 @@
 // Saves the page as one HTML file: page, words, maps, data and covers. Loaded by setup.js when the reader asks for it.
 // Hidden books are in there too. From the hosted version the file also carries WeRead's replies, which weread.py --import can read;
 // what names the reader's account is taken out of them first. The key is never part of the file.
-// A page for friends is different: what was not ticked is not in the file at all (pare).
+// A page for friends is different: what was not ticked is not in the file at all (pare). In both, neither is what only pages left out would show (only).
 window.Export = {
   slim: (raw) =>
     JSON.stringify(raw, (k, v) =>
@@ -40,19 +40,60 @@ window.Export = {
       },
     };
   },
+  // What the pages picked need, and nothing else. notes: the highlights and thoughts on show in the year, as 'id h 3', which are all
+  // that stays of them without the page of notes; not given for friends, where pare has left out the others already
+  only: (data, pages, notes) => {
+    if (pages.length === 4) return data;
+    const has = (p) => pages.includes(p),
+      year = has('year'),
+      hours = year || has('years'),
+      cut = ({ hl, hd, th, ds, ...b }) => {
+        const go = (t) => (_, x) => has('notes') || (year && (!notes || notes.has(`${b.i} ${t} ${x}`)));
+        return { ...b, ...(year && { ds }), ...(hl && { hl: hl.filter(go('h')), hd: hd.filter(go('h')), th: th.filter(go('t')) }) };
+      },
+      some = (l) => l.map(cut).filter((b) => hours || has('shelf') || b.hl?.length || b.th?.length),
+      WR = Object.fromEntries(
+        Object.entries(data.WR).map(([y, W]) => {
+          const l = { fin: some(W.fin), road: some(year ? W.road : W.road.filter((b) => b.pg >= Mine.S.fin)) };
+          return [
+            y,
+            year ? { ...W, ...l } : { year: W.year, hours: hours ? W.hours : 0, months: hours ? W.months : [], days: [], cats: [], ...l },
+          ];
+        }),
+      ),
+      SHELF = has('shelf') ? data.SHELF : [],
+      left = [...SHELF, ...Object.values(WR).flatMap((W) => [...W.fin, ...W.road])],
+      keys = new Set(left.flatMap((b) => [b.i, Who.key(b.a), '@' + Who.key(b.a)]));
+    return {
+      WR,
+      SHELF,
+      YEARS: hours ? data.YEARS.map((r) => (year ? r : { y: r.y, h: r.h })) : [],
+      META: { ...data.META, hide: data.META.hide.filter((i) => keys.has(i)) },
+      // what was set by hand or looked up, only for the books and authors left
+      SET: Object.fromEntries(
+        Object.entries(data.SET).map(([k, v]) => [
+          k,
+          v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([i]) => keys.has(i))) : v,
+        ]),
+      ),
+      PAGES: pages,
+    };
+  },
   // The window where the reader picks what friends may see. send(button, line, data) makes the file and hands it over.
   // net, where the page can also go online: { at: {url, at} or {}, off: takes it down }; send(…, true) puts it there
   friend: (send, net) => {
     const E = (t) => String(t).replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';'),
       X = (k, o) => E(txt(k, o)),
       B = Mine.books(),
-      key = (n) => `${n.i} ${n.k} ${n.t.c ?? n.t}`,
+      key = (n) => `${n.i} ${n.k} ${n.t.c ?? short(n.t)}`,
       A = [...Map.groupBy(Mine.notes(), key).values()].map((l) => ({ ...l[0], hand: l.some((n) => n.hand) })),
       was = store.get('wr-friend', { b: [], n: {} }), // what was picked last time; a note by its words, as its number may change
       ids = new Set(B.filter((b) => was.b.includes(b.i)).map((b) => b.i)),
       yes = new Set(A.filter((n) => was.n[key(n)] ?? n.hand)),
-      // a note can go along only if its book does
-      free = () => A.filter((n) => !Export.kind(n.b) || ids.has(n.i)),
+      pages = () => all('.pgs :checked').map((e) => e.value),
+      with1 = (n) => pages().filter((p) => n || p !== 'notes'), // no page of notes without any
+      // a note can go along only if its book does, and a page that shows it
+      free = () => A.filter((n) => /year|notes/.test(pages()) && (!Export.kind(n.b) || ids.has(n.i))),
       tabs = [
         ['up', '给朋友上传'],
         ['web', '给朋友网文'],
@@ -72,14 +113,15 @@ window.Export = {
     d.id = 'fd';
     d.setAttribute('aria-labelledby', 'fdt');
     d.innerHTML = `<div class="hd"><h2 id="fdt">${X('给朋友')}</h2><button data-x>${X('关闭')}</button></div>
-<div class="sw" id="ft" role="group" aria-label="${X('给朋友')}">${tabs.map(([k, n]) => `<button data-tab="${k}">${X(n)}<small></small></button>`).join('')}</div>
+${Mine.pick(was.p)}
+<div class="sw tabs" id="ft" role="group" aria-label="${X('给朋友')}">${tabs.map(([k, n]) => `<button data-tab="${k}">${X(n)}<small></small></button>`).join('')}</div>
 <div id="fl"><div class="fh"><span id="fc" aria-live="polite"></span><div class="tools"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="fq" aria-label="${X('搜索框')}" placeholder="${X('搜索框')}"></label><button id="fa"></button></div></div>
 ${tabs
   .map(([k]) => {
     const l = B.filter((b) => Export.kind(b) === k);
     return `<div data-p="${k}">${
       k === 'note'
-        ? `<p class="sub">${X('给朋友划线')}</p>${A.map((n, j) => `<label class="li"><span class="bn">${Mine.cv(n.b)}<span>${n.t.q ? `<small>${E(n.t.q)}</small>` : ''}${E(n.t.c ?? n.t)}<small>${E(comma(quoted(n.b.t), txt(n.k === 'h' ? '划线' : '想法')))}</small></span></span><input type="checkbox" value="${j}"></label>`).join('')}`
+        ? `<p class="sub">${X('给朋友划线')}</p>${A.map((n, j) => `<label class="li"><span class="bn">${Mine.cv(n.b)}<span>${n.t.q ? `<small>${E(short(n.t.q))}</small>` : ''}${E(n.t.c ?? short(n.t))}<small>${E(comma(quoted(n.b.t), txt(n.k === 'h' ? '划线' : '想法')))}</small></span></span><input type="checkbox" value="${j}"></label>`).join('')}`
         : part(
             l.filter((b) => b.done),
             '读完',
@@ -132,11 +174,17 @@ ${tabs
           : txt('已选几本', { 选: B.filter((b) => Export.kind(b) === tab && ids.has(b.i)).length });
       q('#fa').hidden = !l.length;
       q('#fa').textContent = txt(l.every(picked) ? '全不选' : '全选');
-      q('#fs1').textContent = txt('给朋友放进去', { 书: ids.size, 条: free().filter((n) => yes.has(n)).length });
+      const go = free().filter((n) => yes.has(n)).length,
+        no = !with1(go).length;
+      q('#fs1').textContent = !pages().length
+        ? txt('至少一页')
+        : lines(!no && txt('给朋友放进去', { 书: ids.size, 条: go }), !go && pages().includes('notes') && txt('没选笔记'));
+      all('#fo, #fn').forEach((b) => (b.disabled = no));
     };
     const flip = (e, on) => (e.dataset.in ? ids[on ? 'add' : 'delete'](e.dataset.in) : yes[on ? 'add' : 'delete'](A[e.control.value]));
     d.addEventListener('change', (e) => {
       if (e.target.type !== 'checkbox') return;
+      if (e.target.closest('.pgs')) return draw();
       flip(e.target.closest('.li'), e.target.checked);
       draw();
     });
@@ -164,9 +212,9 @@ ${tabs
     });
     d.addEventListener('close', () => d.remove());
     const make = (b, on) => {
-      store.set('wr-friend', { b: [...ids], n: Object.fromEntries(A.map((n) => [key(n), +yes.has(n)])) });
+      store.set('wr-friend', { b: [...ids], p: pages(), n: Object.fromEntries(A.map((n) => [key(n), +yes.has(n)])) });
       const go = free().filter((n) => yes.has(n));
-      return send(b, q('#fs1'), Export.pare(ids, new Set(go.map((n) => `${n.i} ${n.k} ${n.x}`))), on);
+      return send(b, q('#fs1'), Export.only(Export.pare(ids, new Set(go.map((n) => `${n.i} ${n.k} ${n.x}`))), with1(go.length)), on);
     };
     q('#fo').onclick = (e) => make(e.target);
     if (net) q('#fn').onclick = (e) => make(e.target, true).then(web);
@@ -174,8 +222,8 @@ ${tabs
     draw();
     d.showModal();
   },
-  // tell(done, all) is called as covers come in. Returns the file and how many books have no cover
-  page: async (tell, guest) => {
+  // tell(done, all) is called as covers come in; data is what pare and only leave. Returns the file and how many books have no cover
+  page: async (tell, data, guest) => {
     const text = async (f) => {
       const r = await fetch(f);
       if (!r.ok) throw Error(f);
@@ -192,9 +240,7 @@ ${tabs
     const js = (t) => `<script>${t.replace(/<\/(script)/gi, '<\\/$1')}</script>\n`;
 
     // Covers in sheets of 9 by 6, as sheets() in weread.py makes them; b.k is a book's place, -1 without a cover
-    const { WR, SHELF, YEARS, META } = structuredClone(
-        guest || { WR: window.WR, SHELF: window.SHELF, YEARS: window.YEARS, META: window.META },
-      ),
+    const { WR, SHELF, YEARS, META, SET, PAGES } = structuredClone(data),
       every = Object.values(WR)
         .flatMap((y) => [...y.fin, ...y.road])
         .concat(SHELF),
@@ -260,14 +306,11 @@ ${tabs
 
     // The reader's choices go along, except the key and what belongs to fetching
     const SAVED = { at: Date.now() + ':' };
-    if (guest) SAVED['wr-set'] = guest.SET;
-    else {
-      for (const k of Object.keys(localStorage)) if (/^wr-(set|year|shelf2|pick-.+)$/.test(k)) SAVED[k] = store.get(k);
-      if (window.SET) SAVED['wr-set'] = window.SET;
-    }
+    if (!guest) for (const k of Object.keys(localStorage)) if (/^wr-(year|shelf2|pick-.+)$/.test(k)) SAVED[k] = store.get(k);
+    SAVED['wr-set'] = SET;
 
     let raw = '';
-    if (window.API && !guest) {
+    if (window.API && !guest && !PAGES) {
       const z = new Blob([Export.slim(await API.raw())]).stream().pipeThrough(new CompressionStream('gzip'));
       raw = `<script type="text/plain" id="raw">${await b64(await new Response(z).blob())}</script>\n`;
     }
@@ -281,7 +324,7 @@ ${tabs
         .replaceAll(' data-late', ` onload="this.media='all'"`),
       await list('lib/d3.min', 'lib/topojson.min', 'maps', 'places'),
       js(
-        `Object.assign(window, ${json({ SAVED, WR, SHELF, YEARS, META, ...(guest && { GUEST: 1 }) })});\nwindow.SHEETS = ${json(sheets)}.map((s) => URL.createObjectURL(new Blob([Uint8Array.from(atob(s), (c) => c.charCodeAt(0))], { type: 'image/jpeg' })));`,
+        `Object.assign(window, ${json({ SAVED, WR, SHELF, YEARS, META, PAGES, ...(guest && { GUEST: 1 }) })});\nwindow.SHEETS = ${json(sheets)}.map((s) => URL.createObjectURL(new Blob([Uint8Array.from(atob(s), (c) => c.charCodeAt(0))], { type: 'image/jpeg' })));`,
       ),
       await list('text', 'words', 'stamps', 'who', 'map', 'app'),
       raw,

@@ -2,7 +2,7 @@
 
 # WeRead Passport
 
-**Turn your WeChat Reading (微信读书) history into a year in review: a map of authors, entry stamps, a reading calendar, and the lines you marked.**
+**Turn your WeChat Reading (微信读书) history into pages of your own: a review of every year, all the years together, your notes, and your shelf.**
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -21,35 +21,64 @@
 
 </div>
 
-## Click a picture to try it
+## Four pages
+
+Click a picture to open that page in the demo.
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#map"><img src="docs/screenshots/map-en.webp" alt="Author map"><br><b>Author map</b></a><br><sub>Finish a book, light up its country. Click one for its books, or replay the year</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#pass"><img src="docs/screenshots/stamps-en.webp" alt="Entry stamps"><br><b>Entry stamps</b></a><br><sub>One per country, dated the day of the first book</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#fin"><img src="docs/screenshots/finished-en.webp" alt="Finished books"><br><b>Finished books</b></a><br><sub>Seven ways to stack them, one click each</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#cal"><img src="docs/screenshots/calendar-en.webp" alt="Reading calendar"><br><b>Reading calendar</b></a><br><sub>Darker is longer, black is a day a book was finished</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#span"><img src="docs/screenshots/timeline-en.webp" alt="From opened to finished"><br><b>From opened to finished</b></a><br><sub>One line per book, one mark per day it was read</sub></td>
-<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#shelf"><img src="docs/screenshots/shelf-en.webp" alt="Shelf"><br><b>Shelf</b></a><br><sub>Search, filter, change the order</sub></td>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#open"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/review-en-dark.webp"><img src="docs/screenshots/review-en.webp" alt="Review"></picture><br><b>Review</b></a><br><sub>One year at a time: where the authors come from, when you read, what you finished</sub></td>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#years"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/years-en-dark.webp"><img src="docs/screenshots/years-en.webp" alt="Years"></picture><br><b>Years</b></a><br><sub>The books of every year in one stack each, and the year each country lit up</sub></td>
 </tr>
 </table>
 
-Also on the page: the year [spelled out in covers](https://bli18.github.io/weread-passport/#open), [authors](https://bli18.github.io/weread-passport/#au) you came back to, hours and characters [by month and year](https://bli18.github.io/weread-passport/#time),
-[highlights and thoughts](https://bli18.github.io/weread-passport/#pick) you pick yourself, [on this day](https://bli18.github.io/weread-passport/#day) in earlier years. **Play**, at the top of the page, goes through it at a calm pace, one section after another. English and Chinese, six colors, light and dark.
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#notes"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/notes-en-dark.webp"><img src="docs/screenshots/notes-en.webp" alt="Notes"></picture><br><b>Notes</b></a><br><sub>Search every highlight and thought, or turn one up at random</sub></td>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#shelf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/shelf-en-dark.webp"><img src="docs/screenshots/shelf-en.webp" alt="Shelf"></picture><br><b>Shelf</b></a><br><sub>Every book: finished, reading, opened, unopened</sub></td>
+</tr>
+</table>
+
+## Inside the review
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#map"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/map-en-dark.webp"><img src="docs/screenshots/map-en.webp" alt="Author map"></picture><br><b>Author map</b></a><br><sub>Finish a book, light up its country. Click one for its books, or replay the year</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#pass"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/stamps-en-dark.webp"><img src="docs/screenshots/stamps-en.webp" alt="Entry stamps"></picture><br><b>Entry stamps</b></a><br><sub>One per country, dated the day of the first book</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#au"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/authors-en-dark.webp"><img src="docs/screenshots/authors-en.webp" alt="Authors"></picture><br><b>Authors</b></a><br><sub>The ones you read more than once</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#cal"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/calendar-en-dark.webp"><img src="docs/screenshots/calendar-en.webp" alt="Reading calendar"></picture><br><b>Reading calendar</b></a><br><sub>The longer, the stronger the color. Days a book was finished stand out</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#time"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hours-en-dark.webp"><img src="docs/screenshots/hours-en.webp" alt="By month and by year"></picture><br><b>By month and by year</b></a><br><sub>In hours or in characters</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#fin"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/finished-en-dark.webp"><img src="docs/screenshots/finished-en.webp" alt="Finished books"></picture><br><b>Finished books</b></a><br><sub>Seven ways to stack them, one click each</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#span"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/timeline-en-dark.webp"><img src="docs/screenshots/timeline-en.webp" alt="From opened to finished"></picture><br><b>From opened to finished</b></a><br><sub>One line per book, one mark per day it was read</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#pick"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/highlights-en-dark.webp"><img src="docs/screenshots/highlights-en.webp" alt="Highlights and thoughts"></picture><br><b>Highlights and thoughts</b></a><br><sub>You pick which ones to show</sub></td>
+<td width="33%" valign="top"><a href="https://bli18.github.io/weread-passport/#day"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/day-en-dark.webp"><img src="docs/screenshots/day-en.webp" alt="On this day"></picture><br><b>On this day</b></a><br><sub>What you read on the same date in earlier years</sub></td>
+</tr>
+</table>
+
+**Play**, at the top of the review, goes through it at a calm pace, one section after another. English and Chinese, six colors, light and dark.
 
 ## Take it with you
 
+<img src="docs/screenshots/phone-en.webp" alt="On a phone">
+
+<sub>The same pages on a phone, light or dark.</sub>
+
 <table>
 <tr>
+<td width="66%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/friends-en-dark.webp"><img src="docs/screenshots/friends-en.webp" alt="A page for friends"></picture><br><b>A page for friends</b><br><sub>One HTML file to show around. You pick the pages, the books and the notes; what you leave out is not in the file</sub></td>
 <td width="34%" valign="top"><img src="docs/screenshots/poster-en.webp" alt="Poster"><br><b>Poster</b><br><sub>Or save one section, nine squares, or the whole page as a long image</sub></td>
-<td width="66%" valign="top"><img src="docs/screenshots/phone-en.webp" alt="On a phone"><br><b>On a phone</b><br><sub>The same page, light or dark</sub></td>
 </tr>
 </table>
-
-**A page for friends:** save one HTML file to show around. Books you uploaded, web novels, private books, highlights and thoughts
-go in only if you pick them.
 
 ## Three ways to use it
 
@@ -113,15 +142,16 @@ tries a new key first and keeps the old one if WeRead refuses it.
   publishing them.
 - **Saved pictures** show the same books as the page, privately read ones included. A switch in the save panel
   leaves those out; highlights are left out unless you switch them on.
-- **An exported page** holds everything, hidden books and highlights included. Think before you pass it on.
+- **An exported page** has the pages you pick; the rest is not in the file. The ones you pick hold everything, hidden
+  books and highlights included. Think before you pass it on.
 
 **On the website**
 
 - The key travels with each request and is not stored or logged by the code here.
 - Books, thoughts and highlights are fetched, worked out and kept in the visitor's browser. **Clear data** removes them.
 - **Full page**, under **Export**, turns what the browser holds into one HTML file that opens without this
-  site. `python3 weread.py --import` moves such a file into the local version.
-- **Page for friends**, in the same place, makes a file to show around. Hidden books stay out. Books you
+  site. With all four pages in it, `python3 weread.py --import` moves such a file into the local version.
+- **Page for friends**, in the same place, makes a file to show around, again with the pages you pick. Hidden books stay out. Books you
   uploaded, web novels, private books and audiobooks each have a tab, and go in only if you pick their covers; so do
   highlights and thoughts. What is not picked is not in the file, and there are no Settings. Total hours and days still count all books.
 - What the lists do not know about authors and titles is looked up on Wikidata, straight from the visitor's browser.

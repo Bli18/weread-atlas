@@ -85,7 +85,7 @@ const Build = (() => {
       t = t.replace(/[_+]/g, ' ').split(/:|\s*[-–]\s/).find((x) => x.trim() && !/^\s*a novel\s*$/i.test(x)) ?? raw; // prettier-ignore
     return chars(t.trim(), 34);
   };
-  const cut = (s, n = 90) => ((s = (s || '').trim().replace(/\s+/g, ' ')), [...s].length <= n ? s : chars(s, n - 1) + '…');
+  const tidy = (s) => (s || '').trim().replace(/\s+/g, ' ');
   const link = (b) => ((b.readerLink || '').startsWith('https://weread.qq.com/') ? b.readerLink : '');
   const tag = (b) => (b.category || '其他').split('-')[0];
   const mark = (b) => ({ ...(isWeb(b) && { web: 1 }), ...(b.secret && { sec: 1 }) });
@@ -146,12 +146,12 @@ const Build = (() => {
         c: tag(b),
         ...mark(b),
         ds: s ? [...new Set((d.data || []).map((x) => span(s, day(x.readDate))))].sort((u, v) => u - v) : [],
-        hl: hl.map((x) => cut(x.markText)),
+        hl: hl.map((x) => tidy(x.markText)),
         hd: hl.map((x) => day(x.createTime)),
         th: (part(i, 'thoughts').reviews || [])
           .map((x) => x.review)
           .filter((x) => (x.content || '').trim())
-          .map((x) => ({ q: cut(x.abstract), c: x.content.trim(), d: day(x.createTime) })),
+          .map((x) => ({ q: tidy(x.abstract), c: x.content.trim(), d: day(x.createTime) })),
       };
     };
     const subs = new Set([...shelfAll.values()].filter((b) => !isWeb(b)).map((b) => (b.category || '').split('-').at(-1)));

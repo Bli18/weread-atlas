@@ -104,9 +104,10 @@ const Atlas = (() => {
     p.on('click', (e, f) => hit(e, f, 'p'));
     return v;
   };
-  const labels = (v) => {
-    const m = v.world ? cnt('g') : cnt('p'),
-      pt = v.world ? PT : PP,
+  // m: how many books for every place; 0 gives the name alone
+  const say = (d) => txt(d[0]) + (d[1] ? ' ' + d[1] : '');
+  const labels = (v, m = v.world ? cnt('g') : cnt('p')) => {
+    const pt = v.world ? PT : PP,
       done = [];
     let a = Object.entries(m).filter((d) => pt[d[0]]);
     if (v.world && v.k >= 4) {
@@ -122,7 +123,7 @@ const Atlas = (() => {
     });
     a.forEach((d) => {
       const [x, y] = at(d[0]),
-        t = txt(d[0]) + ' ' + d[1],
+        t = say(d),
         w = (t.length * (en() ? 7 : 12) + 8) / v.k,
         h = 17 / v.k;
       d.show = true;
@@ -157,7 +158,7 @@ const Atlas = (() => {
       });
     g.attr('transform', (d) => `translate(${at(d[0])}) scale(${1 / v.k})`)
       .select('text')
-      .text((d) => (d.show ? txt(d[0]) + ' ' + d[1] : ''))
+      .text((d) => (d.show ? say(d) : ''))
       .attr('x', (d) => (d.s?.[0] < 0 ? -8 : 8))
       .attr('y', (d) => 4.5 + (d.s?.[1] || 0) * 13)
       .attr('text-anchor', (d) => (d.s?.[0] < 0 ? 'end' : 'start'));
@@ -257,6 +258,7 @@ const Atlas = (() => {
   const stop = () => {
     run++;
     playing = false;
+    if (!wv) return; // a page without the year
     btn();
     paint();
   };
@@ -473,6 +475,23 @@ const Atlas = (() => {
     $('dots').style.width = u(A[2]);
     draw();
   };
+  // A map to look at, for the page of all years. Returns what lights it up: the countries given, `fresh` ones with a ring
+  const still = (el, w) => {
+    const h = Math.round(w * 0.52),
+      proj = d3
+        .geoNaturalEarth1()
+        .rotate([-150, 0])
+        .fitExtent([[4, 4], [w - 4, h - 4]], { type: 'FeatureCollection', features: W }), // prettier-ignore
+      s = S(el).attr('viewBox', `0 0 ${w} ${h}`);
+    s.selectAll('*').remove();
+    const c = s.append('g').selectAll('path').data([...W, ...P]).join('path').attr('d', d3.geoPath(proj)).style('--c', (f) => f.c || 'var(--as)'), // prettier-ignore
+      v = { w, k: 1, world: true, proj, mv: s.append('g'), lb: s.append('g') };
+    return (names, fresh) => {
+      c.attr('class', (f) => 'ct' + (names.includes(PP[f.n] ? '中国' : f.n) ? ' b' : ''));
+      labels(v, Object.fromEntries(names.map((n) => [n, 0])));
+      fresh.forEach((n) => ring(v, PT[n], Stamps.ink(n)));
+    };
+  };
   let ww = innerWidth;
   addEventListener('resize', () => {
     if (innerWidth !== ww && wv && $('world').clientWidth) {
@@ -485,6 +504,7 @@ const Atlas = (() => {
     stop,
     busy: () => playing,
     size,
+    still,
     set: (m, h) => {
       mode = m;
       hold = h;

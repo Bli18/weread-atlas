@@ -80,6 +80,26 @@ assert.deepEqual([P.WR[2026].fin.map((b) => b.i), P.WR[2026].road, P.WR[2026].ho
 assert.deepEqual([P.WR[2026].fin[0].hl, P.WR[2026].fin[0].hd], [['line-1-open'], ['2026-01-02']]);
 assert(!/-no|novel|audio-|hidden|mine|secret|thought|line-0|"sec"/.test(pared), pared);
 
+// A file with only some of the pages holds nothing that only the others would show
+const day = [['2026-01-01', 5]];
+F.data = {
+  WR: { 2026: { year: 2026, hours: 9, months: [9], days: day, readDays: 1, cats: [1], fin: [bk('one', { pg: 95, ds: [3] })], road: [bk('near', { pg: 92 }), bk('half', { pg: 40 })] } },
+  SHELF: ['one', 'near', 'half', 'unread'].map((i) => ({ i, t: 'title-' + i, a: 'author-' + i })),
+  YEARS: [{ y: 2026, h: 9, d: 1 }],
+  META: { asOf: '2026-12-30', hide: ['half', 'one'] },
+  SET: { fin: 90, own: { 'author-one': 1, 'author-unread': 1 }, nm: { unread: 'name', '@author-near': 'name' }, hid: { unread: 1 } },
+};
+const only = (...p) => vm.runInContext(`JSON.stringify(Export.only(data, ${JSON.stringify(p)}, new Set(['one h 1'])))`, F);
+const has = (s, ...yes) => ['unread', 'half', 'line-0', 'thought', 'readDays', '"ds"', '"h":9'].forEach((x) => assert.equal(s.includes(x), yes.includes(x), x + ' ' + s));
+assert.deepEqual(JSON.parse(only('year', 'years', 'notes', 'shelf')), JSON.parse(vm.runInContext('JSON.stringify(data)', F)));
+has(only('year'), 'half', 'readDays', '"ds"', '"h":9');
+has(only('years'), '"h":9');
+has(only('notes'), 'line-0', 'thought');
+has(only('shelf'), 'unread', 'half');
+has(only('year', 'shelf'), 'unread', 'half', 'readDays', '"ds"', '"h":9');
+assert(only('year').includes('line-1-one') && !only('years', 'shelf').includes('line-1'));
+assert.deepEqual(JSON.parse(only('years')).WR[2026].road.map((b) => b.i), ['near']); // prettier-ignore
+
 // Authors looked up on Wikidata: which person of that name, and where they are from
 const W = run(read(new URL('places.js', site)), read(new URL('who.js', site)));
 const row = (n, k, w, c, b, r = '', a = '') =>

@@ -2,7 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-WeRead Passport turns a WeChat Reading (微信读书) history into a bilingual year-in-review page. It runs in two ways from the same `site/` folder: on the reader's own computer through `weread.py`, and as a website through a Cloudflare Worker where visitors paste their own key.
+Keep this file short: change the sentence that is no longer true instead of adding one below it, and leave history to git.
+
+WeRead Passport turns a WeChat Reading (微信读书) history into a bilingual page: a review of each year, all years together, the notes and the bookshelf. It runs in two ways from the same `site/` folder: on the reader's own computer through `weread.py`, and as a website through a Cloudflare Worker where visitors paste their own key.
 
 ## Commands
 
@@ -43,15 +45,17 @@ npx wrangler deploy                 # put it online
 | Settings kept in | `data/settings.json`, given to the page as `window.SET` | `localStorage` key `wr-set` |
 | Recognised by | `window.SET` | `window.API` |
 
-`test_weread.py` fails if the two builds give different output. Nothing compares the two fetch orders, so change `plan()` in both. A third case, the same files on a static host, has neither `window.SET` nor `window.API`: no key panel, no Wikidata lookup. That is the live demo at https://bli18.github.io/weread-passport/: `site()` in `demo.py` packs it, and `pages.yml` publishes it on every push to `main`. `#map`, `#fin` and the other section ids open that section, `#shelf` the shelf; both READMEs link to them.
+`test_weread.py` fails if the two builds give different output. Nothing compares the two fetch orders, so change `plan()` in both. A third case, the same files on a static host, has neither `window.SET` nor `window.API`: no key panel, no Wikidata lookup. That is the live demo at https://bli18.github.io/weread-passport/: `site()` in `demo.py` packs it, and `pages.yml` publishes it on every push to `main`. `#map`, `#fin` and the other section ids open that section, `#years`, `#notes` and `#shelf` the other pages; both READMEs link to them.
 
 `index.html` is shared. `weread.py` inserts `window.SET` and `setup.js` while serving; `page()` in `web/worker.js` replaces the data and app scripts with `build.js` and `web.js`. Both do it by matching the script tags as text, so check both when you change those tags.
 
-**One-file export.** `site/export.js`, loaded by `setup.js` only when asked for, puts the page, its scripts, the data and freshly packed cover sheets into one HTML file. It cuts `index.html` at the first `<script src=` and lists the scripts itself, so a new script has to be added there too. The file defines `window.SAVED` (the reader's choices, read by `store` in `words.js`) and `window.SHEETS`. From the hosted version it also carries the raw replies, stripped of what names the account; `bring_in()` in `weread.py` reads them. A program that imports `weread` can also put the friends' page online: with `share()` and `link()` set, the window shows the buttons for it (`/api/share`), otherwise there are none.
+**Pages.** `EVERY` in `app.js` lists the four pages, `go()` finds the one for a hash. `finder()` is the search, filter and order that notes and shelf share, `settle()` the motion by which covers line up and come down, `Atlas.still()` the map of the all-years page.
+
+**One-file export.** `site/export.js`, loaded by `setup.js` only when asked for, puts the page, its scripts, the data and freshly packed cover sheets into one HTML file. It cuts `index.html` at the first `<script src=` and lists the scripts itself, so a new script has to be added there too. The reader first picks the pages: `Export.only()` keeps what those need in the data and the choices, and sets `window.PAGES`. A new page, or a new field in `data.js`, needs its rule there; `web/test.mjs` checks it. The file defines `window.SAVED` (the reader's choices, read by `store` in `words.js`) and `window.SHEETS`. From the hosted version, with all four pages, it also carries the raw replies, stripped of what names the account; `bring_in()` in `weread.py` reads them. A program that imports `weread` can also put the friends' page online: with `share()` and `link()` set, the window shows the buttons for it (`/api/share`), otherwise there are none.
 
 **Scripts are plain globals loaded in order**, not modules: maps, places, data, text, words, stamps, who, map, app. A name declared twice at the top level breaks the whole page; the tests only parse each file on its own, so open the page after such a change.
 
-**Book records use short keys.** `i` id, `t` title, `a`/`an`/`ak` author as shown / first author / key, `g` country, `p` province, `s` opened, `d` finished, `n` highlights, `r` thoughts, `m` minutes, `q` days read, `pg` progress, `hl`/`hd` highlight texts and dates, `th` thoughts. `ds` holds the days it was read, **counted from `s`**, not dates. `web`, `sec` and `au` mark web novels, privately read books and audiobooks. The full list is `entry()` in `weread.py`.
+**Book records use short keys.** `i` id, `t` title, `a`/`an`/`ak` author as shown / first author / key, `g` country, `p` province, `s` opened, `d` finished, `n` highlights, `r` thoughts, `m` minutes, `q` days read, `pg` progress, `hl`/`hd` highlight texts and dates, `th` thoughts, both in full: `short()` cuts them where there is little room. `ds` holds the days it was read, **counted from `s`**, not dates. `web`, `sec` and `au` mark web novels, privately read books and audiobooks. The full list is `entry()` in `weread.py`.
 
 **Hidden is not removed.** Marked and hidden books stay in `data.js`, and the page filters them. Only `--share` leaves them out. It keeps every highlight, and private books too while they are switched on. For showing the page to others there is `pare()` in `export.js`: a new field in `data.js` that says something private has to be left out there, and `web/test.mjs` checks it.
 
@@ -77,7 +81,7 @@ npx wrangler deploy                 # put it online
 - **A country:** `site/places.js` for name, code, continent and English name; `DEF` in `site/stamps.js` for its own stamp. Without one it gets the stamp of its continent. Name tags are in `BRACKET`, in both `weread.py` and `site/build.js`.
 - **A new API call:** add it to `CALLS` in `web/worker.js` too; the worker refuses everything not listed. A new outside address also needs the Content-Security-Policy there and a line under Privacy in both READMEs.
 - **A section:** it needs an id and a heading; then it is listed under **Export**, the only place to save from, where one section can be picked. That window has a page each for pictures, the poster, the friends' page and the full page (`openOut()`). Check the saved picture: html2canvas sizes `::before` and `::after` by the window on screen, not by the picture, so use elements or backgrounds for anything whose size depends on the width. `.exp` in `style.css` is the look while a picture is drawn, `.sq` the one for squares. `SQ` in `app.js` holds how wide a square may get and which list may be cut short; never cut one whose title gives a number.
-- **README:** `README.md` and `README.zh-CN.md` change together, section by section. What a visitor can try comes first, long text is folded below. Screenshots come from the live demo only: `docs/screenshots/<name>-en.webp` and `-zh.webp`, 840 px wide; `docs/social.png` is the card shown when a link is shared.
+- **README:** `README.md` and `README.zh-CN.md` change together, section by section. What a visitor can try comes first, long text is folded below. Screenshots, demo data only: `docs/screenshots/<name>-en.webp` and `-zh.webp`, 840 px wide, each with a `-dark` twin; `docs/social.png` is the card for shared links.
 
 ## Limits that are not obvious from the code
 
@@ -91,13 +95,29 @@ npx wrangler deploy                 # put it online
 
 These were settled with the maintainer; ask before changing them.
 
+### Settled questions and numbers
+
 - Letting visitors paste their own key into the hosted page is a decision already made.
-- White and grey ground. Colour belongs to finished books: covers, stamps, lit-up countries by continent.
-- Charts use one muted hue in three steps, chosen from six. The reading calendar uses that hue for time and ink for days a book was finished. No rainbow. Show any new colour as a sample and get a yes before it goes into the page.
 - A book counts as finished at 90% and as being read from 15%, both adjustable. The map lights up when a book is finished.
 - Saved pictures match the page: same sections, same numbers, privately read books included unless switched off.
 - Say where the author comes from (“作者来自”), never that the reader visited a country.
 - Show, do not judge: numbers and dates, no comments on how much someone read. Short sentences, no explanations nobody needs, nothing that fits only one reader.
+- Pace: comics are left out (WeRead's category, or under 100 characters a minute, since some are filed elsewhere), and so are books read for less than 30 minutes or at more than 2,000 characters a minute, where WeRead missed most of the time.
+
+### Colour
+
+- White and grey ground. Colour belongs to finished books: covers, stamps, lit-up countries by continent.
+- Charts use one muted hue in three steps, chosen from six. The reading calendar uses that hue for time and ink for days a book was finished. No rainbow. Show any new colour as a sample and get a yes before it goes into the page.
+
+### Motion
+
+- Every section moves in its own way, once, and slowly enough to follow (calendar cells 3.25 ms apart, columns 49 ms). Nothing loops, and nothing starts before it is about mid-screen. First nothing, then the chart, then its numbers.
+- Playing stays on the page, never full screen, at a calm pace. Scrolling, a click or a key pauses it.
+- During a replay each book stays for at least 1 second. No length of the replay beside the button: people took it for the time spent reading.
+
+### Year in review
+
+- New sections are sketched and agreed on before they are built. Sections do not repeat each other. The order: opening, where authors come from (map, stamps, authors), when (totals, calendar, hours), what (finished books, highlights, timelines, in progress), on this day. The poster is in the export window. White and grey grounds alternate.
 - Finished books: covers all the same size in every view, stacked on a line that stays where it is, the view chosen by the reader. On a change the covers line up above the shelf first and then come down stack by stack; nothing drawn on top of a cover. Empty cells of the opening and the poster are blank covers in the chart hue. An ink outline around every digit makes the year readable; the poster and the pictures draw the same one.
 - Authors read more than once: their books side by side on one shelf, those of earlier years faded, all on one screen on a computer.
 - “On this day” has the same size for every date: a calendar sheet and one row for every earlier year, empty or not. Nothing may move while turning.
@@ -105,15 +125,16 @@ These were settled with the maintainer; ask before changing them.
 - Books in progress: the cover has its colour up to where the reading has got. No bars, no stripes.
 - The timeline stands above the maps, so that the covers leaving the year and their landing are in sight together, on a phone too.
 - The map stays plain: no water lines, no full-width version.
-- Every section moves in its own way, once, and slowly enough to follow (calendar cells 3.25 ms apart, columns 49 ms). Nothing loops, and nothing starts before it is about mid-screen. First nothing, then the chart, then its numbers.
-- Playing stays on the page, never full screen, at a calm pace. Scrolling, a click or a key pauses it.
-- Pace: comics are left out (WeRead's category, or under 100 characters a minute, since some are filed elsewhere), and so are books read for less than 30 minutes.
-- The bookshelf shows covers only. Covers must stay sharp: 250×360 in the sprite sheets.
+
+### Bookshelf, header and windows
+
+- Four pages at most: review, all years, notes, bookshelf. No goals, streaks or scores on any of them.
+- The bookshelf shows covers only, standing on thin lines with the year or group at the left. Finished books taken off it stand there too. Every state has its own order: in progress by how far, unopened by authors already read. Covers must stay sharp: 250×360 in the sprite sheets.
+- Notes: one note in a pale box with a button for another, below it the books and the notes of one. A passage a thought quotes is shown once.
+- All years: the finished books of every year in a stack, the months, and the countries by the year they lit up. A click on a year opens it.
 - Bookshelf controls: search, filter and order as quiet buttons beside the title (icons on a phone, where search takes the title's place while in use), the reading states as underlined tabs below, the country and category picked as chips. Every number is what a click on it would show, with the other choices kept.
-- Header: pages on the left, one year in the middle with arrows and a panel of all years, actions on the right as quiet buttons. Below 1200px the actions are icons with names for screen readers; on a phone the update and language buttons are only in Settings, and there is no playing.
+- Header: pages on the left, on the review one year in the middle with arrows and a panel of all years, actions on the right as quiet buttons. Below 1200px the actions are icons with names for screen readers; on a phone the update and language buttons are only in Settings, and there is no playing.
 - Every window has a close button that stays in sight while scrolling (`dialog .hd`, `.x`), and closes with Esc and a click outside. Two exceptions: the first visit, when there is no page behind it, and the text editor, where a stray click would lose edits. Check on a phone, where a window can fill the screen.
-- During a replay each book stays for at least 1 second.
-- New sections are sketched and agreed on before they are built. Sections do not repeat each other. The order: opening, where authors come from (map, stamps, authors), when (totals, calendar, hours), what (finished books, highlights, timelines, in progress), on this day. The poster is in the export window. White and grey grounds alternate.
 
 ## Before pushing
 
