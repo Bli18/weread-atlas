@@ -652,6 +652,7 @@ def log(e):
 
 # A program that imports this file can put its own functions here. before() and after() run around each round;
 # after() returns the names of what it could not update, places() the other copies: [{zh, en, at, by: {zh, en}}]
+friend = None      # friend(html) keeps a page made for friends and returns where; without it the browser downloads the page
 before = after = places = lambda: []
 
 
@@ -822,8 +823,13 @@ class Web(BaseHTTPRequestHandler):
         self.reply(200, b, ctype + ('; charset=utf-8' if ctype.startswith('text') else ''))
 
     def do_POST(self):
-        if not self.ours() or not self.headers.get('Origin') or self.path not in ('/api/start', '/api/text', '/api/set', '/api/auto', '/api/clear'):
+        if not self.ours() or not self.headers.get('Origin') or self.path not in ('/api/start', '/api/text', '/api/set', '/api/auto', '/api/clear', '/api/friend'):
             return self.reply(403)
+        if self.path == '/api/friend':
+            n = int(self.headers.get('Content-Length') or 0)
+            if not friend or n > 100_000_000:
+                return self.reply(404)
+            return self.reply(200, json.dumps({'at': friend(self.rfile.read(n))}, ensure_ascii=False).encode())
         if self.path == '/api/set':
             return self.save_set()
         if self.path == '/api/text':

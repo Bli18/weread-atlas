@@ -252,6 +252,12 @@ fail.clear(); w.AUTO, w.after, w.keychain = False, lambda: [], real_ring
 assert hit('/api/clear', b'{}')[0] == 403 and hit('/api/clear', b'{}', Origin='https://evil.example')[0] == 403
 top = rest()[0]
 assert hit('/api/clear', b'{}', Origin=U)[0] == 200 and rest() == [top], 'the last round has to stay, or the next one starts at once'
+assert hit('/api/friend', b'x', Origin=U)[0] == 404, 'without a folder for it the browser downloads the page'
+kept = []
+w.friend = lambda html: kept.append(html) or 'here'
+assert hit('/api/friend', b'x')[0] == 403 and hit('/api/friend', b'x', Origin='https://evil.example')[0] == 403 and not kept
+assert json.loads(hit('/api/friend', b'<html>', Origin=U)[1]) == {'at': 'here'} and kept == [b'<html>']
+w.friend = None
 # Words: only a computer with the marker file can edit them, only from its own page, and bad braces are refused
 J = lambda k, v, lang='zh': json.dumps({'lang': lang, 'rows': {k: v}}).encode()
 w.COPY = T / 'copy'

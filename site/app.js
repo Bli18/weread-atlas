@@ -2,6 +2,7 @@
 if (window.WR && Object.keys(WR).length) {
   const $ = (i) => document.getElementById(i),
     X = (k, o) => E(txt(k, o)),
+    GUEST = window.GUEST, // a page made for friends (export.js): to look at, nothing to change or fetch
     E = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'),
     N = (n) => n.toLocaleString(LANGS[LANG][0]);
   // Everything taken from data.js. While an update runs, setup.js puts new data in place and fires 'data'
@@ -71,11 +72,11 @@ if (window.WR && Object.keys(WR).length) {
   const hid = (i) => !!(S.hid[i] ?? META.hide.includes(i)),
     vis = (b) => (S.web || !b.web) && (S.priv || !b.sec) && !hid(b.i);
   // Country and province: by hand first, then what came with the book, then Wikidata for what is still blank
-  const from = (b) => {
+  const placed = (b) => {
     const k = Who.key(b.a),
       w = S.auto && S.wiki[k],
       [g, p] = S.own[k] || (w && (!b.g || (b.g === w[0] && !b.p)) ? w : [b.g, b.p]);
-    return english({ ...b, g, p });
+    return { ...b, g, p };
   };
   // On the English page a book goes by its English title and author, where known; zt and za keep the originals.
   // shortcut: of several authors only the first is translated
@@ -86,6 +87,7 @@ if (window.WR && Object.keys(WR).length) {
       ae = b.a && (S.nm[k] || b.ae || (S.tr && S.nw[k]));
     return { ...b, t, a: ae ? b.a.replace(Who.first(b.a), () => ae) : b.a, an: ae || b.an, zt: b.t, za: b.a };
   };
+  const from = (b) => english(placed(b));
   const hay = (b) => [b.t, b.a, b.zt, b.za].join(' ').toLowerCase();
   // data.js holds every book; filter by Settings, then work out what was finished and what is being read each year
   let WR, ALL, SHELF, YEARS, IDX;
@@ -195,14 +197,14 @@ if (window.WR && Object.keys(WR).length) {
       b.n && ['笔记', comma(of('几条划线', b.n), b.r && of('几条想法', b.r))],
     ].filter(Boolean);
     $('dc').innerHTML =
-      `<div class="bd">${cv(b)}<div><h2 id="dt">${E(b.t)}</h2><p>${E(b.a)}</p>${b.zt && (b.zt !== b.t || b.za !== b.a) ? `<p class="zh" lang="zh-CN">${E(`${b.zt}　${b.za}`)}</p>` : ''}<div class="facts">${F.map((f) => `<span>${X(f[0])}<b>${E(f[1])}</b></span>`).join('')}</div>${b.near ? `<p style="margin-top:12px">${X('算读完', { 进度: S.fin })}</p>` : ''}${b.l ? `<p style="margin-top:12px"><a href="${E(b.l)}" target="_blank" rel="noopener">${X('打开微信读书')}</a></p>` : ''}<button class="hide" data-h="${b.i}">${X('隐藏这本')}</button>${b.a && !b.au ? `<details class="wh"><summary>${X('改作者国家')}</summary>${askWhere(b)}</details>` : ''}${en() && !b.au ? `<details class="wh" data-i="${E(b.i)}"><summary>${X('改英文名')}</summary>${askName(b.i, b.t, '书名')}${b.a ? askName('@' + Who.key(b.za), b.an ?? Who.first(b.a), '作者') : ''}</details>` : ''}</div></div>${
+      `<div class="bd">${cv(b)}<div><h2 id="dt">${E(b.t)}</h2><p>${E(b.a)}</p>${b.zt && (b.zt !== b.t || b.za !== b.a) ? `<p class="zh" lang="zh-CN">${E(`${b.zt}　${b.za}`)}</p>` : ''}<div class="facts">${F.map((f) => `<span>${X(f[0])}<b>${E(f[1])}</b></span>`).join('')}</div>${b.near ? `<p style="margin-top:12px">${X('算读完', { 进度: S.fin })}</p>` : ''}${b.l ? `<p style="margin-top:12px"><a href="${E(b.l)}" target="_blank" rel="noopener">${X('打开微信读书')}</a></p>` : ''}${GUEST ? '' : `<button class="hide" data-h="${b.i}">${X('隐藏这本')}</button>`}${b.a && !b.au && !GUEST ? `<details class="wh"><summary>${X('改作者国家')}</summary>${askWhere(b)}</details>` : ''}${en() && !b.au && !GUEST ? `<details class="wh" data-i="${E(b.i)}"><summary>${X('改英文名')}</summary>${askName(b.i, b.t, '书名')}${b.a ? askName('@' + Who.key(b.za), b.an ?? Who.first(b.a), '作者') : ''}</details>` : ''}</div></div>${
         b.th?.length
-          ? `<div class="th"><h3>${X('想法条数', { 条数: b.th.length })}</h3>${b.th
+          ? `<div class="th">${GUEST ? '' : `<h3>${X('想法条数', { 条数: b.th.length })}</h3>`}${b.th
               .slice()
               .sort((x, y) => x.d.localeCompare(y.d))
               .map(thought)
               .join('')}</div>`
-          : b.r != null
+          : b.r != null && !GUEST
             ? `<div class="th"><p>${b.r ? X('想法没取到', { 条数: b.r }) : X('没写想法')}</p></div>`
             : ''
       }`;
@@ -432,6 +434,13 @@ if (window.WR && Object.keys(WR).length) {
       k = b.th?.length ? 't' : 'h';
     return { i, k, x: best(b, k) };
   };
+  const noted = (fin) => fin.filter((b) => b.th?.length || b.hl?.length).sort((a, b) => lvl(b) - lvl(a));
+  const chosen = (T, sv) =>
+    T.slice(0, 3).map((t, j) => {
+      const p = sv[j],
+        b = p && T.find((t) => t.i === p.i);
+      return b && texts(b, p.k)[p.x] != null ? p : fresh(t.i);
+    });
   const drawPick = (j) => {
     const p = picks[j],
       b = ALL[p.i],
@@ -451,6 +460,7 @@ if (window.WR && Object.keys(WR).length) {
         ? `<blockquote><span>${E(t)}</span></blockquote>`
         : `${t.q ? `<blockquote><span>${E(t.q)}</span></blockquote>` : ''}<p class="say">${E(t.c)}</p>`;
     c.querySelector('.tx').scrollTop = 0;
+    c.querySelector('.ft').style.display = GUEST && a.length < 2 ? 'none' : '';
     c.querySelector('.ft span').textContent = `${p.x + 1} / ${a.length}`;
   };
   const list = (j) => {
@@ -855,22 +865,17 @@ if (window.WR && Object.keys(WR).length) {
     if (!fin.length) return out;
     out.push(chap('what', '第三章'));
     out.push(sec('fin', '', X('读完标题', { 本数: fin.length }), W.unknown && X('查不到书名', { 本数: W.unknown }), heaps(W, fin)));
-    const T = fin.filter((b) => b.th?.length || b.hl?.length).sort((a, b) => lvl(b) - lvl(a));
-    if (T.length >= 3) {
+    const T = noted(fin);
+    if (T.length >= (GUEST ? 1 : 3)) {
       py = y;
-      const sv = store.get('wr-pick-' + y, []);
-      picks = [0, 1, 2].map((j) => {
-        const p = sv[j],
-          b = p && T.find((t) => t.i === p.i);
-        return b && texts(b, p.k)[p.x] != null ? p : fresh(T[j].i);
-      });
+      picks = chosen(T, store.get('wr-pick-' + y, []));
       out.push(
         sec(
           'pick',
           'pale',
           X('划线标题'),
           X('划线说明'),
-          `<div class="pick">${picks.map((p, j) => `<article id="pk${j}" data-pk="${j}"><div class="hd"><div class="cvw"></div><div><select aria-label="${X('换一本书')}">${T.map((b) => `<option value="${b.i}">${E(b.t)}</option>`).join('')}</select><p class="sm"></p></div></div><div class="seg2" role="group" aria-label="${X('划线标题')}"><button data-k="t">${X('想法')}</button><button data-k="h">${X('划线')}</button></div><div class="tx"></div><div class="ft"><button data-go="-1" aria-label="${X('上一条')}">←</button><button data-go="1" aria-label="${X('下一条')}">→</button><span></span><button data-all="1">${X('全部列出')}</button></div></article>`).join('')}</div>`,
+          `<div class="pick">${picks.map((p, j) => `<article id="pk${j}" data-pk="${j}"><div class="hd"><div class="cvw"></div><div><select aria-label="${X('换一本书')}">${T.map((b) => `<option value="${b.i}">${E(b.t)}</option>`).join('')}</select><p class="sm"></p></div></div><div class="seg2" role="group" aria-label="${X('划线标题')}"><button data-k="t">${X('想法')}</button><button data-k="h">${X('划线')}</button></div><div class="tx"></div><div class="ft"><button data-go="-1" aria-label="${X('上一条')}">←</button><button data-go="1" aria-label="${X('下一条')}">→</button><span></span>${GUEST ? '' : `<button data-all="1">${X('全部列出')}</button>`}</div></article>`).join('')}</div>`,
         ),
       );
     }
@@ -1348,7 +1353,7 @@ if (window.WR && Object.keys(WR).length) {
       ).size;
     $('foot').textContent = lines(
       txt('页脚', { 日期: full(META.asOf), 进度: Math.min(S.fin, 100) }),
-      no.length && txt('页脚不含', { 内容: listed(no).toLowerCase() }),
+      no.length && !GUEST && txt('页脚不含', { 内容: listed(no).toLowerCase() }),
       np && txt('页脚没标国家', { 本数: np }),
     );
   };
@@ -1880,7 +1885,7 @@ if (window.WR && Object.keys(WR).length) {
       'xl',
       '排版',
       [['m', '手机'], ['w', '电脑'], ...(sh ? [] : [['s', one ? '方图' : '九张方图']])],
-    )}${sh ? '' : sw('xq', '放划线')}${pv ? sw('xv', '放私密书', S.priv ? X('放私密书说明', { 本数: pv }) : '') : ''}${one ? '' : `<details><summary>${X('自己挑')}</summary>${N.map((n) => `<label class="ck"><input type="checkbox" data-id="${n[0]}"${xids.includes(n[0]) ? ' checked' : ''}>${E(n[1])}</label>`).join('')}</details>`}<div id="xs"${web && !dl ? ' hidden' : ''}></div><p id="xe" class="er" role="alert"></p>${!sh && window.onExport ? `<div class="xh"><button type="button" id="xh">${X('导出网页')}</button><p class="sub" id="xhs" role="status">${X('导出说明')}</p></div>` : ''}</div><div class="ph" id="xp" tabindex="0" aria-label="${X('预览')}" aria-live="polite"></div></div>`;
+    )}${sh ? '' : sw('xq', '放划线')}${pv ? sw('xv', '放私密书', S.priv ? X('放私密书说明', { 本数: pv }) : '') : ''}${one ? '' : `<details><summary>${X('自己挑')}</summary>${N.map((n) => `<label class="ck"><input type="checkbox" data-id="${n[0]}"${xids.includes(n[0]) ? ' checked' : ''}>${E(n[1])}</label>`).join('')}</details>`}<div id="xs"${web && !dl ? ' hidden' : ''}></div><p id="xe" class="er" role="alert"></p>${!sh && window.onExport ? `<div class="xh"><button type="button" id="xh">${X('导出网页')}</button><p class="sub" id="xhs" role="status">${X('导出说明')}</p><button type="button" id="xf">${X('给朋友')}</button><p class="sub">${X('给朋友说明')}</p></div>` : ''}</div><div class="ph" id="xp" tabindex="0" aria-label="${X('预览')}" aria-live="polite"></div></div>`;
     sync();
     if (!xd.open) xd.showModal();
     xd.scrollTop = 0;
@@ -1940,6 +1945,7 @@ if (window.WR && Object.keys(WR).length) {
   });
   xd.addEventListener('click', (e) => {
     if (e.target.id === 'xh') onExport(e.target, $('xhs'));
+    if (e.target.id === 'xf') onFriend();
     const b = e.target.closest('[data-sv]');
     if (!b || !shot) return;
     const all = b.dataset.sv === 'all';
@@ -1966,6 +1972,41 @@ if (window.WR && Object.keys(WR).length) {
     xd.innerHTML = '';
   });
   $('bl').onclick = () => openShot('');
+  if (GUEST) {
+    root.classList.add('guest');
+    $('bs').remove();
+    $('bl').remove();
+  }
+  // What export.js asks about when it makes a page for friends
+  window.Mine = {
+    S,
+    placed,
+    cv,
+    shown: (b) => vis(b) && (S.audio || !b.au),
+    // books that stay out unless ticked, the finished ones first
+    books: () => {
+      const st = new Map(SHELF.map((b) => [b.i, b.st]));
+      return Object.values(ALL)
+        .filter((b) => b.sec || b.web || b.au)
+        .map((b) => ({ ...b, st: st.get(b.i) ?? (b.near || b.pg == null ? 3 : b.pg >= S.road ? 2 : 1) }))
+        .sort((a, b) => (b.st % 4) - (a.st % 4))
+        .map((b) => ({ ...b, state: txt(ST.find((s) => s[0] === b.st)[1]) }));
+    },
+    // the highlights and thoughts on show, year by year; hand: picked by the reader, not by the page
+    notes: () =>
+      [...ys, 'all'].flatMap((y) => {
+        const sv = store.get('wr-pick-' + y, []);
+        if (y === 'all' && !sv.length) return [];
+        const T = noted(y === 'all' ? [...new Map(ys.flatMap((k) => WR[k].fin).map((b) => [b.i, b])).values()] : WR[y].fin);
+        return (T.length < 3 ? [] : chosen(T, sv)).map((p) => ({
+          ...p,
+          y,
+          hand: sv.includes(p),
+          b: ALL[p.i],
+          t: texts(ALL[p.i], p.k)[p.x],
+        }));
+      }),
+  };
   // Everything written only once has to be written again when the language changes
   const words = () => {
     LANG = pickLang(S.lang);

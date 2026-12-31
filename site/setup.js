@@ -330,17 +330,32 @@ ${has() ? '' : `<label class="ck"><input id="nw" type="checkbox" checked>${X('�
     paint();
   };
   // “导出网页” in the save window; app.js draws the button and passes it on, with the line below it
-  window.onExport = async (b, p) => {
+  const tool = async () => window.Export || script('export.js');
+  window.onFriend = () => tool().then(() => Export.friend(onExport), console.error);
+  window.onExport = async (b, p, guest) => {
     b.disabled = true;
     try {
-      if (!window.Export) await script('export.js');
-      const [file, bare] = await Export.page((n, all) => (p.textContent = txt('正在放封面', { 第几: n, 张数: all }))),
-        a = D.createElement('a');
+      await tool();
+      const [file, bare] = await Export.page((n, all) => (p.textContent = txt('正在放封面', { 第几: n, 张数: all })), guest),
+        a = D.createElement('a'),
+        size = Math.ceil(file.size / 1e6);
+      // a program around weread.py may have a folder for it; otherwise it is a download like any other
+      const kept =
+        guest &&
+        !web &&
+        (await fetch('api/friend', { method: 'POST', body: file }).then(
+          (r) => r.ok && r.json(),
+          () => null,
+        ));
+      if (kept) {
+        p.textContent = lines(txt('给朋友存好了', { 大小: size, 位置: kept.at }), bare && of('几本没封面', bare));
+        return (b.disabled = false);
+      }
       a.href = URL.createObjectURL(file);
-      a.download = `reading-${new Date().toLocaleDateString('sv')}.html`;
+      a.download = `reading-${guest ? 'for-friends-' : ''}${new Date().toLocaleDateString('sv')}.html`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
-      p.textContent = lines(txt('导出好了', { 大小: Math.ceil(file.size / 1e6) }), bare && of('几本没封面', bare));
+      p.textContent = lines(txt('导出好了', { 大小: size }), bare && of('几本没封面', bare));
     } catch (e) {
       console.error(e);
       p.textContent = txt('没导出');

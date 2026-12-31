@@ -153,6 +153,9 @@ WeRead does not let other websites call its API from a browser, so the worker pa
 - Books, thoughts and highlights are fetched, worked out and kept in the visitor's browser. **Clear data** removes them.
 - **Export page**, under **Save pictures**, turns what the browser holds into one HTML file that opens without this
   site. `python3 weread.py --import` moves such a file into the local version.
+- **Export a page for friends**, in the same place, makes a file to show around. Hidden books stay out; privately read
+  books, web novels, audiobooks, highlights and thoughts go in only if you tick them. What is not ticked is not in the
+  file, and there are no Settings. Total hours and days still count all books.
 - What the lists do not know about authors and titles is looked up on Wikidata, straight from the visitor's browser.
 - The worker only accepts requests from its own page, for the eight read-only calls the page needs.
 

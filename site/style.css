@@ -2671,6 +2671,34 @@ footer {
   align-items: center;
   font-weight: 400;
 }
+/* What goes into a page for friends */
+#fd fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+#fd legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+#fd legend small,
+#fd .bn small {
+  color: var(--mute);
+  font-weight: 400;
+  font-size: 13px;
+}
+#fd .li {
+  display: flex;
+  font-weight: 400;
+  padding: 8px 6px 8px 0;
+}
+#fd .bn {
+  flex: 1;
+}
+#fd input[type='search'] {
+  width: 100%;
+}
 /* Updating by itself, and the log of what each round brought */
 .set select,
 .set input[type='time'] {
@@ -2941,6 +2969,9 @@ footer {
   #bu,
   #lg {
     display: none; /* still in Settings */
+  }
+  .guest #lg {
+    display: block; /* no Settings there */
   }
   #yp,
   #yx {

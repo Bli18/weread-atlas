@@ -197,6 +197,14 @@
 导出好了（可用 {大小}） = Saved, {大小} MB.
 几本没封面（可用 {n}） = {n|book has|books have} no cover and show the title instead.
 没导出 = The page was not exported. Check your connection and try again.
+给朋友 = Export a page for friends
+给朋友说明 = Friends can look around, without Settings. Privately read books go in only if you tick them.
+给朋友总数 = What you leave unticked is not written into the file. Total hours and days still count all your books.
+默认不放 = Books left out by default
+给朋友划线 = These are the ones on show for each year. The ones you picked are already ticked.
+已勾几个（可用 {勾} {共}） = {勾} / {共} ticked
+给朋友导出 = Export
+给朋友存好了（可用 {大小} {位置}） = Saved, {大小} MB, at {位置}.
 
 [One book]
 开始 = Started

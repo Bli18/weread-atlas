@@ -52,7 +52,7 @@ npx wrangler deploy                 # put it online
 
 **Book records use short keys.** `i` id, `t` title, `a`/`an`/`ak` author as shown / first author / key, `g` country, `p` province, `s` opened, `d` finished, `n` highlights, `r` thoughts, `m` minutes, `q` days read, `pg` progress, `hl`/`hd` highlight texts and dates, `th` thoughts. `ds` holds the days it was read, **counted from `s`**, not dates. `web`, `sec` and `au` mark web novels, privately read books and audiobooks. The full list is `entry()` in `weread.py`.
 
-**Hidden is not removed.** Marked and hidden books stay in `data.js`, and the page filters them. Only `--share` leaves them out.
+**Hidden is not removed.** Marked and hidden books stay in `data.js`, and the page filters them. Only `--share` leaves them out. It keeps every highlight, and private books too while they are switched on. For showing the page to others there is `pare()` in `export.js`: a new field in `data.js` that says something private has to be left out there, and `web/test.mjs` checks it.
 
 **Views of a section.** `part(id, views)` in `app.js` draws the switch of the finished books, the hours and the timelines, and remembers the choice in `wr-view`. A view that cannot be drawn is not offered, for example lengths while more than a third of the books have none. Saved pictures show the view on screen.
 
