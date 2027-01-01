@@ -350,6 +350,8 @@ nav a[aria-current] {
 
 /* Opening: the year spelled out in covers */
 .open {
+  position: relative;
+  z-index: 1;
   background: var(--pale);
   padding-block: clamp(12px, 8svh - 35px, 46px);
   min-height: calc(100svh - 130px);
@@ -3232,6 +3234,15 @@ mark {
   gap: 8px;
   margin-bottom: 8px;
 }
+/* the painted themes: a piece of the wall */
+.cs.ts {
+  grid-template-columns: repeat(2, 1fr);
+}
+.ts span {
+  height: 64px;
+  border-radius: 3px;
+  background: var(--w-chip) center / cover;
+}
 .cs button {
   display: grid;
   gap: 7px;
@@ -3604,6 +3615,7 @@ dialog .hd button {
   --w: 84px;
 }
 footer {
+  overflow-anchor: none; /* on a slow start only the footer is there, and the page must not follow it down */
   padding-block: 28px 56px;
   color: var(--mute);
   font-size: 14px;
@@ -4086,9 +4098,6 @@ footer {
   #bu,
   #lg {
     display: none; /* still in Settings */
-  }
-  .guest #lg {
-    display: block; /* no Settings there */
   }
   #yp,
   #yx {
@@ -4903,6 +4912,604 @@ footer {
   }
   .ring {
     display: none;
+  }
+}
+/* The four painted themes, chosen in Settings like the six colours. Everything above stays as it is without them: each rule here asks
+   for data-th, which themes.js sets along with data-dk (dark). Only the colour in use loads its pictures. The pictures of a theme: wall and tall
+   (behind the year, wide screens and phones), cols (strips of it), slab (ten strips of cloth), calm and calmd (grounds), deep (dark ground),
+   tile and tiled (blank covers), leaf (a finished day), chip (in Settings). The one strong colour of a theme is for the longest month,
+   the finished days and a seam or two: if it is everywhere it no longer stands out. */
+[data-col='霜白枫林'] {
+  --paper: light-dark(#d9d6cc, #191c17);
+  --pale: light-dark(#cac6bb, #22261f);
+  --ink: light-dark(#1f231d, #dedccf);
+  --mute: light-dark(#3c4136, #a5a997);
+  --line: light-dark(#b7b4a8, #373c31);
+  --land: light-dark(#b4b3a7, #30352b);
+  --bar: light-dark(#737868, #8a8f7d);
+  --mark: light-dark(#cdcb95, #4d5230);
+  --g0: light-dark(#a3ab96, #414b38);
+  --g1: light-dark(#6f7c62, #718161);
+  --g2: light-dark(#38432f, #a9b795);
+  --as: light-dark(#4c5f42, #9fb085);
+  --eu: light-dark(#4d6670, #8ba7b0);
+  --af: light-dark(#77723a, #b3ab6c);
+  --sa: light-dark(#94562b, #cb925f);
+  --na: light-dark(#6f5760, #b2959e);
+  --oc: light-dark(#416f68, #80ada4);
+  --date: light-dark(#83401f, #d08d63);
+  --done: light-dark(#a8552c, #c47546);
+  --w-wall: url(art/birch-wall.webp);
+  --w-tall: url(art/birch-tall.webp);
+  --w-cols: url(art/birch-cols.webp);
+  --w-slab: url(art/birch-slab.webp);
+  --w-calm: url(art/birch-calm.webp);
+  --w-deep: url(art/birch-deep.webp);
+  --w-tile: url(art/birch-tile.webp);
+  --w-leaf: url(art/birch-leaf.webp);
+  --w-chip: url(art/birch-chip.webp);
+  --w-veil: rgb(32 38 31 / 0.4);
+  --w-mist: 32 38 31;
+  --w-spine: #171c16;
+  --w-line: light-dark(#23281f, #d3d2c4);
+  --w-page: #dedbcf;
+  --w-m1: rgb(118 132 105 / 0.62);
+  --w-m2: rgb(44 54 37 / 0.74);
+  --w-night: #20261f;
+  --w-day: #dedccf;
+  --w-dusk: #b3b7a4;
+  --w-axis: #7d8770;
+  --w-rim: #a86f50;
+  --w-c1: light-dark(#333a2e, #8d9486);
+  --w-c0: light-dark(#bbb8ac, #2a2f26);
+  --w-cm: 0.94;
+}
+[data-col='霜白枫林'][data-dk] {
+  --w-calm: url(art/birch-calmd.webp);
+  --w-tile: url(art/birch-tiled.webp);
+  --w-page: #22251e;
+  --w-spine: #7d8774;
+  --w-m1: rgb(84 98 72 / 0.62);
+  --w-m2: rgb(172 184 152 / 0.66);
+}
+[data-col='玄柏映雪'] {
+  --paper: light-dark(#c9c1b3, #171512);
+  --pale: light-dark(#b4ada1, #1f1d1a);
+  --ink: light-dark(#191714, #e2d9c8);
+  --mute: light-dark(#342f27, #b0a48f);
+  --line: light-dark(#a59d8f, #3a352d);
+  --land: light-dark(#a09889, #332f28);
+  --bar: light-dark(#736a5a, #93886f);
+  --mark: light-dark(#d6b877, #5b4719);
+  --g0: light-dark(#9d9586, #47413a);
+  --g1: light-dark(#5d635b, #7b7666);
+  --g2: light-dark(#232723, #c9bda5);
+  --as: light-dark(#4a5a50, #8ea495);
+  --eu: light-dark(#5b5f63, #9aa2a8);
+  --af: light-dark(#6a6436, #aaa569);
+  --sa: light-dark(#7a4a2b, #bf8157);
+  --na: light-dark(#685650, #ab968c);
+  --oc: light-dark(#4b6864, #89a8a1);
+  --date: light-dark(#6a430f, #d4a658);
+  --done: light-dark(#a8782c, #d2a453);
+  --w-wall: url(art/pine-wall.webp);
+  --w-tall: url(art/pine-tall.webp);
+  --w-cols: url(art/pine-cols.webp);
+  --w-slab: url(art/pine-slab.webp);
+  --w-calm: url(art/pine-calm.webp);
+  --w-deep: url(art/pine-deep.webp);
+  --w-tile: url(art/pine-tile.webp);
+  --w-leaf: url(art/pine-leaf.webp);
+  --w-chip: url(art/pine-chip.webp);
+  --w-veil: transparent;
+  --w-far: 0.28;
+  --w-mist: 196 188 174;
+  --w-spine: #0f0f0e;
+  --w-line: light-dark(#161513, #ddd3c0);
+  --w-page: #d8d0c2;
+  --w-m1: rgb(108 112 100 / 0.62);
+  --w-m2: rgb(28 31 27 / 0.74);
+  --w-night: #1c1b19;
+  --w-day: #e2d9c8;
+  --w-dusk: #b0a48f;
+  --w-axis: #5b5344;
+  --w-rim: #c9a661;
+  --w-c1: #a39b8a;
+  --w-c0: #282621;
+  --w-cm: 0.74;
+}
+[data-col='玄柏映雪'][data-dk] {
+  --w-calm: url(art/pine-calmd.webp);
+  --w-tile: url(art/pine-tiled.webp);
+  --w-far: 0.5;
+  --w-veil: rgb(27 25 22 / 0.42);
+  --w-mist: 27 25 22;
+  --w-page: #24211c;
+  --w-spine: #736c5e;
+  --w-m1: rgb(104 99 85 / 0.62);
+  --w-m2: rgb(200 188 163 / 0.66);
+}
+[data-col='雪梅叠境'] {
+  --paper: light-dark(#d5c9be, #171416);
+  --pale: light-dark(#c5b8ac, #201c1f);
+  --ink: light-dark(#211a1d, #e6dad1);
+  --mute: light-dark(#40332e, #b09f97);
+  --line: light-dark(#b5a79b, #3a3235);
+  --land: light-dark(#b0a296, #332c2f);
+  --bar: light-dark(#7b6a63, #8f7d77);
+  --mark: light-dark(#dcb0a2, #5c2d28);
+  --g0: light-dark(#ab9a90, #483a3f);
+  --g1: light-dark(#7c6165, #86676b);
+  --g2: light-dark(#382a32, #c4a9a3);
+  --as: light-dark(#6d4a58, #b391a0);
+  --eu: light-dark(#4b5866, #8f9fae);
+  --af: light-dark(#666842, #a3a77b);
+  --sa: light-dark(#84592e, #c1965f);
+  --na: light-dark(#74504a, #b98e84);
+  --oc: light-dark(#4b6c6b, #89adaa);
+  --date: light-dark(#842c24, #e08c7c);
+  --done: light-dark(#8a342b, #b9544a);
+  --w-wall: url(art/plum-wall.webp);
+  --w-tall: url(art/plum-tall.webp);
+  --w-cols: url(art/plum-cols.webp);
+  --w-slab: url(art/plum-slab.webp);
+  --w-calm: url(art/plum-calm.webp);
+  --w-deep: url(art/plum-deep.webp);
+  --w-tile: url(art/plum-tile.webp);
+  --w-leaf: url(art/plum-leaf.webp);
+  --w-chip: url(art/plum-chip.webp);
+  --w-veil: rgb(34 27 32 / 0.5);
+  --w-mist: 30 26 29;
+  --w-spine: #17121a;
+  --w-line: light-dark(#211a1e, #ddd0c6);
+  --w-page: #dfd3c8;
+  --w-m1: rgb(132 105 109 / 0.62);
+  --w-m2: rgb(54 39 47 / 0.74);
+  --w-night: #1e1a1d;
+  --w-day: #e6dad1;
+  --w-dusk: #b6a69d;
+  --w-axis: #7d6c68;
+  --w-rim: #9c5348;
+  --w-c1: light-dark(#393036, #998f93);
+  --w-c0: light-dark(#bbada1, #2b2528);
+  --w-cm: 0.94;
+}
+[data-col='雪梅叠境'][data-dk] {
+  --w-calm: url(art/plum-calmd.webp);
+  --w-tile: url(art/plum-tiled.webp);
+  --w-page: #272125;
+  --w-spine: #8b7b71;
+  --w-m1: rgb(112 84 90 / 0.62);
+  --w-m2: rgb(198 170 164 / 0.66);
+}
+[data-col='蓝谷玄冰'] {
+  --paper: light-dark(#cbd3d5, #121a22);
+  --pale: light-dark(#b8c1c4, #18222c);
+  --ink: light-dark(#13202c, #dfe4e2);
+  --mute: light-dark(#2f3f4b, #a0b1bb);
+  --line: light-dark(#a1aeb4, #2e3c49);
+  --land: light-dark(#9dabb2, #293743);
+  --bar: light-dark(#5f7484, #8095a3);
+  --mark: light-dark(#d5c6b1, #4c3a29);
+  --g0: light-dark(#93a6ae, #35495a);
+  --g1: light-dark(#567488, #5f7d91);
+  --g2: light-dark(#1d3a54, #a5c0ce);
+  --as: light-dark(#2f5573, #86aac4);
+  --eu: light-dark(#45686a, #8db0b0);
+  --af: light-dark(#66653f, #aaa87a);
+  --sa: light-dark(#8a5530, #cf9262);
+  --na: light-dark(#5c5674, #a39dbd);
+  --oc: light-dark(#2f6b69, #7fb3ae);
+  --date: light-dark(#76401c, #dc9d69);
+  --done: light-dark(#ac6a3a, #cf8a55);
+  --w-wall: url(art/ice-wall.webp);
+  --w-tall: url(art/ice-tall.webp);
+  --w-cols: url(art/ice-cols.webp);
+  --w-slab: url(art/ice-slab.webp);
+  --w-calm: url(art/ice-calm.webp);
+  --w-deep: url(art/ice-deep.webp);
+  --w-tile: url(art/ice-tile.webp);
+  --w-leaf: url(art/ice-leaf.webp);
+  --w-chip: url(art/ice-chip.webp);
+  --w-veil: rgb(18 32 48 / 0.36);
+  --w-mist: 18 32 48;
+  --w-spine: #0d1824;
+  --w-line: light-dark(#12202d, #cfd8da);
+  --w-page: #d3d9d9;
+  --w-m1: rgb(84 116 138 / 0.62);
+  --w-m2: rgb(24 46 68 / 0.76);
+  --w-night: #122030;
+  --w-day: #dfe4e2;
+  --w-dusk: #a5b5be;
+  --w-axis: #5f7888;
+  --w-rim: #d29a6b;
+  --w-c1: #8fa9b8;
+  --w-c0: #1d3041;
+  --w-cm: 0.8;
+}
+[data-col='蓝谷玄冰'][data-dk] {
+  --w-calm: url(art/ice-calmd.webp);
+  --w-tile: url(art/ice-tiled.webp);
+  --w-page: #1a2530;
+  --w-spine: #7f96a3;
+  --w-m1: rgb(70 98 120 / 0.62);
+  --w-m2: rgb(164 188 200 / 0.66);
+}
+
+/* the wall behind the year */
+.open > .in {
+  z-index: 1;
+}
+.sc {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+}
+.sc > * {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.sc > .w-foot {
+  z-index: 1;
+}
+[data-dk] .sc > u {
+  inset: 0;
+  z-index: 2;
+  background: rgb(14 14 13 / 0.56);
+}
+[data-th] :is(.open, .hero, .pale) {
+  background: var(--pale) var(--w-calm) 50% 0 / max(100%, 1500px) auto;
+}
+[data-col='蓝谷玄冰'] #open {
+  background:
+    linear-gradient(rgb(62 87 105 / 0.88), rgb(62 87 105 / 0.88)),
+    var(--w-calm) 50% 0 / max(100%, 1500px) auto;
+}
+[data-col='玄柏映雪'] #h1 {
+  color: #e9dfcb;
+}
+[data-col='蓝谷玄冰'] #h1 {
+  color: #e8e4da;
+}
+[data-th] :is(.turn i[data-b], .dg .gone, .dg .e),
+[data-th] .turn i[data-b]::after {
+  background: var(--w-tile) var(--tx, 0) var(--ty, 0) / 480px;
+  border-left-color: var(--w-spine);
+}
+[data-th] .pl:not(.sh) .on {
+  background: var(--w-line);
+}
+.rise .sc > i:not(.w-foot) {
+  animation: fade 1.6s calc(var(--k) * 70ms) ease-out backwards;
+}
+.rise .sc > i.w-down {
+  animation: wdown 1.5s calc(var(--k) * 70ms + 0.25s) cubic-bezier(0.25, 0.6, 0.2, 1) backwards;
+}
+.rise .sc > i.w-up {
+  animation: wup 1.7s calc(var(--k) * 70ms + 0.35s) cubic-bezier(0.25, 0.6, 0.2, 1) backwards;
+}
+@keyframes wdown {
+  from {
+    transform: translateY(-101%);
+  }
+}
+@keyframes wup {
+  from {
+    transform: translateY(101%);
+  }
+}
+/* every section: the paper does not cover the whole wall, its strips show at the sides */
+[data-th] main section:not(.open, .hero, .pale) {
+  background:
+    linear-gradient(color-mix(in srgb, var(--paper) 50%, transparent), color-mix(in srgb, var(--paper) 50%, transparent)),
+    var(--w-calm) 30% 0 / max(100%, 1100px) auto;
+}
+[data-th] main section:not(.open) {
+  position: relative;
+}
+[data-th] main section:not(.open) > .in {
+  z-index: 1;
+}
+.w-side {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+  opacity: 0.74;
+}
+.w-side i,
+.w-edge {
+  position: absolute;
+  background: var(--w-slab) 0 0 / 640px 260px no-repeat;
+}
+[data-dk] :is(.w-side i, .w-edge) {
+  opacity: 0.55;
+}
+/* dark sections on a light page */
+[data-col='霜白枫林'] #time,
+[data-col='玄柏映雪'] #cal,
+[data-col='雪梅叠境'] #time,
+[data-col='蓝谷玄冰'] :is(#cal, #time) {
+  --ink: var(--w-day);
+  --mute: var(--w-dusk);
+  color-scheme: dark;
+  color: var(--w-day);
+  background: var(--w-night) var(--w-deep) 50% 0 / max(100%, 1500px) auto;
+}
+.ix.w-dark:not(:hover) {
+  color-scheme: dark;
+}
+/* months and years */
+[data-th] #time .cols {
+  height: 262px;
+  border-color: var(--w-axis);
+}
+[data-th] #time .cols em {
+  position: relative;
+  z-index: 2;
+}
+[data-th] #time .cols b {
+  position: relative;
+  width: 100%;
+  border-radius: 0;
+  background: none !important;
+  overflow: hidden;
+  overflow: clip;
+}
+.cols b > * {
+  position: absolute;
+  bottom: 0;
+}
+.cols b > i {
+  background: var(--w-slab) 0 0 / 640px 260px no-repeat;
+  box-shadow:
+    1px 0 rgb(8 8 6 / 0.34),
+    5px 0 8px -2px rgb(8 8 6 / 0.42),
+    inset 1px 0 rgb(255 250 238 / 0.16),
+    inset 0 1px rgb(255 250 238 / 0.42);
+}
+.cols b > i:last-of-type {
+  box-shadow:
+    1px 0 rgb(8 8 6 / 0.34),
+    inset 0 1px rgb(255 250 238 / 0.5);
+}
+.cols b > i.w-pale {
+  background-image: linear-gradient(var(--w-veil), var(--w-veil)), var(--w-slab);
+  background-repeat: repeat, no-repeat;
+}
+.cols b > i.w-far {
+  opacity: var(--w-far, 0.5);
+  box-shadow: none;
+}
+.cols b > u {
+  inset: 52% 0 0;
+  background: linear-gradient(transparent, rgb(var(--w-mist) / 0.3) 55%, rgb(var(--w-mist) / 0.66));
+}
+.cols .w-top b > u {
+  top: 78%;
+}
+.cols .w-top em {
+  font-weight: 700;
+}
+[data-th] #time .cols .w-low b {
+  overflow: visible;
+  clip-path: inset(-400px 0 0);
+}
+[data-th] #time .cols div:hover b {
+  filter: brightness(1.14);
+}
+/* the calendar: one colour by depth, and the accent for a day a book was finished */
+[data-th] #cal :is(.cal i:not(.f, .off), .key2 .lv) {
+  background: color-mix(in srgb, var(--w-c1) calc(var(--p) * var(--w-cm)), var(--w-c0));
+}
+[data-th] .cal i.f {
+  border-radius: 2px;
+  background: var(--w-leaf) var(--tx, 30%) var(--ty, 40%) / 220px;
+  box-shadow: 0 0 0 0.5px var(--w-rim);
+}
+[data-th] .key2 span:last-child b {
+  width: 24px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--w-leaf) 30% 40% / 120px !important;
+}
+/* totals: a piece of cloth behind each, none as high as the next */
+[data-th] #when .big p {
+  color: color-mix(in srgb, var(--ink) 22%, var(--mute));
+}
+[data-th] #when h2 {
+  position: relative;
+  z-index: 1;
+}
+[data-th] #when .big > div {
+  position: relative;
+  z-index: 0;
+  border-top-color: transparent;
+}
+#when .big u {
+  position: absolute;
+  z-index: -1;
+  inset: var(--ft, -30px) var(--fr, -19px) -72px var(--fl, -20px);
+  background:
+    linear-gradient(rgb(var(--fc)), rgb(var(--fc))),
+    var(--w-calm) var(--fx, 20%) 40% / 1500px;
+}
+#when .big u + u {
+  inset: -2px auto auto 0;
+  width: var(--rw, 60px);
+  height: 5px;
+  background: var(--w-slab) var(--rx, 0) -40px / 640px 260px;
+}
+#when .big > div:nth-child(1) {
+  --fc: 20 20 14 / 0.075;
+  --ft: -58px;
+  --fl: -60px;
+  --fr: -8px;
+  --rx: 0;
+  --fx: 5%;
+}
+#when .big > div:nth-child(2) {
+  --fc: 255 252 242 / 0.2;
+  --ft: -24px;
+  --fl: -32px;
+  --fr: -34px;
+  --rx: -576px;
+  --rw: 34px;
+  --fx: 40%;
+}
+#when .big > div:nth-child(3) {
+  --fc: 20 20 14 / 0.035;
+  --ft: -96px;
+  --fl: -6px;
+  --fr: -12px;
+  --rx: -64px;
+  --fx: 66%;
+}
+#when .big > div:nth-child(4) {
+  --fc: 20 20 14 / 0.12;
+  --ft: -40px;
+  --fl: -28px;
+  --fr: -44px;
+  --rx: -384px;
+  --rw: 46px;
+  --fx: 90%;
+}
+[data-dk] #when .big > div:nth-child(2n) {
+  --fc: 255 250 236 / 0.045;
+}
+@media (max-width: 767px) {
+  #when .big > div:nth-child(n) {
+    --ft: -14px;
+    --fl: -16px;
+    --fr: -16px;
+  }
+  #when .big > div:not(:last-child) u:not(u + u) {
+    bottom: -14px;
+  }
+}
+/* the passport: cloth for its cover, strips of two tones on its pages */
+[data-th] .stamps:not(.pv) {
+  --fold: linear-gradient(
+    90deg,
+    transparent 44%,
+    rgb(0 0 0 / 0.035) 48.6%,
+    rgb(0 0 0 / 0.17) 50%,
+    rgb(255 255 255 / 0.3) 50.25%,
+    rgb(0 0 0 / 0.03) 52%,
+    transparent 57%
+  );
+  --tint: 255 253 246 / 0.2;
+  --shade: 40 40 30 / 0.05;
+  position: relative;
+  border: 10px solid transparent;
+  margin-inline: -10px;
+  border-radius: 3px;
+  background:
+    var(--fold) padding-box,
+    linear-gradient(
+        90deg,
+        rgb(var(--shade)) 0 6.5%,
+        transparent 0 17%,
+        rgb(var(--tint)) 0 29.5%,
+        rgb(var(--shade)) 0 33%,
+        transparent 0 58%,
+        rgb(var(--shade)) 0 66%,
+        rgb(var(--tint)) 0 71%,
+        transparent 0 88%,
+        rgb(var(--tint)) 0
+      )
+      padding-box,
+    linear-gradient(color-mix(in srgb, var(--w-page) 50%, transparent), color-mix(in srgb, var(--w-page) 50%, transparent)) padding-box,
+    var(--w-calm) 50% / cover padding-box,
+    linear-gradient(var(--w-cover, transparent), var(--w-cover, transparent)) border-box,
+    var(--w-tile) 0 0 / 480px border-box;
+  box-shadow: 0 24px 40px 4px rgb(20 20 16 / 0.2);
+}
+[data-th] .stamps #unf {
+  color: var(--ink);
+}
+[data-th][data-dk] .stamps:not(.pv) {
+  --w-cover: rgb(14 15 12 / 0.66);
+  --fold: linear-gradient(90deg, transparent 44%, rgb(0 0 0 / 0.2) 48.6%, rgb(0 0 0 / 0.5) 50%, transparent 55%);
+  --tint: 255 250 236 / 0.035;
+  --shade: 0 0 0 / 0.16;
+}
+/* shelves, the months of every year, the note on show, the calendar sheet */
+[data-th] :is(.ar p, .aus > i) {
+  background: var(--w-cols) 0 100% / 100% 5px no-repeat;
+}
+[data-th] .bin b {
+  background:
+    var(--w-cols) 0 0 / 100% 5px no-repeat,
+    linear-gradient(light-dark(rgb(0 0 0 / 0.13), rgb(0 0 0 / 0.5)), transparent) 0 5px / 100% 9px no-repeat;
+}
+[data-th] .skr .covers i {
+  height: 3px;
+  bottom: -9px;
+  background: var(--w-cols) 0 0 / 100% 3px;
+}
+[data-th] .skr .pc i {
+  bottom: 19px;
+}
+[data-th] .mos .l1 {
+  background:
+    linear-gradient(var(--w-m1), var(--w-m1)),
+    var(--w-cols) calc(var(--n) * 7.3% + 3%) 40% / 900px;
+}
+[data-th] .mos .l2 {
+  background:
+    linear-gradient(var(--w-m2), var(--w-m2)),
+    var(--w-cols) calc(var(--n) * 7.3% + 3%) 70% / 900px;
+}
+[data-th] .lead {
+  background:
+    linear-gradient(90deg, var(--pale) calc(100% - 216px), transparent 0) 0 0 / 100% 100%,
+    linear-gradient(90deg, var(--pale) calc(100% - 172px), transparent 0) 0 0 / 100% 36% no-repeat,
+    linear-gradient(90deg, var(--pale) calc(100% - 192px), transparent 0) 0 100% / 100% 17% no-repeat,
+    var(--w-wall) 100% 42% / auto 190%;
+}
+@media (max-width: 767px) {
+  [data-th] .lead {
+    background:
+      var(--w-cols) 0 0 / 100% 6px no-repeat,
+      var(--pale);
+  }
+}
+[data-th] .leaf .bind {
+  background:
+    radial-gradient(circle at 50%, var(--hole) 4px, transparent 4.6px) 22% 50% / 14px 14px no-repeat,
+    radial-gradient(circle at 50%, var(--hole) 4px, transparent 4.6px) 78% 50% / 14px 14px no-repeat,
+    var(--w-cols) 30% 20% / 700px auto;
+}
+/* what moves */
+[data-th].anim #time:not(.seen) .cols b {
+  transform: none;
+}
+[data-th].anim #time:not(.seen) .cols b > i {
+  transform: translateY(102%);
+}
+[data-th] .go .cols b {
+  animation: none;
+}
+[data-th].anim .go .cols b > i {
+  animation: wgrow var(--t) var(--d) cubic-bezier(0.5, 0.03, 0.12, 1) both;
+}
+[data-th].anim .go .cols em,
+[data-th].anim .go #time .ax small,
+[data-th].anim #time.go .ax small {
+  animation: fade 0.7s var(--e) backwards;
+}
+[data-th].anim .go .cal i.f {
+  animation: cell 0.6s calc(var(--n) * 3.25ms + 0.5s) var(--out) backwards;
+}
+@keyframes wgrow {
+  from {
+    transform: translateY(102%);
   }
 }
 /* Browsers from before 2023 cannot mix colours: the same steps as transparency. words.js does the rest for them */

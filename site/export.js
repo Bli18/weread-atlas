@@ -316,6 +316,16 @@ ${tabs
     }
     const head = await text('./'),
       css = await text('style.css'),
+      // the pictures of the painted themes: in the file once each, as the style sheet names them
+      art = Object.fromEntries(
+        await Promise.all(
+          [...new Set(css.match(/art\/[\w-]+\.webp/g))].map(async (f) => {
+            const r = await fetch(f);
+            if (!r.ok) throw Error(f);
+            return [f, await b64(await r.blob())];
+          }),
+        ),
+      ),
       list = async (...f) => (await Promise.all(f.map((n) => text(n + '.js')))).map(js).join('');
     const parts = [
       head
@@ -326,7 +336,13 @@ ${tabs
       js(
         `Object.assign(window, ${json({ SAVED, WR, SHELF, YEARS, META, PAGES, ...(guest && { GUEST: 1 }) })});\nwindow.SHEETS = ${json(sheets)}.map((s) => URL.createObjectURL(new Blob([Uint8Array.from(atob(s), (c) => c.charCodeAt(0))], { type: 'image/jpeg' })));`,
       ),
-      await list('text', 'words', 'stamps', 'who', 'map', 'app'),
+      js(
+        `window.ART = ${json(art)};
+document.querySelectorAll('style').forEach((e) => {
+  if (e.textContent.includes('url(art/')) e.textContent = e.textContent.replace(/art\\/[\\w-]+\\.webp/g, (f) => ART[f] ? (ART[f] = ART[f].startsWith('blob:') ? ART[f] : URL.createObjectURL(new Blob([Uint8Array.from(atob(ART[f]), (c) => c.charCodeAt(0))], { type: 'image/webp' }))) : f);
+});`,
+      ),
+      await list('text', 'words', 'stamps', 'who', 'map', 'themes', 'app'),
       raw,
       '</body></html>\n',
     ];

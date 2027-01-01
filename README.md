@@ -67,6 +67,12 @@ Click a picture to open that page in the demo.
 
 **Play**, at the top of the review, goes through it at a calm pace, one section after another. English and Chinese, six colors, light and dark.
 
+### Four painted themes
+
+<img src="docs/screenshots/themes-en.webp" alt="Frosted Maple, Cypress and Snow, Winter Plum, Glacier Valley">
+
+<sub>Frosted Maple, Cypress and Snow, Winter Plum and Glacier Valley. The wall runs through every section, the columns are cut from it, and the one strong color is kept for the longest month and the days a book was finished. Pick one under <b>Settings</b>.</sub>
+
 ## Take it with you
 
 <img src="docs/screenshots/phone-en.webp" alt="On a phone">
@@ -153,7 +159,7 @@ tries a new key first and keeps the old one if WeRead refuses it.
   site. With all four pages in it, `python3 weread.py --import` moves such a file into the local version.
 - **Page for friends**, in the same place, makes a file to show around, again with the pages you pick. Hidden books stay out. Books you
   uploaded, web novels, private books and audiobooks each have a tab, and go in only if you pick their covers; so do
-  highlights and thoughts. What is not picked is not in the file, and there are no Settings. Total hours and days still count all books.
+  highlights and thoughts. What is not picked is not in the file, and Settings there has only language, colors, light or dark and the map replay. Total hours and days still count all books.
 - What the lists do not know about authors and titles is looked up on Wikidata, straight from the visitor's browser.
 - The worker only accepts requests from its own page, for the eight read-only calls the page needs.
 
@@ -179,7 +185,7 @@ The MIT license covers the code here. It gives you no rights to WeRead's API or 
 <summary><b>Settings and corrections</b></summary>
 
 The **Settings** panel covers language, web novels, audiobooks, privately read books, single books to hide, what
-counts as finished (90% by default), where authors come from, chart color, light or dark, and replay speed.
+counts as finished (90% by default), where authors come from, colors and themes, light or dark, and replay speed.
 
 **Where do countries come from?** WeRead does not give them. They come from the list in `site/authors.txt`, from
 tags such as `[美]` in front of a name, and from Wikidata for the rest. Tested on the 794 listed authors, Wikidata
@@ -265,7 +271,7 @@ Raw replies are saved as they arrive, so the page can be rebuilt or redesigned w
 
 - **Color belongs to finished books.** The page is white and grey. Covers, stamps and lit-up countries carry the
   color.
-- **One hue per chart.** Three muted steps from light to dark, in one of six colors. No rainbow.
+- **One hue per chart.** Three muted steps from light to dark, in one of six colors. No rainbow. The four painted themes bring their own ground.
 - **Show, do not judge.** The page gives numbers and dates. It does not tell you that you read less this year.
 - **Finished, not visited.** People read several books at once, so the map lights up when a book is finished. It
   says where the author comes from, not where the story takes place.

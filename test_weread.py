@@ -289,6 +289,12 @@ rules = [' '.join(r.split()) for r in re.findall(r'([^{}]+)\{[^{}]*\}', flat)]
 twice = {r for r in rules if rules.count(r) > 1}
 assert len(rules) > 200 and not twice, f'styled twice: {twice}'
 
+# The painted themes: the same names everywhere, every picture is there and written down once, so that a page loads only those of its theme
+css, names = (SITE / 'style.css').read_text(encoding='utf-8'), re.findall(r'^ {6}(\S+): \{$', (SITE / 'themes.js').read_text(encoding='utf-8').split('ART = {')[1].split('root = ')[0], re.M)
+art = re.findall(r'url\((art/[^)]+)\)', css)
+assert len(names) == 4 and set(names) == set(w.PAGE['col'][6:]) and all(f"[data-col='{n}'] {{" in css for n in names), names
+assert len(art) == len(set(art)) and {SITE / f for f in art} == set((SITE / 'art').iterdir()), set(art) ^ {f'art/{f.name}' for f in (SITE / 'art').iterdir()}
+
 # A required field that is hidden and empty stops the key form without a word
 assert ' required' not in (SITE / 'setup.js').read_text(encoding='utf-8')
 
@@ -300,7 +306,7 @@ if w.COPY.exists():
     for d in (zh, en):
         assert not [k for k, (ph, v) in d.items() if w.bad_braces(v, ph)], 'unknown placeholder'
     assert not [k for k in zh if zh[k][0] != en[k][0]], 'placeholders differ'
-    src = ''.join((SITE / f).read_text(encoding='utf-8') for f in ('app.js', 'who.js', 'map.js', 'setup.js', 'export.js', 'stamps.js', 'words.js', 'web.js', 'index.html'))
+    src = ''.join((SITE / f).read_text(encoding='utf-8') for f in ('app.js', 'who.js', 'map.js', 'themes.js', 'setup.js', 'export.js', 'stamps.js', 'words.js', 'web.js', 'index.html'))
     used = set(re.findall(r"\b(?:X|txt|of|unit)\(\s*'([^'$]+)'", src)) | set(re.findall(r'data-(?:text|aria)="([^"]+)"', src)) | set(re.findall(r"'(错：[^']+|正在[^' ]+)'", (w.ROOT / 'weread.py').read_text(encoding='utf-8')))
     assert not used - zh.keys(), used - zh.keys()
     parts = set(re.findall(r"'(info|detail|words|thoughts|highlights|progress)', '/", (w.ROOT / 'weread.py').read_text(encoding='utf-8')))

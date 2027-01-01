@@ -105,12 +105,10 @@
 每月说明 = Books finished are shown underneath
 历年标题 = Hours by year
 历年说明 = Books finished are shown underneath
-看表格 = Show as a table
 历年 = Year by year
 每月和历年 = By month and by year
 怎么看 = View
 月份 = Month
-天数 = Days
 
 [Length]
 字数说明 = The total from WeRead, with web novels and without books you imported.
@@ -209,7 +207,7 @@
 几本没封面（可用 {n}） = {n|book has|books have} no cover and show the title instead.
 没导出 = The page was not exported. Check your connection and try again.
 给朋友 = Export a page for friends
-给朋友说明 = Friends can look around, without Settings. You choose the pages, the books and the notes that go in.
+给朋友说明 = Friends can change the language and the colors, nothing else. You choose the pages, the books and the notes that go in.
 给朋友总数 = What you leave out is not written into the file. Your other books always go in, and total hours and days count every book.
 给朋友上传 = Uploaded
 给朋友网文 = Web novels
@@ -331,6 +329,10 @@
 灰紫 = Mauve
 灰褐 = Taupe
 灰黑 = Graphite
+霜白枫林 = Frosted Maple
+玄柏映雪 = Cypress and Snow
+雪梅叠境 = Winter Plum
+蓝谷玄冰 = Glacier Valley
 深浅 = Appearance
 跟随系统 = System
 浅色 = Light

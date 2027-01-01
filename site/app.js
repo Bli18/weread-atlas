@@ -2,7 +2,7 @@
 if (window.WR && Object.keys(WR).length) {
   const $ = (i) => document.getElementById(i),
     X = (k, o) => E(txt(k, o)),
-    GUEST = window.GUEST, // a page made for friends (export.js): to look at, nothing to change or fetch
+    GUEST = window.GUEST, // a page made for friends (export.js): to look at, only language, colours and the replay can be set
     E = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'),
     N = (n) => n.toLocaleString(LANGS[LANG][0]),
     // The pages in the header. A file made by export.js may hold only some of them
@@ -298,7 +298,7 @@ if (window.WR && Object.keys(WR).length) {
   const cols = (a) => {
     const x = Math.max(...a.map((r) => r.v), 1),
       o = a.map((r) => r.v).sort((p, q) => p - q);
-    return `<div class="cols">${a.map((r, i) => `<div style="--n:${i}" tabindex="0" ${tip(r.t ?? of('几小时', r.v), r.l)}><em>${r.s ?? (r.v >= 1 ? Math.round(r.v) : '')}</em><b style="height:${(r.v / x) * 88}%;background:var(--g${Math.floor((o.indexOf(r.v) * 3) / o.length)})"></b></div>`).join('')}</div><div class="ax">${a.map((r, i) => `<span style="--n:${i}">${r.x}<small>${!r.f ? '' : en() && a.length > 6 ? r.f : of('几本', r.f)}</small></span>`).join('')}</div>`;
+    return `<div class="cols">${a.map((r, i) => `<div style="--n:${i}" tabindex="0"${r.go ? ` role="button" data-${r.go}` : ''} ${tip(r.t ?? of('几小时', r.v), r.l)}><em>${r.s ?? (r.v >= 1 ? Math.round(r.v) : '')}</em><b style="height:${(r.v / x) * 88}%;background:var(--g${Math.floor((o.indexOf(r.v) * 3) / o.length)})"></b></div>`).join('')}</div><div class="ax">${a.map((r, i) => `<span style="--n:${i}">${r.x}<small>${!r.f ? '' : en() && a.length > 6 ? r.f : of('几本', r.f)}</small></span>`).join('')}</div>`;
   };
   const sec = (id, cls, h, sub, body) =>
     `<section id="${id}" class="${cls}"><div class="in"><h2>${h}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</div></section>`;
@@ -369,6 +369,7 @@ if (window.WR && Object.keys(WR).length) {
     const y = $('yy'),
       l = all('i[data-b]', y);
     if (calm || !l.length) return 0;
+    Themes.rise();
     const ms = Math.min(2700, 500 + l.length * 110),
       at = l.map((_, k) => 560 + beat(k / Math.max(1, l.length - 1)) * ms),
       end = at.at(-1) + 1500,
@@ -977,7 +978,18 @@ if (window.WR && Object.keys(WR).length) {
       many = y === 'all',
       byM = (f) => Array.from({ length: 12 }, (_, m) => W.fin.filter((b) => +b.d.slice(5, 7) === m + 1).reduce((s, b) => s + f(b), 0)),
       fm = many ? [] : byM(() => 1),
-      mon = (a, o) => cols(a.map((v, m) => ({ v, l: month(m + 1), x: en() ? month(m + 1) : m + 1, f: fm[m], ...o?.(v) }))),
+      mon = (a, o) =>
+        cols(
+          a.map((v, m) => ({
+            v,
+            l: month(m + 1),
+            x: en() ? month(m + 1) : m + 1,
+            f: fm[m],
+            go: W.months[m] > 0 && `ym="${y}-${m + 1}"`,
+            ...o?.(v),
+          })),
+        ),
+      to = (r) => r.y !== y && `yr="${r.y}"`,
       Y = YEARS.filter((r) => r.h >= 1),
       half = (h, sub, c) => `<div>${many ? '' : `<h3>${X(h)}</h3>`}<p class="sub">${sub}</p>${c}</div>`,
       two = (...a) => `<div class="${many ? '' : 'two'}">${a.filter(Boolean).join('')}</div>`;
@@ -996,9 +1008,8 @@ if (window.WR && Object.keys(WR).length) {
       小时: () =>
         two(
           !many && half('每月标题', X('每月说明'), mon(W.months)),
-          half('历年标题', X('历年说明'), cols(Y.map((r) => ({ v: r.h, l: r.y, x: r.y, f: r.f })))),
-        ) +
-        `<details><summary>${X('看表格')}</summary><div class="two">${many ? '' : `<table><tr>${['月份', '小时', '读完'].map((h) => `<th>${X(h)}</th>`).join('')}</tr>${W.months.map((v, m) => `<tr><td>${month(m + 1)}</td><td>${v}</td><td>${fm[m]}</td></tr>`).join('')}</table>`}<table><tr>${['年份', '小时', '读完', '天数'].map((h) => `<th>${X(h)}</th>`).join('')}</tr>${YEARS.map((r) => `<tr><td>${r.y}</td><td>${r.h}</td><td>${r.f}</td><td>${r.d}</td></tr>`).join('')}</table></div></details>`,
+          half('历年标题', X('历年说明'), cols(Y.map((r) => ({ v: r.h, l: r.y, x: r.y, f: r.f, go: to(r) })))),
+        ),
       多少字:
         L.length > 0 &&
         (() =>
@@ -1007,12 +1018,25 @@ if (window.WR && Object.keys(WR).length) {
             half(
               '历年字数',
               X(!own ? '字数说明' : S.web ? '不含英文书' : '字数去网文'),
-              cols(L.map((r) => ({ v: r.w, l: r.y, x: r.y, ...say(r.w) }))),
+              cols(L.map((r) => ({ v: r.w, l: r.y, x: r.y, go: to(r), ...say(r.w) }))),
             ),
           )),
     });
     return `<section id="time"><div class="in"><h2>${X(many ? '历年' : '每月和历年')}</h2>${body}</div></section>`;
   };
+  // A column opens the books of its month, or its year
+  const column = (e) => {
+    const d = e.target.closest('#time .cols [role="button"]');
+    if (!d || (e.key && e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    if (d.dataset.ym) return inMonth(...d.dataset.ym.split('-').map(Number));
+    const top = $('time').getBoundingClientRect().top;
+    $('ym').querySelector(`[data-y="${d.dataset.yr}"]`).click();
+    scrollBy({ top: $('time').getBoundingClientRect().top - top, behavior: 'instant' }); // the sections above have another height now
+    if (e.key) $('time').querySelector(`[data-yr]`)?.focus({ preventScroll: true });
+  };
+  document.addEventListener('click', column);
+  document.addEventListener('keydown', column);
   // Stamps: one entry stamp per country. Provinces are the breakdown of the China stamp and stay folded under it
   const by1 = (l, k) => {
     const m = new Map();
@@ -1677,7 +1701,7 @@ if (window.WR && Object.keys(WR).length) {
     if ($('day')) drawDay();
     if ($('pk0')) picks.forEach((_, j) => drawPick(j));
   };
-  let cur = store.get('wr-year', ys[0]),
+  let cur = store.get('wr-year', ys.find((y) => WR[y].fin.length) || ys[0]), // in January the new year is still empty
     opened, // the year whose covers have been turned over
     remap; // puts the map back to the whole year
   const show = (y) => {
@@ -1704,6 +1728,7 @@ if (window.WR && Object.keys(WR).length) {
     if (op) {
       $('yy').innerHTML = digits(y, fin);
       $('yy').setAttribute('aria-label', y);
+      Themes.small();
       title = (u = 1) => {
         const k = Math.round(n * u),
           t = y === nx ? '' : E(txt('开场', { 年: y, 本数: k }));
@@ -2411,6 +2436,7 @@ if (window.WR && Object.keys(WR).length) {
   const look = () => {
     root.dataset.col = S.col;
     S.look ? (root.dataset.look = S.look) : delete root.dataset.look;
+    Themes.look();
   };
   const pages = () => {
     show(cur);
@@ -2438,54 +2464,65 @@ if (window.WR && Object.keys(WR).length) {
 <fieldset><legend>${X('语言')}</legend><span class="sg">${Object.entries(LANGS)
       .map(([v, n]) => `<button data-lg="${v}" lang="${n[0]}">${n[1]}</button>`)
       .join('')}</span>${online ? sw('tr', '自动查英文名', X('自动查英文名说明')) : ''}</fieldset>
-<fieldset><legend>${X('哪些书')}</legend>${sw(
-      'web',
-      '网络小说',
-      of(
-        '几本',
-        num((b) => b.web),
-      ),
-    )}${sw('audio', '有声书', X('有声书说明', { 张数: num((b) => b.au) }))}${sw(
-      'priv',
-      '私密书',
-      of(
-        '几本',
-        num((b) => b.sec && !b.web && !b.au && !META.hide.includes(b.i)),
-      ),
-    )}<div class="li"><span>${X('隐藏的书')}<small id="hn"></small></span></div><input type="search" id="hq" aria-label="${X('隐藏搜索')}" placeholder="${X('隐藏搜索')}"><div class="hl" id="hl"></div></fieldset>
+${
+  GUEST
+    ? ''
+    : `<fieldset><legend>${X('哪些书')}</legend>${sw(
+        'web',
+        '网络小说',
+        of(
+          '几本',
+          num((b) => b.web),
+        ),
+      )}${sw('audio', '有声书', X('有声书说明', { 张数: num((b) => b.au) }))}${sw(
+        'priv',
+        '私密书',
+        of(
+          '几本',
+          num((b) => b.sec && !b.web && !b.au && !META.hide.includes(b.i)),
+        ),
+      )}<div class="li"><span>${X('隐藏的书')}<small id="hn"></small></span></div><input type="search" id="hq" aria-label="${X('隐藏搜索')}" placeholder="${X('隐藏搜索')}"><div class="hl" id="hl"></div></fieldset>
 <fieldset><legend>${X('作者来自哪里')}</legend>${online ? sw('auto', '自动查', X('自动查说明')) : ''}<div class="li"><span>${X('没标国家的作者')}<small id="wn"></small></span></div><input type="search" id="wq" aria-label="${X('搜作者')}" placeholder="${X('搜作者')}"><div class="hl" id="wa"></div>
 <datalist id="wl">${SPOTS.map((x) => `<option value="${E(place(x))}">`).join('')}</datalist></fieldset>
 <fieldset><legend>${X('怎么算')}</legend>${sl('fin', '读完', [
-      [80, '进度到 80%'],
-      [90, '进度到 90%'],
-      [95, '进度到 95%'],
-      [101, '只算标了读完的'],
-    ])}${sl('road', '在读标准', [
-      [5, '进度到 5%'],
-      [15, '进度到 15%'],
-      [30, '进度到 30%'],
-    ])}</fieldset>
-<fieldset><legend>${X('颜色')}</legend><div class="cs">${RAMP.map((c) => `<button data-c="${c}" data-col="${c}"><span><i></i><i></i><i></i></span>${X(c)}</button>`).join('')}</div><div class="li">${X('深浅')}<span class="sg">${[
+        [80, '进度到 80%'],
+        [90, '进度到 90%'],
+        [95, '进度到 95%'],
+        [101, '只算标了读完的'],
+      ])}${sl('road', '在读标准', [
+        [5, '进度到 5%'],
+        [15, '进度到 15%'],
+        [30, '进度到 30%'],
+      ])}</fieldset>`
+}
+<fieldset><legend>${X('颜色')}</legend><div class="cs">${RAMP.map((c) => `<button data-c="${c}" data-col="${c}"><span><i></i><i></i><i></i></span>${X(c)}</button>`).join('')}</div><div class="cs ts">${Themes.names.map((c) => `<button data-c="${c}" data-col="${c}"><span></span>${X(c)}</button>`).join('')}</div><div class="li">${X('深浅')}<span class="sg">${[
       ['', '跟随系统'],
       ['light', '浅色'],
       ['dark', '深色'],
     ]
       .map(([v, n]) => `<button data-lk="${v}">${X(n)}</button>`)
       .join('')}</span></div></fieldset>
-<fieldset><legend>${X('地图重放')}</legend>${sl('hop', '点亮方式', [
-      ['none', '只点亮'],
-      ['dot', '光点'],
-      ['plane', '纸飞机'],
-    ])}${sl('hold', '每本停留', [
-      [1000, '1 秒'],
-      [1500, '1.5 秒'],
-      [3000, '3 秒'],
-    ])}</fieldset>
+${
+  !PAGE.includes('year')
+    ? ''
+    : `<fieldset><legend>${X('地图重放')}</legend>${sl('hop', '点亮方式', [
+        ['none', '只点亮'],
+        ['dot', '光点'],
+        ['plane', '纸飞机'],
+      ])}${sl('hold', '每本停留', [
+        [1000, '1 秒'],
+        [1500, '1.5 秒'],
+        [3000, '3 秒'],
+      ])}</fieldset>`
+}
 <p class="er" id="se" role="alert"></p><button id="s0">${X('恢复默认')}</button><div id="sx"></div></div>`;
-    $('hq').addEventListener('input', sync);
-    $('wq').addEventListener('input', byAuthor);
+    if (!GUEST) {
+      $('hq').addEventListener('input', sync);
+      $('wq').addEventListener('input', byAuthor);
+    }
     $('s0').onclick = () => {
-      Object.assign(S, DEF, { hid: S.hid, own: S.own, nm: S.nm, lang: S.lang });
+      // a friend gets back what the page came with: which books count was decided when it was made
+      Object.assign(S, GUEST ? SAVED['wr-set'] : DEF, { hid: S.hid, own: S.own, nm: S.nm, lang: S.lang });
       put('*');
     };
   };
@@ -2497,6 +2534,7 @@ if (window.WR && Object.keys(WR).length) {
     sd.querySelectorAll('[data-c]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.c === S.col));
     sd.querySelectorAll('[data-lk]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lk === S.look));
     sd.querySelectorAll('[data-lg]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lg === LANG));
+    if (GUEST) return; // no books and authors in a friend's settings
     const q = $('hq').value.trim().toLowerCase(),
       h = POOL.filter((b) => hid(b.i));
     $('hn').textContent = h.length ? of('几本', h.length) : txt('还没有');
@@ -2594,6 +2632,7 @@ if (window.WR && Object.keys(WR).length) {
         })
         .catch(() => ($('se').textContent = txt('设置没存上')));
     look();
+    if (k === 'col' || k === '*') Themes.paint();
     if (k === 'lang') words();
     if (k === 'hop' || k === 'hold' || k === '*') Atlas.set(S.hop, S.hold);
     if (['web', 'audio', 'priv', 'hid', 'fin', 'road', 'lang', 'auto', 'own', 'wiki', 'tr', 'nm', 'nw', '*'].includes(k)) again();
@@ -2622,7 +2661,7 @@ if (window.WR && Object.keys(WR).length) {
     }),
   );
   $('bs').onclick = () => {
-    $('hq').value = '';
+    if (!GUEST) $('hq').value = '';
     sync();
     sd.showModal();
     sd.scrollTop = 0;
@@ -2713,6 +2752,7 @@ if (window.WR && Object.keys(WR).length) {
         frame.width = W;
         t.style.width = W + 'px';
         even(D);
+        Themes.paint(D);
         t.style.setProperty('--u', W / 100 + 'px'); // headings and margins come out the same size in every square
         return e.scrollHeight <= W;
       };
@@ -2720,6 +2760,7 @@ if (window.WR && Object.keys(WR).length) {
       if (rows) for (let l = [...e.querySelectorAll(rows)]; !fit() && l.length > 1;) l.pop().remove();
       while (!fit() && W < 6000) W = Math.ceil(W * 1.02);
       e.style.height = t.style.height = W + 'px';
+      Themes.paint(D);
       if (k) return;
       throw Object.assign(Error('plan'), { side: W }); // the size is known only now, and html2canvas wants the scale up front
     };
@@ -2745,6 +2786,7 @@ if (window.WR && Object.keys(WR).length) {
         p.textContent = txt('图片落款', { 年: cur === 'all' ? txt('从到', { 从: ys.at(-1), 到: ys[0] }) : cur });
         t.append(p);
       }
+      Themes.paint(D);
       if (!plan) return;
       const H = (e) => e.getBoundingClientRect().height,
         tall = H(t);
@@ -2987,7 +3029,6 @@ if (window.WR && Object.keys(WR).length) {
   $('bl').onclick = () => openOut('图片');
   if (GUEST) {
     root.classList.add('guest');
-    $('bs').remove();
     $('bl').remove();
   }
   // What export.js asks about when it makes a page for friends
@@ -3083,6 +3124,7 @@ if (window.WR && Object.keys(WR).length) {
   words();
   Atlas.set(S.hop, S.hold);
   pages();
+  Themes.start();
   addEventListener('hashchange', go);
   document.addEventListener('data', () => {
     root.classList.add('still');
