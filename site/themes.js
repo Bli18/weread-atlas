@@ -6,7 +6,7 @@ const Themes = (() => {
   // The pictures of cloth hold ten strips: d, m, l are the dark, medium and light ones, 8 and 9 the accent.
   // main and low: strips for the columns with a number and for those that fill up between them; pale ones are toned down there
   const ART = {
-      霜白枫林: {
+      苔痕: {
         c: [
           [0, 0.052, 0.071, 0.08, 0.131, 0.148, 0.235, 0.3, 0.345, 0.42, 0.535, 0.655, 0.676, 0.735, 0.755, 0.88, 0.905, 0.938, 0.972, 1],
           [
@@ -21,7 +21,7 @@ const Themes = (() => {
         low: [6, 0],
         pale: [4, 5],
       },
-      玄柏映雪: {
+      墨金: {
         c: [
           [0, 0.071, 0.101, 0.15, 0.163, 0.285, 0.338, 0.47, 0.56, 0.585, 0.655, 0.69, 0.735, 0.795, 0.83, 0.868, 0.88, 0.921, 0.945, 1],
           [
@@ -36,7 +36,7 @@ const Themes = (() => {
         low: [7, 0],
         pale: [5],
       },
-      雪梅叠境: {
+      绛紫: {
         c: [
           [0, 0.062, 0.0685, 0.098, 0.117, 0.178, 0.258, 0.3, 0.485, 0.65, 0.665, 0.727, 0.852, 0.8795, 0.915, 0.941, 0.976, 1],
           [
@@ -51,7 +51,7 @@ const Themes = (() => {
         low: [5, 0],
         pale: [6, 3],
       },
-      蓝谷玄冰: {
+      霁蓝: {
         c: [
           [
             0, 0.058, 0.082, 0.118, 0.15, 0.22, 0.262, 0.3, 0.45, 0.585, 0.6, 0.668, 0.7, 0.728, 0.76, 0.784, 0.845, 0.868, 0.886, 0.903,
@@ -97,7 +97,7 @@ const Themes = (() => {
         return `<i class="${b - a < 0.1 ? (i % 2 ? 'w-down' : 'w-up') : ''}" style="--k:${Math.abs(i - c.length + 2)};left:${px(a)}px;width:${px(b) - px(a)}px;background:var(--w-${tall ? 'tall' : 'wall'}) ${-px(a)}px 0/${W}px ${H}px no-repeat"></i>`;
       });
     // the dark wall is light where the title stands: steps of ink under it, the widest just above the words
-    if (root.dataset.col === '玄柏映雪') {
+    if (root.dataset.col === '墨金') {
       const y0 = o.getBoundingClientRect().top,
         y = ((all('#yy .dg', D).at(-1).getBoundingClientRect().bottom + D.getElementById('h1').getBoundingClientRect().top) / 2 - y0) / H;
       (tall

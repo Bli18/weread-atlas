@@ -307,13 +307,14 @@ def settings():
 
 # What the Settings panel can change, first value = default. hid holds books hidden or put back by hand;
 # own and wiki hold authors' countries, filled in by hand or found on Wikidata (site/who.js)
-PAGE = {'web': (0, 1), 'audio': (0, 1), 'priv': (1, 0), 'auto': (1, 0), 'tr': (1, 0), 'fin': (90, 80, 95, 101), 'road': (15, 5, 30), 'col': ('灰绿', '灰蓝', '灰粉', '灰紫', '灰褐', '灰黑', '霜白枫林', '玄柏映雪', '雪梅叠境', '蓝谷玄冰'),
+PAGE = {'web': (0, 1), 'audio': (0, 1), 'priv': (1, 0), 'auto': (1, 0), 'tr': (1, 0), 'fin': (90, 80, 95, 101), 'road': (15, 5, 30), 'col': ('灰绿', '灰蓝', '灰粉', '灰紫', '灰褐', '灰黑', '苔痕', '墨金', '绛紫', '霁蓝'),
         'lang': ('', *LANGS), 'look': ('', 'light', 'dark'), 'hop': ('none', 'dot', 'plane'), 'hold': (1500, 1000, 3000), 'xl': ('m', 'w', 's'), 'xq': (0, 1), 'xv': (1, 0)}
 
 
 def page_clean(q):
     """Keep known settings with allowed values; everything else falls back to the default."""
-    q = q if isinstance(q, dict) else {}
+    q = dict(q) if isinstance(q, dict) else {}
+    q['col'] = {'霜': '苔痕', '玄': '墨金', '雪': '绛紫', '蓝': '霁蓝'}.get(str(q.get('col'))[:1], q.get('col'))     # the first names of the painted themes
     hid = q.get('hid') if isinstance(q.get('hid'), dict) else {}
     spot = lambda v: isinstance(v, list) and len(v) == 2 and all(isinstance(x, str) and len(x) < 20 for x in v)
     who = lambda k: {a: v for a, v in list(q[k].items())[:9000] if len(a) < 90 and (v == 0 or spot(v))} if isinstance(q.get(k), dict) else {}

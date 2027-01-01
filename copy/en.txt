@@ -329,10 +329,10 @@
 灰紫 = Mauve
 灰褐 = Taupe
 灰黑 = Graphite
-霜白枫林 = Frosted Maple
-玄柏映雪 = Cypress and Snow
-雪梅叠境 = Winter Plum
-蓝谷玄冰 = Glacier Valley
+苔痕 = Moss
+墨金 = Ink and Gold
+绛紫 = Mulberry
+霁蓝 = Cobalt
 深浅 = Appearance
 跟随系统 = System
 浅色 = Light

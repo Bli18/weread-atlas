@@ -81,6 +81,7 @@ if (window.WR && Object.keys(WR).length) {
       xv: 1, // privately read books in pictures: as on the page, unless switched off when saving
     },
     S = { ...DEF, ...(window.SET || store.get('wr-set', {})) };
+  S.col = { 霜: '苔痕', 玄: '墨金', 雪: '绛紫', 蓝: '霁蓝' }[S.col[0]] || S.col; // the first names of the painted themes
   if (window.SET) window.SET = S; // export.js wants them as they are now
   const hid = (i) => !!(S.hid[i] ?? META.hide.includes(i)),
     vis = (b) => (S.web || !b.web) && (S.priv || !b.sec) && !hid(b.i);

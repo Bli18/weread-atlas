@@ -134,6 +134,7 @@ assert who['甲'] == 'Own A' and what[who['甲'], '书名'] == 'Own Title'
 shutil.copy(SITE / 'names.txt', w.O / 'names.txt')
 bundled = w.english()
 assert len(bundled[0]) > 700 and not [v for d in bundled for v in d.values() if re.search('[\u4e00-\u9fff]', v)]
+assert w.page_clean({'col': '玄'})['col'] == '墨金' and w.page_clean({'col': 7})['col'] == '灰绿'      # themes were renamed, the choice stays
 assert w.page_clean({'nm': {'1': 'x', '2': 0, '3': 5, '4': 'y' * 121}})['nm'] == {'1': 'x', '2': 0}
 
 # Local page: other sites and other hosts are refused

@@ -4919,7 +4919,7 @@ footer {
    (behind the year, wide screens and phones), cols (strips of it), slab (ten strips of cloth), calm and calmd (grounds), deep (dark ground),
    tile and tiled (blank covers), leaf (a finished day), chip (in Settings). The one strong colour of a theme is for the longest month,
    the finished days and a seam or two: if it is everywhere it no longer stands out. */
-[data-col='霜白枫林'] {
+[data-col='苔痕'] {
   --paper: light-dark(#d9d6cc, #191c17);
   --pale: light-dark(#cac6bb, #22261f);
   --ink: light-dark(#1f231d, #dedccf);
@@ -4964,7 +4964,7 @@ footer {
   --w-c0: light-dark(#bbb8ac, #2a2f26);
   --w-cm: 0.94;
 }
-[data-col='霜白枫林'][data-dk] {
+[data-col='苔痕'][data-dk] {
   --w-calm: url(art/birch-calmd.webp);
   --w-tile: url(art/birch-tiled.webp);
   --w-page: #22251e;
@@ -4972,7 +4972,7 @@ footer {
   --w-m1: rgb(84 98 72 / 0.62);
   --w-m2: rgb(172 184 152 / 0.66);
 }
-[data-col='玄柏映雪'] {
+[data-col='墨金'] {
   --paper: light-dark(#c9c1b3, #171512);
   --pale: light-dark(#b4ada1, #1f1d1a);
   --ink: light-dark(#191714, #e2d9c8);
@@ -5018,7 +5018,7 @@ footer {
   --w-c0: #282621;
   --w-cm: 0.74;
 }
-[data-col='玄柏映雪'][data-dk] {
+[data-col='墨金'][data-dk] {
   --w-calm: url(art/pine-calmd.webp);
   --w-tile: url(art/pine-tiled.webp);
   --w-far: 0.5;
@@ -5029,7 +5029,7 @@ footer {
   --w-m1: rgb(104 99 85 / 0.62);
   --w-m2: rgb(200 188 163 / 0.66);
 }
-[data-col='雪梅叠境'] {
+[data-col='绛紫'] {
   --paper: light-dark(#d5c9be, #171416);
   --pale: light-dark(#c5b8ac, #201c1f);
   --ink: light-dark(#211a1d, #e6dad1);
@@ -5074,7 +5074,7 @@ footer {
   --w-c0: light-dark(#bbada1, #2b2528);
   --w-cm: 0.94;
 }
-[data-col='雪梅叠境'][data-dk] {
+[data-col='绛紫'][data-dk] {
   --w-calm: url(art/plum-calmd.webp);
   --w-tile: url(art/plum-tiled.webp);
   --w-page: #272125;
@@ -5082,7 +5082,7 @@ footer {
   --w-m1: rgb(112 84 90 / 0.62);
   --w-m2: rgb(198 170 164 / 0.66);
 }
-[data-col='蓝谷玄冰'] {
+[data-col='霁蓝'] {
   --paper: light-dark(#cbd3d5, #121a22);
   --pale: light-dark(#b8c1c4, #18222c);
   --ink: light-dark(#13202c, #dfe4e2);
@@ -5127,7 +5127,7 @@ footer {
   --w-c0: #1d3041;
   --w-cm: 0.8;
 }
-[data-col='蓝谷玄冰'][data-dk] {
+[data-col='霁蓝'][data-dk] {
   --w-calm: url(art/ice-calmd.webp);
   --w-tile: url(art/ice-tiled.webp);
   --w-page: #1a2530;
@@ -5164,15 +5164,15 @@ footer {
 [data-th] :is(.open, .hero, .pale) {
   background: var(--pale) var(--w-calm) 50% 0 / max(100%, 1500px) auto;
 }
-[data-col='蓝谷玄冰'] #open {
+[data-col='霁蓝'] #open {
   background:
     linear-gradient(rgb(62 87 105 / 0.88), rgb(62 87 105 / 0.88)),
     var(--w-calm) 50% 0 / max(100%, 1500px) auto;
 }
-[data-col='玄柏映雪'] #h1 {
+[data-col='墨金'] #h1 {
   color: #e9dfcb;
 }
-[data-col='蓝谷玄冰'] #h1 {
+[data-col='霁蓝'] #h1 {
   color: #e8e4da;
 }
 [data-th] :is(.turn i[data-b], .dg .gone, .dg .e),
@@ -5231,10 +5231,10 @@ footer {
   opacity: 0.55;
 }
 /* dark sections on a light page */
-[data-col='霜白枫林'] #time,
-[data-col='玄柏映雪'] #cal,
-[data-col='雪梅叠境'] #time,
-[data-col='蓝谷玄冰'] :is(#cal, #time) {
+[data-col='苔痕'] #time,
+[data-col='墨金'] #cal,
+[data-col='绛紫'] #time,
+[data-col='霁蓝'] :is(#cal, #time) {
   --ink: var(--w-day);
   --mute: var(--w-dusk);
   color-scheme: dark;

@@ -69,9 +69,9 @@ Click a picture to open that page in the demo.
 
 ### Four painted themes
 
-<img src="docs/screenshots/themes-en.webp" alt="Frosted Maple, Cypress and Snow, Winter Plum, Glacier Valley">
+<img src="docs/screenshots/themes-en.webp" alt="Moss, Ink and Gold, Mulberry, Cobalt">
 
-<sub>Frosted Maple, Cypress and Snow, Winter Plum and Glacier Valley. The wall runs through every section, the columns are cut from it, and the one strong color is kept for the longest month and the days a book was finished. Pick one under <b>Settings</b>.</sub>
+<sub>Moss, Ink and Gold, Mulberry and Cobalt. The wall runs through every section, the columns are cut from it, and the one strong color is kept for the longest month and the days a book was finished. Pick one under <b>Settings</b>.</sub>
 
 ## Take it with you
 
