@@ -1701,7 +1701,12 @@ if (window.WR && Object.keys(WR).length) {
     if ($('day')) drawDay();
     if ($('pk0')) picks.forEach((_, j) => drawPick(j));
   };
-  let cur = store.get('wr-year', ys.find((y) => WR[y].fin.length) || ys[0]), // in January the new year is still empty
+  // The year to open with: the last one looked at, or the latest. Never one without finished books, as the new year is in January
+  const start = () => {
+    const y = store.get('wr-year');
+    return y === 'all' || WR[y]?.fin.length ? y : ys.find((y) => WR[y].fin.length) || ys[0];
+  };
+  let cur = start(),
     opened, // the year whose covers have been turned over
     remap; // puts the map back to the whole year
   const show = (y) => {
@@ -3119,7 +3124,6 @@ ${
       open().at(-1)?.close();
     });
   }
-  if (cur !== 'all' && !WR[cur] && cur !== ys[0] + 1) cur = ys[0];
   look();
   words();
   Atlas.set(S.hop, S.hold);
@@ -3128,8 +3132,10 @@ ${
   addEventListener('hashchange', go);
   document.addEventListener('data', () => {
     root.classList.add('still');
+    const none = !ys.some((y) => WR[y].fin.length);
     take();
     calc();
+    if (none) cur = start(); // the first finished books have come
     words();
     again();
     seek();
