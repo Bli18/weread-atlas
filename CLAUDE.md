@@ -2,9 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Keep this file short: change the sentence that is no longer true; history is in git.
+Keep this short: change what is no longer true; history is in git.
 
-WeRead Passport turns a WeChat Reading (微信读书) history into a bilingual page: a review of each year, all years together, the notes and the bookshelf. It runs in two ways from the same `site/` folder: on the reader's own computer through `weread.py`, and as a website through a Cloudflare Worker where visitors paste their own key.
+WeRead Passport turns a WeChat Reading (微信读书) history into a bilingual page: a review of each year, all years together, the notes and the bookshelf. The same `site/` folder runs on the reader's own computer through `weread.py`, and as a website through a Cloudflare Worker where visitors paste their own key.
 
 ## Commands
 
@@ -21,8 +21,8 @@ npx wrangler dev                    # try the hosted version
 npx wrangler deploy                 # put it online
 ```
 
-- Python 3.9+, standard library only (Pillow just for `--sheets` and `--share`). No linter, package manager or bundler; files in `site/` are served as they are.
-- `test_weread.py` is one script of plain asserts that runs top to bottom; single tests cannot be picked. It starts `web/test.mjs` itself, and **skips the hosted checks with only a printed line if `node` is missing**. By hand `web/test.mjs` fails on `demo-data/`, which has an `authors.csv`.
+- Python 3.9+, standard library only (Pillow just for `--sheets` and `--share`). No linter or bundler.
+- `test_weread.py` is one script of asserts; single tests cannot be picked. It starts `web/test.mjs` itself, and **skips the hosted checks with only a printed line if `node` is missing**. By hand `web/test.mjs` fails on `demo-data/`, which has an `authors.csv`.
 - CI runs the tests and a demo build on Linux, Windows and macOS, with Python 3.9 and 3.14.
 - `site/*.js` is formatted with `prettier --print-width 140 --single-quote`, except `maps.js`, `text.js` and `lib/`.
 
@@ -57,7 +57,7 @@ npx wrangler deploy                 # put it online
 
 **Painted themes** are four of the colours: pictures in `site/art/`, the last block of `style.css`, and `themes.js`, which cuts the wall at its seams into the opening, the strips at the sides and the columns. `paint(D)` does it for a document, also for the copy a picture is saved from. Each picture is written once, as a `--w-` variable of its theme, so that a page loads only the theme in use; a one-file page has them in `window.ART`. A new theme also goes into `weread.py` and `copy/`.
 
-**Book records use short keys.** `i` id, `t` title, `a`/`an`/`ak` author as shown / first author / key, `g` country, `p` province, `s` opened, `d` finished, `n` highlights, `r` thoughts, `m` minutes, `q` days read, `pg` progress, `hl`/`hd` highlight texts and dates, `th` thoughts, both in full: `short()` cuts them where there is little room. `ds` holds the days it was read, **counted from `s`**, not dates. `web`, `sec` and `au` mark web novels, privately read books and audiobooks. The full list is `entry()` in `weread.py`.
+**Book records use short keys.** `i` id, `t` title, `a`/`an`/`ak` author as shown / first author / key, `g` country, `p` province, `s` opened, `d` finished, `n` highlights, `r` thoughts, `m` minutes, `q` days read, `pg` progress, `hl`/`hd` highlight texts and dates, `th` thoughts, both in full: `short()` cuts them where there is little room. `ds` holds the days it was read, **counted from `s`**, not dates, `dm` the minutes of each. `web`, `sec` and `au` mark web novels, privately read books and audiobooks. The full list is `entry()` in `weread.py`.
 
 **Hidden is not removed.** Marked and hidden books stay in `data.js`, and the page filters them. Only `--share` leaves them out. It keeps every highlight, and private books while on. For showing the page to others there is `pare()` in `export.js`, and `panel()` shows friends (`GUEST`) only the settings about looks: a new field in `data.js` that says something private has to be left out there, and `web/test.mjs` checks it.
 
@@ -67,7 +67,7 @@ npx wrangler deploy                 # put it online
 
 **Playing.** `play()` moves the page (`glide()`), section by section, and starts what moves only when the page has come to rest, or frames are dropped. `run` is the start time of the current run and 0 while paused; every wait gives up when it changes. `bar()` draws a button for every section.
 
-**Windows.** A book opens beside the page (`pane(true)`), stamps and lists in the middle, all in `#dlg`. The arrows go through the list it was opened from (`LISTS`). On touch screens an open window has an entry in the history, so the back gesture closes it.
+**Windows.** A book opens beside the page (`pane(true)`) as a lending card: dates, a stamp, the days it was read (`slip()`). Stamps and lists open in the middle, all in `#dlg`. The arrows go through the list it was opened from (`LISTS`). On touch screens an open window has an entry in the history, so the back gesture closes it.
 
 **Views of a section.** `part(id, views)` in `app.js` draws the switch of the finished books, the hours and the timelines, and remembers the choice in `wr-view`. A view that cannot be drawn is not offered, for example lengths while more than a third of the books have none.
 
@@ -80,7 +80,7 @@ npx wrangler deploy                 # put it online
 - **Text:** edit `copy/zh.txt` and `copy/en.txt`, never `site/text.js`. Then run `python3 weread.py --demo --build`. The Chinese phrase on the left is the key in code (`txt('…')`, `X('…')`, `data-text`). Both files need the same keys and the same `{placeholders}`, or the tests fail.
 - **A setting:** add it to `PAGE` in `weread.py` (allowed values, default first) and to `DEF` in `site/app.js`. `page_clean()` silently drops anything it does not know.
 - **An author:** one place per line in `site/authors.txt`; English names of authors and their books in `site/names.txt`.
-- **A country:** `site/places.js` for name, code, continent and English name; `DEF` in `site/stamps.js` for its own stamp. Without one it gets the stamp of its continent. Name tags are in `BRACKET`, in both `weread.py` and `site/build.js`.
+- **A country:** `site/places.js` for name, code, continent and English name; `DEF` in `site/stamps.js` for its own stamp (provinces: `Prov`). Without one it gets the stamp of its continent. Name tags are in `BRACKET`, in both `weread.py` and `site/build.js`.
 - **A new API call:** add it to `CALLS` in `web/worker.js` too; the worker refuses everything not listed. A new outside address also needs the Content-Security-Policy there and a line under Privacy in both READMEs.
 - **A section:** it needs an id and a heading; then it is listed under **Export**, the only place to save from, where one section can be picked. That window has a page each for pictures, the poster, the friends' page and the full page (`openOut()`). Check the saved picture: html2canvas sizes `::before` and `::after` by the window on screen, not by the picture, so use elements or backgrounds for what depends on the width. `.exp` in `style.css` is the look while a picture is drawn, `.sq` the one for squares. `SQ` in `app.js` holds how wide a square may get and which list may be cut short; never cut one whose title gives a number.
 - **README:** `README.md` and `README.zh-CN.md` change together, section by section. What a visitor can try comes first, long text is folded. Screenshots, demo data only: `docs/screenshots/<name>-en.webp` and `-zh.webp`, 840 px wide, each with a `-dark` twin; `docs/social.png` is the card for shared links.
@@ -121,7 +121,7 @@ Settled with the maintainer; ask before changing one.
 ### Year in review
 
 - New sections are sketched and agreed on first, and do not repeat another. The order: opening, where authors come from (map, stamps, authors), when (totals, calendar, hours), what (finished books, highlights, timelines, in progress), on this day. The poster is in the export window. White and grey grounds alternate.
-- Whatever lights up or is listed opens the books behind it, with their dates.
+- Whatever lights up or is listed opens the books behind it, with their dates. Another country's cover the map of China (`.spot`); nothing else moves.
 - Finished books: covers all the same size in every view, stacked on a line that stays where it is, the view chosen by the reader. On a change the covers line up above the shelf, then come down stack by stack; nothing drawn on a cover. Empty cells of the opening and the poster are blank covers in the chart hue. An ink outline around every digit makes the year readable; the poster and the pictures draw the same one.
 - Authors read more than once: their books side by side on one shelf, those of earlier years faded, all on one screen on a computer.
 - “On this day” has the same size for every date: a calendar sheet and one row for every earlier year, empty or not. Nothing may move while turning.
@@ -137,8 +137,8 @@ Settled with the maintainer; ask before changing one.
 - All years: the finished books of every year in a stack, the months, and the countries and provinces by the year they lit up. A click on a year opens it, on a month its books; those of a place stand beside the map (`beside()`).
 - Bookshelf controls: search, filter and order as quiet buttons beside the title (icons on a phone, where search takes the title's place while in use), the reading states as underlined tabs below, the country and category picked as chips. Every number is what a click on it would show, with the other choices kept.
 - Header: pages on the left, on the review one year in the middle with arrows and a panel of all years, actions on the right as quiet buttons. Below 1200px the actions are icons with names for screen readers; on a phone the update and language buttons are only in Settings, and there is no playing.
-- Every window has a close button that stays in sight while scrolling (`dialog .hd`, `.x`), and closes with Esc and a click outside. Except the first visit, with no page behind it, and the text editor, where a stray click would lose edits. Check on a phone, where a window can fill the screen.
+- Every window has a close button that stays in sight while scrolling (`dialog .hd`, `.x`), and closes with Esc and a click outside. Except the first visit, with no page behind it, and the text editor, where a stray click would lose edits.
 
 ## Before pushing
 
-This repository is public and the maintainer's real reading data sits next to the code. `data/`, `demo-data/` and `copy/.editor` are git-ignored. Look through the diff and the screenshots for real titles, ids, thoughts, keys, emails, home paths.
+This repository is public and the maintainer's real reading data sits next to the code. `data/`, `demo-data/` and `copy/.editor` are git-ignored. Search diff and screenshots for real titles, ids, thoughts, keys, emails, home paths.

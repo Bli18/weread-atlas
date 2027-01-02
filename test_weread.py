@@ -98,7 +98,7 @@ fin = W[YEAR]['fin']                                  # web novels stay in the f
 own = [e for e in fin if not e.get('web')]
 assert (len(fin), len(own), len(shelf)) == (60, 45, 80), (len(fin), len(own), len(shelf))
 assert {(e['g'], e['p']) for e in own} == {('中国', '浙江'), ('英国', ''), ('', '')}
-assert [e['i'] for e in fin if e.get('sec')] == ['5'] and all(e['ds'] == [1] for e in own)
+assert [e['i'] for e in fin if e.get('sec')] == ['5'] and all((e['ds'], e['dm']) == ([1], [10]) for e in own)
 assert '没人认识的作者' in (w.D / 'authors.csv').read_text(encoding='utf-8-sig')
 js = (w.D / 'data.js').read_text(encoding='utf-8')
 assert '"w":123456' in js, 'the words read in a year reach the page'

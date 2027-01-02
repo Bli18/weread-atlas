@@ -750,9 +750,123 @@ figcaption {
   stroke-linejoin: round;
 }
 .side {
+  position: relative;
   display: grid;
   gap: 14px;
   align-content: start;
+}
+/* Books of another country: opens upwards out of the card below and covers the map of China. Lies on top, so nothing else moves */
+.spot {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 6px;
+  border-radius: 10px;
+  background: var(--paper);
+  clip-path: inset(var(--up, 60%) 0 0 var(--in, 0) round 10px);
+  opacity: 0;
+  visibility: hidden;
+  --glide: cubic-bezier(0.5, 0, 0.15, 1);
+  transition:
+    clip-path 0.7s 0.1s var(--glide),
+    opacity 0.3s 0.5s,
+    visibility 0s 0.8s;
+}
+/* on the way back the words leave first */
+.spot > * {
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+.abroad .spot > * {
+  opacity: 1;
+}
+.abroad .spot {
+  clip-path: inset(0 round 10px);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    clip-path 0.85s var(--glide),
+    opacity 0.3s;
+}
+.side .chart.c {
+  transition: opacity 0.6s 0.15s;
+}
+.abroad .chart.c {
+  opacity: 0;
+  transition-delay: 0s;
+}
+.spot .wh2 h3 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+:lang(en) .spot .wh2 h3 {
+  font-size: 24px;
+}
+.spot .wh2 :is(span, button) {
+  white-space: nowrap;
+}
+.spot .wl {
+  flex: 1;
+  container-type: size;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-auto-rows: minmax(min-content, 1fr);
+  column-gap: 32px;
+}
+.spot .more {
+  padding-bottom: 20px;
+  mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+}
+.spot .wl button {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 6px 0;
+  font: 900 16px/1.35 var(--serif);
+}
+.spot .wl button:last-child {
+  border-bottom: 0;
+}
+/* the fewer the books, the larger their covers; never wider than they stay sharp */
+.spot .wl .cv {
+  width: 33px;
+  width: clamp(33px, (100cqh / var(--k) - 30px) / 1.44, 132px);
+}
+.spot .wl button > span:not(.cv) {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.spot .wl :is(small, i) {
+  margin: 2px 0 0;
+  font: 400 13px/1.5 var(--sans);
+  color: var(--mute);
+}
+.spot .few button {
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 20px;
+  row-gap: 0;
+  font-size: 19px;
+}
+.spot .few .cv {
+  grid-row: 1/-1;
+}
+.spot .few button > span:not(.cv) {
+  grid-area: 2/2;
+  -webkit-line-clamp: 5;
+}
+.spot .few i {
+  grid-area: 3/2;
+}
+.anim .abroad .spot :is(.wh2, .wl button) {
+  animation: spot 0.5s var(--out) calc(var(--d, 0ms) + var(--n, 0) * 45ms) both;
+}
+@keyframes spot {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
 }
 .now {
   background: var(--paper);
@@ -1504,10 +1618,6 @@ h3 + .tops {
   margin-top: 7px;
   min-height: 2.8em;
 }
-.bd .zh {
-  font-size: 14px;
-  color: var(--mute);
-}
 .wh label {
   display: block;
   font-size: 14px;
@@ -1520,11 +1630,6 @@ h3 + .tops {
 }
 #next summary {
   cursor: pointer;
-}
-#dlg .hide {
-  margin-top: 14px;
-  font-size: 14px;
-  min-height: 40px;
 }
 .wall button:hover .cv,
 .mini button:hover .cv,
@@ -1800,6 +1905,11 @@ h3 + .tops {
   font-size: 13px;
   color: var(--mute);
   margin-top: 3px;
+}
+/* a line may break only between the two halves */
+.sr small span {
+  display: inline-block;
+  white-space: pre-wrap;
 }
 .yx {
   padding: 0;
@@ -3402,8 +3512,12 @@ mark {
   ) {
   display: none !important;
 }
-.exp:not(.sq) .now {
+.exp:not(.sq) .now,
+.exp .spot {
   display: none;
+}
+.exp .abroad .chart.c {
+  opacity: 1;
 }
 .exp #next summary {
   display: block; /* without its triangle, which a picture turns into a number */
@@ -3580,22 +3694,6 @@ dialog .hd button {
 }
 .bd p {
   font-size: 15px;
-}
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 28px;
-  margin-top: 14px;
-}
-.facts span {
-  font-size: 13px;
-  color: var(--mute);
-}
-.facts b {
-  display: block;
-  font-size: 21px;
-  line-height: 1.3;
-  color: var(--ink);
 }
 .th {
   padding: 22px 26px 30px;
@@ -4034,8 +4132,30 @@ footer {
     height: 150px;
     overflow: auto;
   }
+  .spot {
+    --up: calc(100% - 150px);
+  }
+  /* one row: many covers lie on top of each other, the one pointed at comes up */
   .mini {
+    display: flex;
     max-height: none;
+    overflow: visible;
+  }
+  .mini button {
+    flex: 0 1 50px;
+    min-width: 0;
+    transition: translate 0.2s;
+  }
+  .mini button:last-child {
+    flex-shrink: 0;
+  }
+  .mini .cv {
+    width: 48px;
+    box-shadow: 0 0 0 1px var(--paper);
+  }
+  .mini button:is(:hover, :focus-visible) {
+    z-index: 1;
+    translate: 0 -4px;
   }
   .two {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -4058,6 +4178,10 @@ footer {
 @media (max-width: 999px) and (min-width: 640px) {
   .side {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .spot {
+    --up: 0;
+    --in: 50%;
   }
 }
 @media (max-width: 600px) {
@@ -4461,6 +4585,7 @@ footer {
   width: min(460px, 100vw);
   max-width: none;
   border-radius: 0;
+  background: var(--pale);
   box-shadow: -18px 0 50px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.6));
 }
 #dlg.beside[open] {
@@ -4474,8 +4599,214 @@ footer {
 #dlg.beside #dc {
   flex: 1 0 auto;
 }
-#dlg.beside .bd .cv {
-  box-shadow: var(--s2);
+/* A book is a lending card: cover, dates, a stamp from where the author comes from, and the slip with the days it was read */
+.loan {
+  padding: 66px 24px 20px;
+}
+.loan,
+.beside .th {
+  background: var(--pale);
+}
+.card,
+.beside .th article {
+  background: var(--paper);
+  box-shadow: var(--s1);
+}
+.card {
+  position: relative;
+  padding: 26px 24px 30px;
+}
+.card .tp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: 18px;
+}
+.card .cv {
+  box-shadow: var(--s1);
+}
+.card h2 {
+  margin-bottom: 4px;
+  font: 900 27px/1.3 var(--serif);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.loan p {
+  font-size: 15px;
+  color: var(--mute);
+}
+.loan > p {
+  margin-top: 16px;
+}
+.card .zh {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.card .mid {
+  position: relative;
+  margin-top: 22px;
+}
+.card dl {
+  margin: 0;
+  border-top: 2px solid var(--ink);
+}
+.card dl > div {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.card:lang(en) dl > div {
+  grid-template-columns: 82px minmax(0, 1fr);
+}
+.card dt {
+  font-size: 13px;
+  color: var(--mute);
+}
+.card dd {
+  margin: 0;
+  font: 600 16px/1.5 var(--serif);
+}
+.card .sta {
+  position: absolute;
+  right: 0;
+  top: 10px;
+  width: 120px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.card .sta svg {
+  display: block;
+  width: 100%;
+}
+.card h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 28px 0 8px;
+  font: 900 16px/1.5 var(--serif);
+}
+.card h3 span {
+  font: 400 13px var(--sans);
+  color: var(--mute);
+}
+.card ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+  overflow: hidden; /* hides the line left of the first column */
+  list-style: none;
+}
+.card li {
+  padding: 8px 2px 8px 10px;
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  margin-left: -1px;
+}
+.card li,
+.beside .th small {
+  font: 600 16px/1.4 'Courier New', monospace;
+  color: var(--date);
+}
+.card li small {
+  display: block;
+  font: 400 12px/1.5 var(--sans);
+  color: var(--mute);
+}
+.card .yr {
+  grid-column: 1/-1;
+  padding-block: 6px 5px;
+  font: 900 14px/1.5 var(--serif);
+  color: var(--ink);
+}
+.card .cut li:nth-child(n + 16),
+.card .cut .yr:nth-child(15) {
+  display: none;
+}
+.card .all,
+.lk > :is(a, .hide) {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  color: var(--mute);
+  text-decoration: underline var(--line);
+  text-underline-offset: 5px;
+}
+.card .all {
+  margin: 8px 0 -14px;
+}
+.lk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 22px;
+  margin: 10px 2px 0;
+}
+.lk > :is(a, .hide) {
+  line-height: 40px;
+}
+.lk .wh {
+  margin: 0;
+}
+.lk .wh[open] {
+  flex-basis: 100%;
+}
+.card .all:hover,
+.lk :is(a, .hide):hover {
+  color: var(--ink);
+}
+.beside .th {
+  gap: 14px;
+  padding: 6px 24px 40px;
+  color: var(--mute);
+}
+.beside .th article {
+  border: 0;
+  padding: 20px 24px;
+  color: var(--ink);
+}
+.beside .th blockquote {
+  font: 400 15px/1.8 var(--serif);
+  color: var(--mute);
+}
+.beside .th blockquote span {
+  padding: 0;
+  background: none;
+}
+.beside .say {
+  font: 400 16px/1.75 var(--sans);
+}
+.beside .th small {
+  font-size: 14px;
+}
+@media (max-width: 639px) {
+  .loan {
+    padding: 64px 14px 16px;
+  }
+  .card {
+    padding: 22px 18px 26px;
+  }
+  .card .tp {
+    grid-template-columns: minmax(0, 1fr) 92px;
+  }
+  .card h2 {
+    font-size: 24px;
+  }
+  .card .sta {
+    width: 104px;
+  }
+  .beside .th {
+    padding: 6px 14px 30px;
+  }
+  .beside .th article {
+    padding: 18px;
+  }
 }
 .turnb {
   position: sticky;

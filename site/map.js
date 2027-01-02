@@ -454,6 +454,7 @@ const Atlas = (() => {
       .duration(250)
       .call(wv.z.scaleBy, 1 / 1.7);
   $('zr').onclick = () => {
+    if (sel) pickCb(pos ? { b: bk[pos - 1] } : {});
     sel = '';
     paint();
     home();

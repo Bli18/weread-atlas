@@ -47,9 +47,9 @@ window.Export = {
     const has = (p) => pages.includes(p),
       year = has('year'),
       hours = year || has('years'),
-      cut = ({ hl, hd, th, ds, ...b }) => {
+      cut = ({ hl, hd, th, ds, dm, ...b }) => {
         const go = (t) => (_, x) => has('notes') || (year && (!notes || notes.has(`${b.i} ${t} ${x}`)));
-        return { ...b, ...(year && { ds }), ...(hl && { hl: hl.filter(go('h')), hd: hd.filter(go('h')), th: th.filter(go('t')) }) };
+        return { ...b, ...(year && { ds, dm }), ...(hl && { hl: hl.filter(go('h')), hd: hd.filter(go('h')), th: th.filter(go('t')) }) };
       },
       some = (l) => l.map(cut).filter((b) => hours || has('shelf') || b.hl?.length || b.th?.length),
       WR = Object.fromEntries(

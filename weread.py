@@ -464,10 +464,13 @@ def build(sprite=False, share=False):
         a = clean_author(b.get('author'))
         s = day(d.get('beginReadingDate') or r.get('readingBookDate'))
         off = lambda x: (dt.date.fromisoformat(x) - dt.date.fromisoformat(s)).days
+        ds = {}
+        for x in d.get('data') or [] if s else []:
+            ds[off(day(x['readDate']))] = ds.get(off(day(x['readDate'])), 0) + x['readTime']
         hl = [x for x in sorted(part(i, 'highlights').get('updated') or [], key=lambda x: (x.get('chapterIdx', 0), int((x.get('range') or '0').split('-')[0]))) if (x.get('markText') or '').strip()]
         e = dict(i=i, t=title(b['title']), a=a, an=re.split(r'[；;]|(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])', a)[0], ak=norm(a), g=g, p=p, **named(i, title(b['title']), a), d=fd, s=s, n=n.get('noteCount', 0), r=n.get('reviewCount', 0),
                  l=link(b), m=round((r.get('readingTime') or d.get('totalReadingTime') or 0) / 60), q=r.get('totalReadDay') or 0, z=part(i, 'words').get('n'), w=w, c=tag(b), **mark(b),
-                 ds=sorted({off(day(x['readDate'])) for x in d.get('data') or []}) if s else [],      # days it was read, counted from the day it was opened
+                 ds=sorted(ds), dm=[round(ds[k] / 60) for k in sorted(ds)],      # days it was read, counted from the day it was opened, and the minutes of each
                  hl=[tidy(x['markText']) for x in hl], hd=[day(x.get('createTime')) for x in hl],
                  th=[dict(q=tidy(x['review'].get('abstract')), c=(x['review'].get('content') or '').strip(), d=day(x['review']['createTime']))
                      for x in part(i, 'thoughts').get('reviews') or [] if (x['review'].get('content') or '').strip()])

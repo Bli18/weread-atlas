@@ -65,6 +65,13 @@ Click a picture to open that page in the demo.
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#fin"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/card-en-dark.webp"><img src="docs/screenshots/card-en.webp" alt="Book card"></picture><br><b>A card for every book</b></a><br><sub>Click a cover: when it was opened and finished, each day it was read and for how long</sub></td>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#pass"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/provinces-en-dark.webp"><img src="docs/screenshots/provinces-en.webp" alt="Province stamps"></picture><br><b>Province stamps</b></a><br><sub>34 of them, each with a landmark, under the stamp of China</sub></td>
+</tr>
+</table>
+
 **Play**, at the top of the review, goes through it at a calm pace, one section after another. English and Chinese, six colors, light and dark.
 
 ### Four painted themes

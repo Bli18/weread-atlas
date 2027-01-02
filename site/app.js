@@ -202,7 +202,7 @@ if (window.WR && Object.keys(WR).length) {
   });
   const dlg = $('dlg'),
     thought = (t) =>
-      `<article>${t.q ? `<blockquote><span>${E(short(t.q))}</span></blockquote>` : ''}<p class="say">${E(t.c)}</p><small>${full(t.d)}</small></article>`;
+      `<article>${t.q ? `<blockquote><span>${E(short(t.q))}</span></blockquote>` : ''}<p class="say">${E(t.c)}</p><small>${en() ? full(t.d) : t.d.replace(/-/g, '.')}</small></article>`;
   // One window for three things: a book opens beside the page (side), stamps and lists in the middle
   const pane = (side) => {
     dlg.classList.toggle('beside', side);
@@ -223,6 +223,19 @@ if (window.WR && Object.keys(WR).length) {
     void dlg.offsetWidth;
     dlg.classList.add(d > 0 ? 'nx' : 'pv');
   };
+  // The days a book was read, as on the slip in a library book; a long list is folded
+  const slip = (b) => {
+    if (!b.ds?.length) return '';
+    const L = b.ds.map((n, j) => [new Date(Date.parse(b.s) + n * 864e5).toISOString().slice(0, 10), b.dm?.[j]]),
+      many = L[0][0].slice(0, 4) !== L.at(-1)[0].slice(0, 4),
+      long = L.length > 15;
+    let y = '';
+    return `<h3>${X('哪天在读')}<span>${of('几天', L.length)}</span></h3><ol${long ? ' class="cut"' : ''}>${L.map(([d, m]) => {
+      const head = many && d.slice(0, 4) !== y ? `<li class="yr">${d.slice(0, 4)}</li>` : '';
+      y = d.slice(0, 4);
+      return `${head}<li>${en() ? md(d) : d.slice(5).replace('-', '.')}${m == null ? '' : `<small>${m ? hm(m) : X('不到一分钟')}</small>`}</li>`;
+    }).join('')}</ol>${long ? `<button class="all">${X('全部几天', { n: L.length })}</button>` : ''}`;
+  };
   const open = (i) => {
     const b = ALL[i];
     if (!b) return;
@@ -231,18 +244,22 @@ if (window.WR && Object.keys(WR).length) {
       b.s && ['开始', full(b.s)],
       b.d && b.pg == null && ['读完', full(b.d)],
       b.m && ['花了', hm(b.m)],
-      b.q && ['读了', of('几天', b.q)],
+      b.q && !b.ds?.length && ['读了', of('几天', b.q)],
+      b.pg != null && b.st !== 3 && ['读到', b.pg + '%'],
       b.z && !comic(b) && ['字数', chars(b, b.z)],
       pace(b) && ['每分钟', chars(b, pace(b))],
-      b.g && ['作者国籍', place(b)],
-      b.pg != null && b.st !== 3 && ['读到', b.pg + '%'],
       b.n && ['笔记', comma(of('几条划线', b.n), b.r && of('几条想法', b.r))],
     ].filter(Boolean);
-    const mates = b.st < 3 && BY.get(Who.key(b.za ?? b.a));
+    const mates = b.st < 3 && BY.get(Who.key(b.za ?? b.a)),
+      k = b.g === '中国' && b.p ? 'p' : 'g';
     $('dc').innerHTML =
-      `<div class="bd">${cv(b)}<div><h2 id="dt">${E(b.t)}</h2><p>${E(b.a)}</p>${b.zt && (b.zt !== b.t || b.za !== b.a) ? `<p class="zh" lang="zh-CN">${E(`${b.zt}　${b.za}`)}</p>` : ''}<div class="facts">${F.map((f) => `<span>${X(f[0])}<b>${E(f[1])}</b></span>`).join('')}</div>${b.near ? `<p style="margin-top:12px">${X('算读完', { 进度: S.fin })}</p>` : ''}${b.l ? `<p style="margin-top:12px"><a href="${E(b.l)}" target="_blank" rel="noopener">${X('打开微信读书')}</a></p>` : ''}${GUEST ? '' : `<button class="hide" data-h="${b.i}">${X('隐藏这本')}</button>`}${b.a && !b.au && !GUEST ? `<details class="wh"><summary>${X('改作者国家')}</summary>${askWhere(b)}</details>` : ''}${en() && !b.au && !GUEST ? `<details class="wh" data-i="${E(b.i)}"><summary>${X('改英文名')}</summary>${askName(b.i, b.t, '书名')}${b.a ? askName('@' + Who.key(b.za), b.an ?? Who.first(b.a), '作者') : ''}</details>` : ''}</div></div>${mates ? `<div class="th"><h3>${X('同一位作者', { 本数: mates.length })}</h3><div class="mates">${mates.map((m) => `<button data-b="${m.i}" aria-label="${E(m.t)}" ${tip(m.t, m.y)}>${cv(m)}<small>${m.y}</small></button>`).join('')}</div></div>` : ''}${
+      `<div class="loan"><div class="card"><div class="tp"><div><h2 id="dt">${E(b.t)}</h2><p>${E(b.a)}</p>${b.g ? `<p>${E(place(b))}</p>` : ''}${b.zt && (b.zt !== b.t || b.za !== b.a) ? `<p class="zh" lang="zh-CN">${E(`${b.zt}　${b.za}`)}</p>` : ''}</div>${cv(b)}</div><div class="mid">${
+        b.g && b.d && b.pg == null
+          ? `<button class="sta" data-k="${k}" aria-label="${E(txt('作者国籍') + ' ' + txt(b[k]))}">${Stamps.svg(b[k], 0, b.d, k === 'p')}</button>`
+          : ''
+      }<dl>${F.map((f) => `<div><dt>${X(f[0])}</dt><dd>${E(f[1])}</dd></div>`).join('')}</dl></div>${slip(b)}</div>${b.near ? `<p>${X('算读完', { 进度: S.fin })}</p>` : ''}<div class="lk">${b.l ? `<a href="${E(b.l)}" target="_blank" rel="noopener">${X('打开微信读书')}</a>` : ''}${GUEST ? '' : `<button class="hide" data-h="${b.i}">${X('隐藏这本')}</button>`}${b.a && !b.au && !GUEST ? `<details class="wh"><summary>${X('改作者国家')}</summary>${askWhere(b)}</details>` : ''}${en() && !b.au && !GUEST ? `<details class="wh" data-i="${E(b.i)}"><summary>${X('改英文名')}</summary>${askName(b.i, b.t, '书名')}${b.a ? askName('@' + Who.key(b.za), b.an ?? Who.first(b.a), '作者') : ''}</details>` : ''}</div></div>${mates ? `<div class="th"><h3>${X('同一位作者', { 本数: mates.length })}</h3><div class="mates">${mates.map((m) => `<button data-b="${m.i}" aria-label="${E(m.t)}" ${tip(m.t, m.y)}>${cv(m)}<small>${m.y}</small></button>`).join('')}</div></div>` : ''}${
         b.th?.length
-          ? `<div class="th">${GUEST ? '' : `<h3>${X('想法条数', { 条数: b.th.length })}</h3>`}${b.th
+          ? `<div class="th">${b.th
               .slice()
               .sort((x, y) => x.d.localeCompare(y.d))
               .map(thought)
@@ -265,6 +282,23 @@ if (window.WR && Object.keys(WR).length) {
     if (e.target === dlg) dlg.close();
     const t = e.target.closest('[data-t]');
     if (t) flip(+t.dataset.t);
+    const all = e.target.closest('.card .all');
+    if (all) {
+      all.previousSibling.classList.remove('cut');
+      all.remove();
+      $('dx').focus({ preventScroll: true });
+    }
+    // the stamp on the card: every finished book from there
+    const k = e.target.closest('.sta')?.dataset.k,
+      n = k && ALL[dlg.dataset.i][k];
+    if (n)
+      group(
+        k,
+        n,
+        Object.values(ALL)
+          .filter((b) => b[k] === n && b.d && b.pg == null)
+          .sort((x, y) => x.d.localeCompare(y.d)),
+      );
   };
   dlg.addEventListener('close', () => all('.dg .cur').forEach((e) => e.classList.remove('cur')));
   dlg.addEventListener('keydown', (e) => {
@@ -287,14 +321,33 @@ if (window.WR && Object.keys(WR).length) {
     row = !l ? [i] : l.matches('.now') ? FIN.map((x) => x.i) : [...new Set(all('[data-b]', l).map((x) => x.dataset.b))];
     open(i);
   });
-  // Card beside the map
+  // Beside the map: the book just lit up, or those of a province. Those of another country cover the whole side, over the map of China
   Atlas.onPick((s) => {
-    const b = s.b;
+    const b = s.b,
+      far = !!s.n && s.n !== '中国' && s.l[0]?.g === s.n,
+      box = $('spot'),
+      side = box.parentNode;
+    if (far) {
+      const n = s.l.length;
+      box.innerHTML = `<div class="wh2"><h3>${E(txt(s.n))}</h3><span>${of('几本', n)}</span><button data-home>${X('回到省份图')}</button></div><div class="wl${n < 4 ? ' few' : ''}" style="--k:${n}">${s.l.map((b, i) => `<button data-b="${b.i}" style="--n:${i}">${cv(b)}<span>${E(b.t)}<small>${E(b.a)}</small></span><i>${b.d ? (cur === 'all' ? full(b.d) : md(b.d)) : X('没有日期')}</i></button>`).join('')}</div>`;
+      const l = box.lastChild;
+      l.classList.toggle('more', l.scrollHeight > l.clientHeight + 2);
+      box.style.setProperty('--d', side.matches('.abroad') ? '0ms' : '500ms');
+    }
+    side.classList.toggle('abroad', far);
+    box.inert = !far;
+    side.firstChild.inert = far;
+    if (far) return;
     $('now').innerHTML = b
       ? `<div class="bk1">${cv(b)}<div><button class="t" data-b="${b.i}">${E(b.t)}</button><p>${E(b.a)}</p><p>${E(place(b))}</p><p>${b.d ? X('卡片读完日期', { 日期: cur === 'all' ? full(b.d) : md(b.d) }) : X('卡片没有日期')}</p></div></div>`
       : s.n
-        ? `<h3>${X('卡片国家', { 国家: txt(s.n), 本数: s.l.length })}</h3><p>${E(listed([...new Set(s.l.map((b) => b.a))].slice(0, 6)))}</p><div class="mini">${s.l.map((b) => `<button data-b="${b.i}" aria-label="${E(b.t)}" ${tip(b.t, md(b.d))}>${cv(b)}</button>`).join('')}</div>`
+        ? `<div class="wh2"><h3>${E(txt(s.n))}</h3><span>${of('几本', s.l.length)}</span></div><div class="mini">${s.l.map((b) => `<button data-b="${b.i}" aria-label="${E(b.t)}" ${tip(b.t, md(b.d))}>${cv(b)}</button>`).join('')}</div>`
         : `<p>${X('没有读完的书')}</p>`;
+  });
+  $('spot').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-home]')) return;
+    $('zr').click();
+    $('zr').focus({ preventScroll: true });
   });
   const cols = (a) => {
     const x = Math.max(...a.map((r) => r.v), 1),
@@ -1393,7 +1446,7 @@ if (window.WR && Object.keys(WR).length) {
     const rows = big
       .map((b, i) => {
         const s = dno(b.s);
-        return `<button class="sr" data-b="${b.i}" style="--n:${i}">${cv(b)}<span class="nm"><strong>${E(b.t)}</strong><small>${X('跨度', { 时间: ago(b.n), 天数: b.q || b.ds.length })}</small></span><span class="tk">${grid}<u style="left:${x(s)}%;width:${(b.n / N) * 100}%"></u>${runs(
+        return `<button class="sr" data-b="${b.i}" style="--n:${i}">${cv(b)}<span class="nm"><strong>${E(b.t)}</strong><small>${X('跨度', { 时间: ago(b.n), 天数: b.q || b.ds.length }).replace(/[^，,]+[，,]?\s*/g, '<span>$&</span>')}</small></span><span class="tk">${grid}<u style="left:${x(s)}%;width:${(b.n / N) * 100}%"></u>${runs(
           b,
         )
           .map(

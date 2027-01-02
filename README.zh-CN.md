@@ -65,6 +65,13 @@
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#fin"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/card-zh-dark.webp"><img src="docs/screenshots/card-zh.webp" alt="借阅卡"></picture><br><b>每本书一张借阅卡</b></a><br><sub>点封面就能打开：哪天翻开、哪天读完、哪天在读、读了多久</sub></td>
+<td width="50%" valign="top"><a href="https://bli18.github.io/weread-passport/#pass"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/provinces-zh-dark.webp"><img src="docs/screenshots/provinces-zh.webp" alt="省份印章"></picture><br><b>省份印章</b></a><br><sub>34 枚，各有一处当地的图案，点中国那枚下面的字展开</sub></td>
+</tr>
+</table>
+
 点年度总结最上面一行的“放映”，页面会自己慢慢往下走，一节一节地放。中英文都有，六种颜色，深浅两色。
 
 ### 四套主题

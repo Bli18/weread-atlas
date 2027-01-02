@@ -123,6 +123,9 @@ const Build = (() => {
         .map((x) => [x.chapterIdx ?? 0, parseInt((x.range || '0').split('-')[0]), x])
         .sort((u, v) => u[0] - v[0] || u[1] - v[1])
         .map((x) => x[2]);
+      const ds = new Map();
+      if (s) for (const x of d.data || []) ds.set(span(s, day(x.readDate)), (ds.get(span(s, day(x.readDate))) || 0) + x.readTime);
+      const on = [...ds].sort((u, v) => u[0] - v[0]);
       return {
         i,
         t: title(b.title),
@@ -145,7 +148,8 @@ const Build = (() => {
           .map((x) => [span(`${y}-01-01`, day(x.readDate)) + 1, even(x.readTime / 60)]),
         c: tag(b),
         ...mark(b),
-        ds: s ? [...new Set((d.data || []).map((x) => span(s, day(x.readDate))))].sort((u, v) => u - v) : [],
+        ds: on.map(([k]) => k),
+        dm: on.map(([, v]) => even(v / 60)),
         hl: hl.map((x) => tidy(x.markText)),
         hd: hl.map((x) => day(x.createTime)),
         th: (part(i, 'thoughts').reviews || [])

@@ -44,7 +44,7 @@
 重放进度省份（可用 {省份数}） = , {省份数|province|provinces}
 卡片读完日期（可用 {日期}） = Finished {日期}
 卡片没有日期 = No finish date
-卡片国家（可用 {国家} {本数}） = {国家}: {本数|book|books}
+回到省份图 = Provinces
 
 世界地图 = World map, lit up by the author's nationality
 中国分省地图 = Map of China's provinces, lit up by the author's home province
@@ -148,7 +148,7 @@
 [Opened to finished]
 翻开标题 = From opened to finished
 翻开说明 = Each bar is a day it was read.
-跨度（可用 {时间} {天数}） = {时间}, read on {天数|day|days}
+跨度（可用 {时间} {天数}） = {时间} to finish, read on {天数|day|days}
 七天 = Within 7 days
 三十天 = 8 to 30 days
 一年 = 1 month to 1 year
@@ -235,7 +235,9 @@
 没有日期 = No date
 算读完（可用 {进度}） = Past {进度}%, so it counts as finished.
 打开微信读书 = Open in WeRead
-想法条数（可用 {条数}） = {条数|thought|thoughts}
+哪天在读 = Days read
+全部几天（可用 {n}） = All {n|day|days}
+不到一分钟 = under 1 min
 想法没取到（可用 {条数}） = {条数|thought|thoughts} not fetched yet.
 没写想法 = No thoughts written.
 同一位作者（可用 {本数}） = {本数|book|books} finished by this author
