@@ -5503,11 +5503,18 @@ footer {
     linear-gradient(rgb(62 87 105 / 0.88), rgb(62 87 105 / 0.88)),
     var(--w-calm) 50% 0 / max(100%, 1500px) auto;
 }
-[data-col='墨金'] #h1 {
+[data-th] .rd span {
+  color: inherit;
+  font-weight: 500;
+}
+[data-col='墨金'] .open :is(h1, .rd) {
   color: #e9dfcb;
 }
-[data-col='霁蓝'] #h1 {
+[data-col='霁蓝'] .open :is(h1, .rd) {
   color: #e8e4da;
+}
+[data-col='霁蓝'] .rd span {
+  color: #f7f5ef;
 }
 [data-th] :is(.turn i[data-b], .dg .gone, .dg .e),
 [data-th] .turn i[data-b]::after {
