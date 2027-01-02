@@ -5766,10 +5766,24 @@ footer {
       )
       padding-box,
     linear-gradient(color-mix(in srgb, var(--w-page) 50%, transparent), color-mix(in srgb, var(--w-page) 50%, transparent)) padding-box,
-    var(--w-calm) 50% / cover padding-box,
+    var(--w-calm) 50% 0 / max(100%, 1500px) auto padding-box,
     linear-gradient(var(--w-cover, transparent), var(--w-cover, transparent)) border-box,
     var(--w-tile) 0 0 / 480px border-box;
   box-shadow: 0 24px 40px 4px rgb(20 20 16 / 0.2);
+}
+/* the provinces: another sheet of the same paper, a little lighter */
+[data-th] .fold {
+  --sheet: color-mix(in srgb, var(--w-page) 45%, rgb(255 255 255 / 0.9));
+  background:
+    linear-gradient(color-mix(in srgb, var(--sheet) 62%, transparent), color-mix(in srgb, var(--sheet) 62%, transparent)),
+    var(--w-calm) 20% 0 / 1500px auto;
+}
+[data-th][data-dk] .fold {
+  --sheet: color-mix(in srgb, var(--w-page) 91%, #fff);
+}
+[data-th] .fold::before {
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 [data-th] .stamps #unf {
   color: var(--ink);
@@ -5855,6 +5869,9 @@ footer {
 }
 /* Browsers from before 2023 cannot mix colours: the same steps as transparency. words.js does the rest for them */
 @supports not (color: color-mix(in srgb, red, red)) {
+  [data-th] .fold {
+    background: var(--w-page);
+  }
   .ct:is(.pa, .cn, .a, .b) {
     fill: var(--c);
   }

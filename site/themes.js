@@ -132,10 +132,10 @@ const Themes = (() => {
       [[0, 0, 0.3, 168, 74, 'd'], [0, 0.3, 0.14, 84, 130, 'l'], [1, 0, 0.1, 0, 90, 'm']],
     ], // prettier-ignore
     strip = (k, q) => (k === 'a' ? 8 : on()[k][Math.floor(rnd(q) * on()[k].length)]);
+  // Put up once for every section: a list or a sheet that opens later makes the section longer, and the wall behind it stays as it is
   const walls = (D) => {
-    all('.w-side, .w-edge', D).forEach((e) => e.remove());
     const M = all('main', D).find((m) => m.offsetHeight);
-    if (!on() || !M) return;
+    if (!on() || !M) return all('.w-side, .w-edge', D).forEach((e) => e.remove());
     const W = D.documentElement.clientWidth,
       small = W < 768,
       f = small ? 0.6 : 1,
@@ -147,6 +147,11 @@ const Themes = (() => {
       return `<i style="${side ? 'right' : 'left'}:${Math.round(x * m)}px;${at}px;width:${p}px;height:${Math.round(h)}px;background-position:${-(strip(k, q) * 64 + Math.round(rnd(q + 3) * (63 - p)))}px ${-Math.round(rnd(q + 8) * Math.max(0, 258 - h))}px"></i>`;
     };
     all('section', M).forEach((e, j) => {
+      const old = e.querySelector('.w-side'),
+        key = [root.dataset.col, W, j].join();
+      if (D === document && old && e.wall === key) return;
+      e.wall = key;
+      old?.remove();
       const H = e.offsetHeight,
         q = j * 31 + from * 7 + 40,
         out = [],
@@ -163,13 +168,18 @@ const Themes = (() => {
     });
     // the passport shows three of them at its outer edge
     const st = M.querySelector('.stamps:not(.pv)'),
+      key = root.dataset.col + W;
+    if (!st || (D === document && st.wall === key && st.querySelector('.w-edge'))) return;
+    st.wall = key;
+    all('.w-edge', st).forEach((e) => e.remove());
+    const h = st.offsetHeight,
       edge = (k, q, w, css) =>
         `<i class="w-edge" aria-hidden="true" style="${css};width:${w}px;background-position:${-strip(k, q) * 64 - 20}px 0"></i>`;
-    st?.insertAdjacentHTML(
+    st.insertAdjacentHTML(
       'beforeend',
-      edge('m', 2, small ? 5 : 15, 'right:0;top:0;height:min(64%, 250px)') +
-        edge('d', 5, small ? 3 : 6, `right:${small ? 5 : 15}px;top:0;height:min(27%, 120px)`) +
-        edge('l', 4, small ? 6 : 22, 'left:0;bottom:0;height:min(38%, 180px)'),
+      edge('m', 2, small ? 5 : 15, `right:0;top:0;height:${Math.min(0.64 * h, 250)}px`) +
+        edge('d', 5, small ? 3 : 6, `right:${small ? 5 : 15}px;top:0;height:${Math.min(0.27 * h, 120)}px`) +
+        edge('l', 4, small ? 6 : 22, `left:0;bottom:0;height:${Math.min(0.38 * h, 180)}px`),
     );
   };
 
