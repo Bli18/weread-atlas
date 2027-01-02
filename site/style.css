@@ -1057,8 +1057,8 @@ figcaption {
 /* An open passport: guilloche lines, a fold in the middle, the edges of the pages below */
 .stamps:not(.pv) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px 18px;
-  padding: 24px 16px 30px;
+  gap: 0 18px; /* the stamps carry the space below them, so that the sheet of the provinces can close to nothing */
+  padding: 24px 16px 4px;
   border-radius: 5px 5px 7px 7px;
   background:
     linear-gradient(
@@ -1084,14 +1084,17 @@ figcaption {
 @media (min-width: 620px) {
   .stamps:not(.pv) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: 40px 44px 46px;
+    padding: 40px 44px 20px;
   }
 }
 @media (min-width: 1000px) {
   .stamps:not(.pv) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    padding: 46px 56px 52px;
+    padding: 46px 56px 26px;
   }
+}
+.stamps:not(.pv) > * {
+  margin-bottom: 26px;
 }
 /* uneven ink: the filter is at the end of index.html */
 .stamps:not(.pv) > button .st,
@@ -4971,9 +4974,9 @@ footer {
   visibility: hidden;
 }
 .go :is(.stamps:not(.pv) > button, .cn > [data-st]) {
-  animation: press 0.42s calc(var(--n) * 130ms) both;
+  animation: press 0.42s calc(var(--n) * 130ms) backwards;
 }
-.go :is(#unf, .fold) {
+.go :is(#unf, .fold:not([data-own])) {
   animation: fade 0.4s calc(var(--n, 1) * 130ms + 0.4s) backwards;
 }
 .go .ar :is(.was, h3) {

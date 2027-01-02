@@ -991,7 +991,7 @@ if (window.WR && Object.keys(WR).length) {
     if (keep) store.set('wr-view', V);
     else V[id] = was;
     fit();
-    if (!old.size) return 0;
+    if (!old.size) return (enter($(id)), 0); // no covers to move: the new view comes in like the section did
     const l = all('.heap [data-b]', w),
       each = spread(l, 1900),
       end = innerWidth < 768 ? 1200 : UP + 160 + l.length * each + FALL;
@@ -1132,11 +1132,39 @@ if (window.WR && Object.keys(WR).length) {
   document.addEventListener('click', (e) => {
     const b = e.target.closest('#unf');
     if (!b) return;
-    const o = $('fold').hidden;
-    $('fold').hidden = !o;
+    const o = b.getAttribute('aria-expanded') !== 'true',
+      f = $('fold'),
+      P = all('[data-st]', f),
+      { clipPath, marginBottom } = getComputedStyle(f),
+      now = f.getAnimations().some((a) => a.id === 'roll') && { clipPath, marginBottom }; // clicked again halfway: from where it is
     b.setAttribute('aria-expanded', o);
-    b.textContent = txt(o ? '收起省份' : '展开省份', { 省份数: $('fold').querySelectorAll('[data-st]').length });
+    b.textContent = txt(o ? '收起省份' : '展开省份', { 省份数: P.length });
+    [f, ...P].forEach((e) => e.getAnimations().forEach((a) => a.cancel()));
+    f.dataset.own = 1;
+    f.hidden = false;
     notch();
+    if (calm) return (f.hidden = !o);
+    // The sheet rolls out from under the stamp of China and what is below it makes room; then the provinces are stamped one by one
+    const h = f.offsetHeight,
+      shut = { clipPath: `inset(-12px -20px ${h}px)`, marginBottom: -h + 'px' },
+      wide = { clipPath: 'inset(-12px -20px -20px)', marginBottom: getComputedStyle(f).marginBottom },
+      roll = f.animate([now || (o ? shut : wide), o ? wide : shut], {
+        id: 'roll',
+        duration: o ? 620 : 420,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+      });
+    if (!o) return (roll.onfinish = () => (f.hidden = true));
+    P.forEach((e, i) =>
+      e.animate(
+        [
+          { opacity: 0, scale: 1.5 },
+          { opacity: 1, scale: 0.95, offset: 0.46 },
+          { scale: 1.02, offset: 0.62 },
+          { opacity: 1, scale: 1 },
+        ],
+        { duration: 420, delay: 360 + i * Math.min(110, 1800 / P.length), fill: 'backwards' },
+      ),
+    );
   });
   addEventListener('resize', notch);
   document.addEventListener(
