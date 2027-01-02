@@ -806,7 +806,7 @@ if (window.WR && Object.keys(WR).length) {
         ),
       );
     }
-    draw([pass(fin, W), authorSec(y, fin), ...out, timeSec(W), ...books(W, fin), y === ys[0] && daySec()]);
+    draw([pass(fin, W), authorSec(y, fin), ...out, timeSec(W), ...books(W, fin), y >= newest() && daySec()]);
     after(W);
   };
   // Pointing at a day lists what was read; `rest` is time in books that are not on the page
@@ -1784,9 +1784,10 @@ if (window.WR && Object.keys(WR).length) {
     if ($('pk0')) picks.forEach((_, j) => drawPick(j));
   };
   // The year to open with: the last one looked at, or the latest. Never one without finished books, as the new year is in January
+  const newest = () => ys.find((y) => WR[y].fin.length) || ys[0];
   const start = () => {
     const y = store.get('wr-year');
-    return y === 'all' || WR[y]?.fin.length ? y : ys.find((y) => WR[y].fin.length) || ys[0];
+    return y === 'all' || WR[y]?.fin.length ? y : newest();
   };
   let cur = start(),
     opened, // the year whose covers have been turned over
